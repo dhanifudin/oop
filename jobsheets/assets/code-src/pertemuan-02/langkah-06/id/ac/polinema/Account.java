@@ -15,4 +15,12 @@ public class Account {
     public void printInfo() {
         System.out.println(ownerName + " - balance: " + balance);
     }
+
+    public String formatBalance() {
+        return String.format("%,.2f", balance);
+    }
+
+    public boolean isOverdrawn() {
+        return balance < 0;
+    }
 }
