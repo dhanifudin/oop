@@ -47,3 +47,4 @@ __pycache__/
 *.pyc
 node_modules/
 .claude/
+/quiz2/
