@@ -1,0 +1,25 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class {{SUB1}}PriceTest {
+
+    @Test
+    @DisplayName("{{SUB1}}: {{PRICE_WORD_ID}} = {{MEASURE_WORD_ID}} x {{RATE1_ID}}")
+    void priceIsMeasureTimesRate() throws Throwable {
+        {{BASE}} order = TestSupport.newStudentOrder("{{SUB1}}", "L1", 5);
+        assertEquals(5 * {{RATE1}}.0, order.{{PRICE_METHOD}}(), 0.001,
+                "{{SUB1}}: 5 {{UNIT}} harus {{RATE1_ID}} x 5 (Pertemuan 7: override method)");
+    }
+
+    @Test
+    @DisplayName("{{SUB1}}: {{MEASURE_WORD_ID}} pecahan dihitung benar")
+    void fractionalMeasure() throws Throwable {
+        {{BASE}} order = TestSupport.newStudentOrder("{{SUB1}}", "L1", 2.5);
+        assertEquals(2.5 * {{RATE1}}.0, order.{{PRICE_METHOD}}(), 0.001,
+                "{{SUB1}}: 2.5 {{UNIT}} harus {{RATE1_ID}} x 2.5 (pakai tipe double)");
+    }
+}

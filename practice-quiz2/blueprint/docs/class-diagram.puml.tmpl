@@ -1,0 +1,98 @@
+@startuml class-diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam class {
+  BorderColor Black
+  ArrowColor Black
+  BackgroundColor White
+  BackgroundColor<<given>> #E5E7EB
+  BackgroundColor<<complete the methods>> #FEF9C3
+  BackgroundColor<<create this class>> #DCFCE7
+}
+skinparam interface {
+  BorderColor Black
+  BackgroundColor<<given>> #E5E7EB
+}
+hide empty members
+
+legend left
+  | Abu-abu | sudah lengkap, jangan diubah |
+  | Kuning | lengkapi isi method-nya |
+  | Hijau | kelas baru, buat sendiri |
+endlegend
+
+class {{ENTITY}} <<complete the methods>> {
+  - {{ENTITY_ID}} : String
+  - name : String
+  + {{ENTITY}}({{ENTITY_ID}} : String, name : String)
+  + {{ENTITY_ID_GETTER}}() : String
+  + getName() : String
+  + setName(name : String) : void
+}
+
+abstract class {{BASE}} <<given>> {
+  - {{BASE_ID}} : String
+  - {{ENTITY_VAR}} : {{ENTITY}}
+  - {{MEASURE}} : double
+  + {{BASE}}({{BASE_ID}} : String, {{ENTITY_VAR}} : {{ENTITY}}, {{MEASURE}} : double)
+  + {{BASE_ID_GETTER}}() : String
+  + get{{ENTITY}}() : {{ENTITY}}
+  + {{MEASURE_GETTER}}() : double
+  + {{PRICE_METHOD}}() : double {abstract}
+}
+
+interface {{ABILITY}} <<given>> {
+  + {{ABILITY_METHOD}}() : double
+}
+
+class {{SUB1}} <<create this class>> {
+  + {{SUB1}}({{BASE_ID}} : String, {{ENTITY_VAR}} : {{ENTITY}}, {{MEASURE}} : double)
+  + {{PRICE_METHOD}}() : double
+}
+
+class {{SUB2}} <<create this class>> {
+  + {{SUB2}}({{BASE_ID}} : String, {{ENTITY_VAR}} : {{ENTITY}}, {{MEASURE}} : double)
+  + {{PRICE_METHOD}}() : double
+  + {{ABILITY_METHOD}}() : double
+}
+
+class {{EXC}} <<given>> {
+  + {{EXC}}(message : String)
+}
+
+class {{CALC}} <<complete the methods>> {
+  + {{TOTAL_PRICE}}(orders : List<{{BASE}}>) : double {static}
+  + {{TOTAL_ABILITY}}(orders : List<{{BASE}}>) : double {static}
+  + validate(order : {{BASE}}) : void {static}
+  + isAcceptable(order : {{BASE}}) : boolean {static}
+}
+
+interface {{PRINTER}} <<given>> {
+  + {{PRINT_METHOD}}({{BASE_ID}} : String, amount : double) : void
+}
+
+class {{CONSOLE}} <<given>> {
+  + {{PRINT_METHOD}}({{BASE_ID}} : String, amount : double) : void
+}
+
+class {{DESK}} <<complete the methods>> {
+  + {{DESK}}({{PRINTER_VAR}} : {{PRINTER}})
+  + add(order : {{BASE}}) : void
+  + findById({{BASE_ID}} : String) : {{BASE}}
+  + count() : int
+  + getOrders() : List<{{BASE}}>
+  + checkout({{BASE_ID}} : String) : void
+}
+
+{{BASE}} <|-- {{SUB1}}
+{{BASE}} <|-- {{SUB2}}
+{{ABILITY}} <|.. {{SUB2}}
+{{BASE}} --> "1" {{ENTITY}} : milik
+{{PRINTER}} <|.. {{CONSOLE}}
+{{DESK}} --> "1" {{PRINTER}} : memakai interface
+{{DESK}} o-- "0..*" {{BASE}} : menyimpan
+{{CALC}} ..> {{BASE}} : memproses
+{{CALC}} ..> {{EXC}} : throws
+{{EXC}} -[hidden]- {{ABILITY}}
+@enduml

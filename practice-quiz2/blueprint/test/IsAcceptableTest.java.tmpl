@@ -1,0 +1,34 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class IsAcceptableTest {
+
+    @Test
+    @DisplayName("isAcceptable bernilai true untuk {{MEASURE_WORD_ID}} yang valid")
+    void trueWhenValid() {
+        assertTrue({{CALC}}.isAcceptable(new TestSupport.TestOrder("L1", 5)), "{{MEASURE_WORD_ID}} 5 valid");
+        assertTrue({{CALC}}.isAcceptable(new TestSupport.TestOrder("L1", {{MAXV}})), "{{MEASURE_WORD_ID}} {{MAXV}} masih valid");
+    }
+
+    @Test
+    @DisplayName("isAcceptable bernilai false (bukan melempar) untuk {{MEASURE_WORD_ID}} tidak valid")
+    void falseWhenInvalid() {
+        assertFalse({{CALC}}.isAcceptable(new TestSupport.TestOrder("L1", 0)),
+                "Tangkap {{EXC}} dengan catch lalu kembalikan false (Pertemuan 10: try/catch)");
+        assertFalse({{CALC}}.isAcceptable(new TestSupport.TestOrder("L1", {{MAXV}} + 0.5)),
+                "{{MEASURE_WORD_ID}} di atas {{MAXV}} {{UNIT}} harus menghasilkan false");
+    }
+
+    @Test
+    @DisplayName("isAcceptable tidak pernah melempar exception")
+    void neverThrows() {
+        assertDoesNotThrow(() -> {{CALC}}.isAcceptable(new TestSupport.TestOrder("L1", -1)),
+                "Exception harus ditangkap di dalam isAcceptable, bukan diteruskan");
+    }
+}

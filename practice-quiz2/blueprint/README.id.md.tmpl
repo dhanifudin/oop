@@ -1,0 +1,238 @@
+# Kuis Praktik 2 OOP: {{TITLE_ID}}
+
+🇬🇧 English version: [README.md](README.md)
+
+Waktu pengerjaan: **120 menit**. Nilai maksimal: **100 poin**, dinilai otomatis setiap kamu melakukan push.
+
+## Studi Kasus
+
+Kamu membangun inti aplikasi **{{TITLE_ID}}**. Setiap {{BASE_WORD_ID}} punya jenis (**{{SUB1_WORD_ID}}** dan **{{SUB2_WORD_ID}}**), dan tiap jenis menghitung {{PRICE_WORD_ID}} dengan aturannya sendiri. Hanya satu jenis yang punya layanan {{ABILITY_WORD_ID}}. Sebuah {{BASE_WORD_ID}} hanya valid bila {{LIMIT_ID}}. Semua {{BASE_WORD_ID}} disimpan di **{{DESK_WORD_ID}}**, lalu dibayar lewat **{{PRINTER_WORD_ID}}**.
+
+Kuis ini mencakup materi **Pertemuan 9 sampai 11**: kelas abstrak dan interface, polimorfisme dan `instanceof`, exception, `ArrayList` dan `Map`, serta prinsip SOLID.
+
+## Cara Kerja Kuis Ini
+
+Kuis dibagi menjadi **lima tahap yang makin sulit**. Urutannya mengikuti urutan kuliah, jadi kerjakan dari tahap 1.
+
+{{STAGE_TABLE_ID}}
+
+- **Tahap 1 sampai 3 bernilai {{LOWER_TARGET}} poin.** Bila kamu menyelesaikan ketiganya, kamu sudah lulus dengan nyaman.
+- **Tiap tahap berdiri sendiri.** Tes tahap 3 sampai 5 memakai kelas buatan tes, bukan kelas buatanmu. Bila kamu macet di satu tahap, lanjutkan ke tahap berikutnya: poinnya tetap bisa kamu dapat.
+- **Semua tes terlihat.** Buka folder `src/test` untuk membaca apa yang diperiksa. Kamu boleh membacanya, tetapi tidak boleh mengubahnya.
+- **Tes yang gagal memberi petunjuk.** Pesan gagal menyebut aturan yang dilanggar dan pertemuan yang perlu kamu baca lagi.
+
+## Diagram Kelas
+
+Diagram kelas adalah **spesifikasi utama**. Semua nama kelas, field, constructor, dan method yang kamu butuhkan ada di sana.
+
+![Diagram Kelas](docs/class-diagram.png)
+
+Warna menunjukkan apa yang harus kamu lakukan:
+
+| Warna | Artinya |
+|---|---|
+| Abu-abu (given) | Sudah lengkap, jangan diubah. |
+| Kuning (complete the methods) | Kelasnya sudah ada. Lengkapi isi method-nya. |
+| Hijau (create this class) | Kelasnya belum ada. Buat sendiri. |
+
+## Aturan Bisnis
+
+| Hal | Aturan |
+|---|---|
+| {{SUB1_WORD_ID}} (`{{SUB1}}`) | {{PRICE_WORD_ID}} = {{MEASURE_WORD_ID}} x {{RATE1_ID}} |
+| {{SUB2_WORD_ID}} (`{{SUB2}}`) | {{PRICE_WORD_ID}} = {{MEASURE_WORD_ID}} x {{RATE2_ID}}. Punya layanan {{ABILITY_WORD_ID}} (`{{ABILITY}}`) dengan biaya tetap {{ABILITY_FEE_ID}}. |
+| {{SUB1_WORD_ID}} | Tidak punya layanan {{ABILITY_WORD_ID}}. |
+| {{MEASURE_WORD_ID}} tidak valid | Valid hanya bila {{LIMIT_ID}}. Di luar itu, lempar exception dengan pesan `{{EXC_MSG}}` diikuti nilainya, contoh `{{EXC_EXAMPLE}}`. |
+| Checkout | {{DESK_WORD_ID}} meminta {{PRINTER_WORD_ID}} {{ACT_ID}} kode dan {{PRICE_WORD_ID}}. |
+
+Gunakan tipe `double` untuk {{MEASURE_WORD_ID}}, {{PRICE_WORD_ID}}, dan biaya.
+
+## Contoh Terpandu: Toko Hewan
+
+Sebelum mulai, lihat satu contoh yang sudah dibahas: **toko hewan** (soal yang berbeda dari soalmu). Diagramnya punya bentuk yang sama dengan soalmu.
+
+![Contoh toko hewan](docs/worked-example.png)
+
+Contoh ini dikerjakan tahap demi tahap. Perhatikan polanya, lalu terapkan pada {{TITLE_ID}}.
+
+| Tahap | Di toko hewan | Di {{TITLE_ID}} |
+|---|---|---|
+| 1 | `Owner`: simpan nama pemilik, tolak nama kosong. | `{{ENTITY}}`: simpan nama {{ENTITY_WORD_ID}}, tolak nama kosong. |
+| 2 | `Cat` dan `Dog` mewarisi `Pet`. Hanya `Dog` yang mengimplementasikan `Vaccinatable`. | `{{SUB1}}` dan `{{SUB2}}` mewarisi `{{BASE}}`. Hanya `{{SUB2}}` yang mengimplementasikan `{{ABILITY}}`. |
+| 3 | `CareCalculator` menjumlahkan biaya perawatan semua hewan dalam satu looping, memeriksa vaksin dengan `instanceof Vaccinatable`, dan menolak hewan yang usianya tidak valid dengan `InvalidAgeException`. | `{{CALC}}` melakukan hal yang sama untuk {{BASE_WORD_ID}}. |
+| 4 | `PetShop` menyimpan hewan di `List` dan mencarinya lewat kode dengan `Map`. | `{{DESK}}` melakukan hal yang sama untuk {{BASE_WORD_ID}}. |
+| 5 | `PetShop` menerima `Receipt` dari luar lewat constructor. Tidak membuat pencetak sendiri, dan tidak mencetak sendiri. Jenis hewan baru langsung bekerja tanpa mengubah `PetShop`. | `{{DESK}}` menerima `{{PRINTER}}` dari luar. Jenis {{BASE_WORD_ID}} baru langsung bekerja tanpa mengubah `{{DESK}}`. |
+
+## Tahap 1: Pemanasan ({{STAGE1_POINTS}} poin)
+
+**Tujuan:** melengkapi `{{ENTITY}}` agar menyimpan data dan menjaga nama tetap valid.
+
+**Baca lagi:** Pertemuan 2 (class dan object) dan Pertemuan 3 (enkapsulasi).
+
+**Yang kamu kerjakan:**
+
+1. Deklarasikan field untuk kode dan nama. Semua field `private`.
+2. Isi constructor dan kedua getter.
+3. Isi `setName`: nama `null`, kosong, atau hanya berisi spasi diabaikan, dan nama lama tetap.
+
+<details>
+<summary>Petunjuk</summary>
+
+Field dituliskan di bagian atas kelas, masing-masing diawali `private`. Di constructor, nilai parameter dipindahkan ke field dengan kata `this`. Untuk nama yang hanya berisi spasi, ingat bahwa `String` punya method untuk membuang spasi di ujung dan method untuk memeriksa apakah isinya kosong.
+</details>
+
+**Cara menguji:** `{{STAGE1_CMD}}`
+
+## Tahap 2: Kelas Abstrak dan Interface ({{STAGE2_POINTS}} poin)
+
+**Tujuan:** membuat dua subclass dari `{{BASE}}`, dan memberi kemampuan tambahan hanya pada salah satunya.
+
+**Baca lagi:** Pertemuan 9 (kelas abstrak, interface, memilih keduanya) dan Pertemuan 6 sampai 7 (`extends`, `super`, `@Override`).
+
+**Yang kamu kerjakan:**
+
+1. Buat kelas **`{{SUB1}}`** yang `extends {{BASE}}`. Constructor menerima tiga parameter seperti di diagram dan meneruskannya ke `super`. Isi `{{PRICE_METHOD}}()`: {{MEASURE_WORD_ID}} x {{RATE1_ID}}.
+2. Buat kelas **`{{SUB2}}`** yang `extends {{BASE}}` dan `implements {{ABILITY}}`. Isi `{{PRICE_METHOD}}()`: {{MEASURE_WORD_ID}} x {{RATE2_ID}}. Isi `{{ABILITY_METHOD}}()`: {{ABILITY_FEE_ID}}.
+3. `{{SUB1}}` **tidak** boleh mengimplementasikan `{{ABILITY}}`.
+
+<details>
+<summary>Petunjuk</summary>
+
+Kelas baru dibuat di folder yang sama dengan kelas lain. Constructor subclass menerima tiga parameter seperti constructor kelas abstrak, lalu memanggil `super` di baris pertamanya. Tanda `@Override` membantu compiler memastikan kamu benar-benar mengisi method abstrak. Interface dipakai dengan kata `implements`, dan kelas yang memakainya wajib mengisi semua method interface itu.
+</details>
+
+**Cara menguji:** `{{STAGE2_CMD}}`
+
+## Tahap 3: Polimorfisme dan Exception ({{STAGE3_POINTS}} poin)
+
+**Tujuan:** melengkapi `{{CALC}}` agar memproses banyak {{BASE_WORD_ID}} lewat tipe `{{BASE}}`, dan menolak data yang tidak valid dengan exception.
+
+**Baca lagi:** Pertemuan 10 (polimorfisme, `instanceof`, `try`/`catch`, `throw`, `throws`).
+
+**Yang kamu kerjakan:**
+
+1. `{{TOTAL_PRICE}}`: jumlahkan {{PRICE_WORD_ID}} semua {{BASE_WORD_ID}} dalam satu looping. Daftar kosong menghasilkan 0.
+2. `{{TOTAL_ABILITY}}`: jumlahkan biaya {{ABILITY_WORD_ID}} dari {{BASE_WORD_ID}} yang punya kemampuan itu. Periksa dengan `instanceof {{ABILITY}}`, bukan dengan nama subclass.
+3. `validate`: lempar `{{EXC}}` bila {{MEASURE_WORD_ID}} tidak valid, dengan pesan `{{EXC_MSG}}` diikuti nilainya.
+4. `isAcceptable`: panggil `validate` di dalam `try`/`catch`. Kembalikan `true` bila valid dan `false` bila exception terlempar.
+
+<details>
+<summary>Petunjuk</summary>
+
+Satu looping cukup. Di dalamnya, panggil method yang sama pada tiap objek, dan biarkan tiap objek menjawab dengan aturannya sendiri: itulah polimorfisme. Untuk kemampuan tambahan, tanyakan apakah objeknya `{{ABILITY}}` (bukan apakah objeknya `{{SUB2}}`), supaya jenis lain yang punya kemampuan sama ikut terhitung. Method `validate` memakai `throw` untuk melempar exception baru. Method `isAcceptable` menangkapnya dengan `catch` lalu mengembalikan nilai boolean, jadi exception tidak keluar dari method itu.
+</details>
+
+**Cara menguji:** `{{STAGE3_CMD}}`
+
+## Tahap 4: Collections ({{STAGE4_POINTS}} poin)
+
+**Tujuan:** melengkapi `{{DESK}}` agar menyimpan {{BASE_WORD_ID}} dan mencarinya dengan cepat.
+
+**Baca lagi:** Pertemuan 11 (bagian Collections: `ArrayList` dan `Map`).
+
+**Yang kamu kerjakan:**
+
+1. Isi constructor: simpan {{PRINTER_WORD_ID}} yang diberikan, dan siapkan koleksi yang kosong.
+2. `add`: simpan {{BASE_WORD_ID}} di `List` **dan** di `Map` (kuncinya kode {{BASE_WORD_ID}}).
+3. `findById`: cari lewat `Map`. Bila kodenya tidak ada, kembalikan `null`.
+4. `count` dan `getOrders`: jumlah dan daftar menurut urutan penambahan.
+
+Jangan memakai array.
+
+<details>
+<summary>Petunjuk</summary>
+
+Dua koleksi bekerja berdampingan: `List` mengingat urutan, `Map` mencari lewat kunci. Method `add` mengisi keduanya. `Map` mengembalikan `null` untuk kunci yang tidak ada, jadi `findById` tidak perlu looping sama sekali. Semua field dibuat `private`.
+</details>
+
+**Cara menguji:** `{{STAGE4_CMD}}`
+
+## Tahap 5: SOLID ({{STAGE5_POINTS}} poin)
+
+**Tujuan:** menerapkan prinsip SOLID pada `{{DESK}}` lewat satu method, `checkout`.
+
+**Baca lagi:** Pertemuan 11 (bagian SOLID: SRP, OCP, LSP, ISP, DIP).
+
+**Yang kamu kerjakan:**
+
+1. Simpan {{PRINTER_WORD_ID}} dari constructor di field bertipe **interface** `{{PRINTER}}`.
+2. `checkout`: cari {{BASE_WORD_ID}} lewat kodenya, lalu minta {{PRINTER_WORD_ID}} itu {{ACT_ID}} kode dan {{PRICE_WORD_ID}}-nya. Bila kodenya tidak ada, tidak melakukan apa-apa.
+3. `{{DESK}}` **tidak** {{ACT_ID}} apa pun sendiri, dan **tidak** membuat `{{CONSOLE}}` di dalam dirinya.
+4. Jangan mengecek nama subclass. Jenis {{BASE_WORD_ID}} baru harus langsung bekerja tanpa mengubah `{{DESK}}` maupun `{{CALC}}`.
+
+Tes tahap ini membuat jenis {{BASE_WORD_ID}} baru **di dalam tes** untuk membuktikan kodemu tidak perlu diubah.
+
+| Prinsip | Cara tes memeriksanya |
+|---|---|
+| Dependency Inversion (DIP) | `{{DESK}}` memegang `{{PRINTER}}` (interface), bukan kelas konkretnya. Objek pencetak palsu dari tes harus menerima panggilan. |
+| Single Responsibility (SRP) | `{{DESK}}` tidak memakai `System.out`. Tugas {{ACT_ID}} milik {{PRINTER_WORD_ID}}. |
+| Open/Closed (OCP) | Jenis baru buatan tes diterima dan dihitung tanpa perubahan apa pun pada kodemu. |
+| Liskov Substitution (LSP) | Semua subclass `{{BASE}}`, termasuk yang {{PRICE_WORD_ID}}-nya 0, diperlakukan sama. |
+
+<details>
+<summary>Petunjuk</summary>
+
+Constructor menerima objek bertipe interface dan menyimpannya di field bertipe interface. Di `checkout`, cukup cari {{BASE_WORD_ID}} lalu serahkan kode dan {{PRICE_WORD_ID}}-nya ke pencetak. Kamu tidak perlu tahu pencetaknya mencetak ke layar, ke berkas, atau ke tempat lain: itu urusan pencetaknya. Untuk {{PRICE_WORD_ID}}, panggil `{{PRICE_METHOD}}()` pada objeknya, apa pun jenisnya.
+</details>
+
+**Cara menguji:** `{{STAGE5_CMD}}`
+
+## Mencoba Secara Manual
+
+`Main.java` adalah tempat bebas untuk mencoba programmu (tidak dinilai). Setelah tahap 2 sampai 5 selesai, kamu bisa menulis percobaan di sana. Sebagai pegangan, hasil yang benar untuk 5 {{UNIT}}:
+
+- {{SUB1_WORD_ID}}: {{PRICE_WORD_ID}} `{{DEMO_PRICE1}}`.
+- {{SUB2_WORD_ID}}: {{PRICE_WORD_ID}} `{{DEMO_PRICE2}}` dan biaya {{ABILITY_WORD_ID}} `{{DEMO_FEE}}`.
+- Jumlah {{PRICE_WORD_ID}} keduanya: `{{DEMO_TOTAL}}`.
+- Checkout {{BASE_WORD_ID}} bernomor `L1` ({{SUB1_WORD_ID}}) menghasilkan baris: `{{DEMO_LINE}}`.
+
+Jalankan lewat NetBeans (**Run Project**), VS Code (**Run** di atas `main`), atau terminal:
+
+```bash
+mvn -q compile exec:java
+```
+
+## Memulai
+
+Repositori ini adalah **template**:
+
+1. Klik tombol hijau **Use this template**, lalu **Create a new repository**. Atur visibilitas menjadi **Private**, dan beri nama, misalnya `{{REPO}}-<nama-kamu>`.
+2. Clone repositori **milikmu**:
+   ```bash
+   git clone git@github.com:<username-kamu>/{{REPO}}-<nama-kamu>.git
+   ```
+3. Buka proyek di editor, kerjakan tahap demi tahap, lalu commit dan push.
+4. Setiap push menjalankan autograder. Buka tab **Actions** di repositorimu untuk melihat skormu. Bila GitHub meminta mengaktifkan workflow, klik **I understand my workflows, enable them**.
+
+## Membuka Proyek
+
+Ini proyek Maven biasa, tanpa konfigurasi tambahan.
+
+**NetBeans**
+1. **File, Open Project...**
+2. Pilih folder `{{REPO}}-...` (NetBeans mengenalinya sebagai proyek Maven), lalu **Open Project**.
+3. Klik kanan proyek, lalu **Test** untuk menjalankan semua tes. Satu tes dijalankan dari node `Test Packages`.
+
+**Visual Studio Code**
+1. Pasang **Extension Pack for Java** (Microsoft).
+2. **File, Open Folder...** lalu pilih folder hasil clone.
+3. Jalankan tes dari sidebar **Testing** (ikon labu), atau lewat terminal: `mvn test`.
+
+## Membaca Hasil Tes
+
+Jalankan `mvn test` di terminal, atau lihat tab **Actions**. Tiap tes yang gagal menulis satu kalimat yang menyebut **aturan yang dilanggar** dan **pertemuan yang perlu dibaca ulang**. Perbaiki satu kelompok tes pada satu waktu, lalu jalankan kelompok itu lagi. Bila muncul error `Not implemented yet`, method itu masih kosong.
+
+## Penilaian
+
+Total **100 poin**, terbagi dalam {{GROUP_COUNT}} kelompok tes. Sebuah kelompok mendapat poinnya bila semua tes di dalamnya lulus. Jalankan semuanya dengan `mvn test`, atau satu kelompok dengan `mvn test -Dtest=NamaKelasTes`.
+
+{{GRADING_TABLE_ID}}
+
+## Aturan
+
+- **Jangan mengubah** berkas di `src/test/**` dan `.github/**`.
+- Ikuti diagram kelas persis: nama kelas, field, method, dan signature dipakai oleh autograder.
+- Semua field harus `private`.
+- Di `{{DESK}}`, pakai `List` dan `Map`. Jangan memakai array.
+- Kelas abu-abu sudah lengkap dan tidak boleh diubah.
+- Kerjakan sendiri. Repositori yang mirip akan diperiksa.

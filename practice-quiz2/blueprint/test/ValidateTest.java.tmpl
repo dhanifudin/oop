@@ -1,0 +1,45 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class ValidateTest {
+
+    @Test
+    @DisplayName("validate melempar {{EXC}} untuk {{MEASURE_WORD_ID}} 0 atau negatif")
+    void throwsForZeroOrNegative() {
+        assertThrows({{EXC}}.class, () -> {{CALC}}.validate(new TestSupport.TestOrder("L1", 0)),
+                "{{MEASURE_WORD_ID}} 0 tidak valid: lempar {{EXC}} (Pertemuan 10: throw)");
+        assertThrows({{EXC}}.class, () -> {{CALC}}.validate(new TestSupport.TestOrder("L1", -2)),
+                "{{MEASURE_WORD_ID}} negatif tidak valid: lempar {{EXC}}");
+    }
+
+    @Test
+    @DisplayName("validate melempar {{EXC}} untuk {{MEASURE_WORD_ID}} di atas {{MAXV}} {{UNIT}}")
+    void throwsAboveLimit() {
+        assertThrows({{EXC}}.class, () -> {{CALC}}.validate(new TestSupport.TestOrder("L1", {{MAXV}} + 1)),
+                "{{MEASURE_WORD_ID}} lebih dari {{MAXV}} {{UNIT}} tidak valid");
+    }
+
+    @Test
+    @DisplayName("Pesan exception: {{EXC_EXAMPLE}}")
+    void exceptionMessage() {
+        {{EXC}} e = assertThrows({{EXC}}.class,
+                () -> {{CALC}}.validate(new TestSupport.TestOrder("L1", {{OVER_VALUE}})));
+        assertEquals("{{EXC_MSG}}{{OVER_VALUE}}.0", e.getMessage(),
+                "Pesannya harus \"{{EXC_MSG}}\" diikuti nilai {{MEASURE_WORD_ID}}, contoh: {{EXC_EXAMPLE}}");
+    }
+
+    @Test
+    @DisplayName("validate tidak melempar apa pun untuk {{MEASURE_WORD_ID}} yang valid")
+    void validDoesNotThrow() {
+        assertDoesNotThrow(() -> {{CALC}}.validate(new TestSupport.TestOrder("L1", 0.5)),
+                "{{MEASURE_WORD_ID}} 0.5 valid");
+        assertDoesNotThrow(() -> {{CALC}}.validate(new TestSupport.TestOrder("L1", {{MAXV}})),
+                "{{MEASURE_WORD_ID}} tepat {{MAXV}} {{UNIT}} masih valid");
+    }
+}

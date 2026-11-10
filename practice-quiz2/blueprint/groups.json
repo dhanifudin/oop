@@ -1,0 +1,28 @@
+[
+  {"stage": 1, "class": "{{ENTITY}}ConstructorGetterTest", "name": "{{ENTITY}} Constructor and Getter Test", "points": 5},
+  {"stage": 1, "class": "{{ENTITY}}EncapsulationTest", "name": "{{ENTITY}} Encapsulation Test", "points": 10},
+
+  {"stage": 2, "class": "SubclassStructureTest", "name": "Subclass Structure Test", "points": 4},
+  {"stage": 2, "class": "{{SUB1}}PriceTest", "name": "{{SUB1}} Price Test", "points": 4},
+  {"stage": 2, "class": "{{SUB2}}PriceTest", "name": "{{SUB2}} Price Test", "points": 4},
+  {"stage": 2, "class": "AbilityInterfaceTest", "name": "{{ABILITY}} Interface Test", "points": 4},
+  {"stage": 2, "class": "AbstractAndInterfaceRulesTest", "name": "Abstract Class and Interface Rules Test", "points": 4},
+
+  {"stage": 3, "class": "TotalPriceTest", "name": "{{CALC}} Total Price (Polymorphism) Test", "points": 5},
+  {"stage": 3, "class": "TotalAbilityTest", "name": "{{CALC}} {{ABILITY}} Total (instanceof) Test", "points": 5},
+  {"stage": 3, "class": "ValidateTest", "name": "{{CALC}} Validate (Exception) Test", "points": 5},
+  {"stage": 3, "class": "IsAcceptableTest", "name": "{{CALC}} isAcceptable (try/catch) Test", "points": 5},
+
+  {"stage": 4, "class": "DeskAddCountTest", "name": "{{DESK}} Add and Count Test", "points": 3},
+  {"stage": 4, "class": "DeskFindByIdTest", "name": "{{DESK}} Find By Id Test", "points": 3},
+  {"stage": 4, "class": "DeskFindMissingTest", "name": "{{DESK}} Find Missing Returns Null Test", "points": 3},
+  {"stage": 4, "class": "DeskOrderTest", "name": "{{DESK}} Keeps Insertion Order Test", "points": 3},
+  {"stage": 4, "class": "DeskCollectionsTest", "name": "{{DESK}} Uses List and Map Test", "points": 3},
+
+  {"stage": 5, "class": "DeskInterfaceTest", "name": "{{DESK}} Depends on {{PRINTER}} Interface Test (DIP)", "points": 5},
+  {"stage": 5, "class": "CheckoutUsesPrinterTest", "name": "Checkout Uses Injected {{PRINTER}} Test (DIP)", "points": 7},
+  {"stage": 5, "class": "DeskPrintsNothingTest", "name": "{{DESK}} Prints Nothing Itself Test (SRP)", "points": 4},
+  {"stage": 5, "class": "NewSubclassNoChangeTest", "name": "New Subclass Needs No Change Test (OCP)", "points": 8},
+  {"stage": 5, "class": "SubstitutionTest", "name": "Any Subclass Substitutes Test (LSP)", "points": 3},
+  {"stage": 5, "class": "NoConcretePrinterTest", "name": "No Concrete {{PRINTER}} Inside {{DESK}} Test (DIP)", "points": 3}
+]

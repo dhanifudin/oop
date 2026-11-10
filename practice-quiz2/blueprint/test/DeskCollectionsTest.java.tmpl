@@ -1,0 +1,47 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class DeskCollectionsTest {
+
+    @Test
+    @DisplayName("{{DESK}} punya field bertipe List")
+    void hasListField() {
+        boolean found = false;
+        for (Field f : {{DESK}}.class.getDeclaredFields()) {
+            if (List.class.isAssignableFrom(f.getType())) {
+                found = true;
+            }
+        }
+        assertTrue(found, "Simpan {{BASE_WORD_ID}} di field bertipe List, misalnya ArrayList (Pertemuan 11)");
+    }
+
+    @Test
+    @DisplayName("{{DESK}} punya field bertipe Map")
+    void hasMapField() {
+        boolean found = false;
+        for (Field f : {{DESK}}.class.getDeclaredFields()) {
+            if (Map.class.isAssignableFrom(f.getType())) {
+                found = true;
+            }
+        }
+        assertTrue(found, "Cari {{BASE_WORD_ID}} lewat kode memakai field bertipe Map (Pertemuan 11)");
+    }
+
+    @Test
+    @DisplayName("{{DESK}} tidak memakai array dan semua field private")
+    void noArraysAndPrivate() {
+        for (Field f : {{DESK}}.class.getDeclaredFields()) {
+            assertFalse(f.getType().isArray(), "Field '" + f.getName() + "' tidak boleh array: pakai List atau Map");
+            assertTrue(Modifier.isPrivate(f.getModifiers()), "Field '" + f.getName() + "' harus private");
+        }
+    }
+}

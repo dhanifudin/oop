@@ -1,0 +1,25 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class DeskPrintsNothingTest {
+
+    @Test
+    @DisplayName("{{DESK}} tidak mencetak apa pun ke layar sendiri")
+    void deskPrintsNothing() throws Throwable {
+        TestSupport.RecordingPrinter printer = new TestSupport.RecordingPrinter();
+        {{DESK}} desk = new {{DESK}}(printer);
+        String output = TestSupport.captureOut(() -> {
+            desk.add(new TestSupport.TestOrder("L1", 2));
+            desk.checkout("L1");
+            desk.findById("L1");
+        });
+        assertEquals(1, printer.ids.size(),
+                "checkout harus menyerahkan pekerjaan {{ACT_ID}} ke {{PRINTER}} (tidak boleh dibiarkan kosong)");
+        assertEquals("", output,
+                "{{DESK}} tidak boleh memakai System.out: tugas {{ACT_ID}} milik {{PRINTER}} (Pertemuan 11: SRP, satu kelas satu tanggung jawab)");
+    }
+}

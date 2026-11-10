@@ -1,0 +1,21 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class DeskFindByIdTest {
+
+    @Test
+    @DisplayName("findById mengembalikan objek yang sama dengan yang disimpan")
+    void findsStoredOrder() {
+        {{DESK}} desk = new {{DESK}}(new TestSupport.RecordingPrinter());
+        {{BASE}} first = new TestSupport.TestOrder("L1", 2);
+        {{BASE}} second = new TestSupport.TestOrder("L2", 3);
+        desk.add(first);
+        desk.add(second);
+        assertSame(second, desk.findById("L2"), "findById(\"L2\") harus mengembalikan objek yang sama (Pertemuan 11: Map mencari lewat kunci)");
+        assertSame(first, desk.findById("L1"), "findById(\"L1\") harus mengembalikan objek yang sama");
+    }
+}

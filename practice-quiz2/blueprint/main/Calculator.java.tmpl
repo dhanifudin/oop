@@ -1,0 +1,59 @@
+package {{PKG}};
+
+import java.util.List;
+
+/**
+ * TAHAP 3 (polimorfisme dan exception): perhitungan atas banyak {{BASE_WORD_ID}}.
+ *
+ * Lengkapi setiap method (ganti baris
+ * {@code throw new UnsupportedOperationException(...)}).
+ * Semua method memproses objek lewat tipe {@code {{BASE}}}, tanpa mengecek
+ * nama subclass.
+ */
+public class {{CALC}} {
+
+    /**
+     * Menjumlahkan {{PRICE_WORD_ID}} semua {{BASE_WORD_ID}} di daftar.
+     * Satu looping untuk semua jenis, tanpa cabang if per subclass.
+     *
+     * @param orders daftar {{BASE_WORD_ID}}
+     * @return jumlah semua {{PRICE_WORD_ID}}, atau 0 bila daftar kosong
+     */
+    public static double {{TOTAL_PRICE}}(List<{{BASE}}> orders) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    /**
+     * Menjumlahkan biaya {{ABILITY_WORD_ID}} dari {{BASE_WORD_ID}} yang punya
+     * kemampuan itu. Periksa kemampuannya dengan {@code instanceof {{ABILITY}}},
+     * bukan nama subclass.
+     *
+     * @param orders daftar {{BASE_WORD_ID}}
+     * @return jumlah biaya {{ABILITY_WORD_ID}}, atau 0 bila tidak ada yang punya
+     */
+    public static double {{TOTAL_ABILITY}}(List<{{BASE}}> orders) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    /**
+     * Memeriksa {{MEASURE_WORD_ID}}. Valid hanya bila {{LIMIT_ID}}.
+     * Bila tidak valid, lempar {@code {{EXC}}} dengan pesan
+     * "{{EXC_MSG}}" diikuti nilai {{MEASURE_WORD_ID}}-nya.
+     *
+     * @param order {{BASE_WORD_ID}} yang diperiksa
+     * @throws {{EXC}} bila {{MEASURE_WORD_ID}} tidak valid
+     */
+    public static void validate({{BASE}} order) throws {{EXC}} {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    /**
+     * Memanggil {@link #validate} di dalam try/catch.
+     *
+     * @param order {{BASE_WORD_ID}} yang diperiksa
+     * @return true bila valid, false bila validate melempar {{EXC}}
+     */
+    public static boolean isAcceptable({{BASE}} order) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+}

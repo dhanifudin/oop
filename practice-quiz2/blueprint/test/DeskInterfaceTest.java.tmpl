@@ -1,0 +1,34 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class DeskInterfaceTest {
+
+    @Test
+    @DisplayName("{{DESK}} menyimpan {{PRINTER_WORD_ID}} di field bertipe interface {{PRINTER}}")
+    void holdsPrinterAsInterface() {
+        boolean found = false;
+        for (Field f : {{DESK}}.class.getDeclaredFields()) {
+            if (f.getType() == {{PRINTER}}.class) {
+                found = true;
+            }
+        }
+        assertTrue(found,
+                "Simpan objek dari constructor di field bertipe {{PRINTER}} (interface), bukan {{CONSOLE}} (Pertemuan 11: DIP)");
+    }
+
+    @Test
+    @DisplayName("Field {{PRINTER}} bersifat private")
+    void printerFieldIsPrivate() {
+        for (Field f : {{DESK}}.class.getDeclaredFields()) {
+            if (f.getType() == {{PRINTER}}.class) {
+                assertTrue(Modifier.isPrivate(f.getModifiers()), "Field '" + f.getName() + "' harus private");
+            }
+        }
+    }
+}

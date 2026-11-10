@@ -1,0 +1,47 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * {{EXTRA_SUB}} dibuat di dalam tes, bukan oleh siswa. Jenis baru ini harus
+ * langsung bekerja tanpa mengubah {{DESK}} atau {{CALC}}.
+ */
+class NewSubclassNoChangeTest {
+
+    @Test
+    @DisplayName("{{DESK}} menyimpan dan menemukan jenis {{BASE_WORD_ID}} yang baru")
+    void storesNewKind() {
+        {{DESK}} desk = new {{DESK}}(new TestSupport.RecordingPrinter());
+        {{BASE}} fresh = new TestSupport.{{EXTRA_SUB}}("N1", 2);
+        desk.add(fresh);
+        assertSame(fresh, desk.findById("N1"),
+                "Jenis baru harus bisa disimpan dan ditemukan tanpa mengubah {{DESK}} (Pertemuan 11: OCP)");
+    }
+
+    @Test
+    @DisplayName("checkout meneruskan {{PRICE_WORD_ID}} jenis yang baru ke {{PRINTER_WORD_ID}}")
+    void checkoutPrintsNewKind() {
+        TestSupport.RecordingPrinter printer = new TestSupport.RecordingPrinter();
+        {{DESK}} desk = new {{DESK}}(printer);
+        desk.add(new TestSupport.{{EXTRA_SUB}}("N1", 2));
+        desk.checkout("N1");
+        assertEquals(2 * {{EXTRA_RATE}}.0, printer.amounts.get(0), 0.001,
+                "checkout harus memakai {{PRICE_METHOD}}() milik objeknya, bukan mengecek jenis subclass");
+    }
+
+    @Test
+    @DisplayName("{{CALC}} ikut menghitung jenis yang baru")
+    void calculatorCountsNewKind() {
+        {{DESK}} desk = new {{DESK}}(new TestSupport.RecordingPrinter());
+        desk.add(new TestSupport.{{EXTRA_SUB}}("N1", 2));
+        desk.add(new TestSupport.TestOrder("L1", 1));
+        assertEquals(2 * {{EXTRA_RATE}}.0 + 1000.0, {{CALC}}.{{TOTAL_PRICE}}(desk.getOrders()), 0.001,
+                "Jumlahkan lewat {{PRICE_METHOD}}() agar jenis baru langsung terhitung (OCP: terbuka untuk diperluas)");
+        assertEquals(0.0, {{CALC}}.{{TOTAL_ABILITY}}(desk.getOrders()), 0.001,
+                "Jenis baru tanpa {{ABILITY}} tidak punya biaya {{ABILITY_WORD_ID}}");
+    }
+}

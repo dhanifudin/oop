@@ -1,0 +1,44 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class SubstitutionTest {
+
+    @Test
+    @DisplayName("Setiap subclass {{BASE}} bisa menggantikan {{BASE}} di {{DESK}}")
+    void anySubclassWorks() {
+        TestSupport.RecordingPrinter printer = new TestSupport.RecordingPrinter();
+        {{DESK}} desk = new {{DESK}}(printer);
+        {{BASE}} a = new TestSupport.TestOrder("A", 3);
+        {{BASE}} b = new TestSupport.TestAbilityOrder("B", 2);
+        {{BASE}} c = new TestSupport.FreeOrder("C", 7);
+        {{BASE}} d = new TestSupport.{{EXTRA_SUB}}("D", 1);
+        List<{{BASE}}> all = List.of(a, b, c, d);
+        for ({{BASE}} order : all) {
+            desk.add(order);
+        }
+        for ({{BASE}} order : all) {
+            desk.checkout(order.{{BASE_ID_GETTER}}());
+        }
+        assertEquals(4, printer.ids.size(), "Semua jenis harus bisa di-checkout dengan cara yang sama (Pertemuan 11: LSP)");
+        for (int i = 0; i < all.size(); i++) {
+            assertEquals(all.get(i).{{PRICE_METHOD}}(), printer.amounts.get(i), 0.001,
+                    "Jumlah untuk " + all.get(i).{{BASE_ID_GETTER}}() + " harus sama dengan {{PRICE_METHOD}}() miliknya");
+        }
+    }
+
+    @Test
+    @DisplayName("{{TOTAL_PRICE}} memperlakukan semua jenis sama")
+    void totalTreatsAllKindsAlike() {
+        {{DESK}} desk = new {{DESK}}(new TestSupport.RecordingPrinter());
+        desk.add(new TestSupport.TestOrder("A", 3));
+        desk.add(new TestSupport.FreeOrder("C", 7));
+        desk.add(new TestSupport.{{EXTRA_SUB}}("D", 1));
+        assertEquals(3000.0 + 0.0 + {{EXTRA_RATE}}.0, {{CALC}}.{{TOTAL_PRICE}}(desk.getOrders()), 0.001,
+                "Subclass dengan {{PRICE_WORD_ID}} 0 tetap harus ikut diproses tanpa error");
+    }
+}

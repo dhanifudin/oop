@@ -1,0 +1,24 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class DeskFindMissingTest {
+
+    @Test
+    @DisplayName("findById mengembalikan null bila kode tidak ada")
+    void missingReturnsNull() {
+        {{DESK}} desk = new {{DESK}}(new TestSupport.RecordingPrinter());
+        desk.add(new TestSupport.TestOrder("L1", 2));
+        assertNull(desk.findById("L9"), "Kode yang tidak ada harus menghasilkan null (jangan melempar exception)");
+    }
+
+    @Test
+    @DisplayName("findById pada {{DESK}} kosong mengembalikan null")
+    void emptyDeskReturnsNull() {
+        {{DESK}} desk = new {{DESK}}(new TestSupport.RecordingPrinter());
+        assertNull(desk.findById("L1"), "{{DESK}} kosong harus menghasilkan null");
+    }
+}

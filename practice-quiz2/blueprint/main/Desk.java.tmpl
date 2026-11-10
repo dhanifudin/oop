@@ -1,0 +1,73 @@
+package {{PKG}};
+
+import java.util.List;
+
+/**
+ * TAHAP 4 dan 5 (collections dan SOLID): {{DESK_WORD_ID}} yang menyimpan
+ * dan memproses {{BASE_WORD_ID}}.
+ *
+ * Lengkapi setiap method (ganti baris
+ * {@code throw new UnsupportedOperationException(...)}).
+ * Deklarasikan sendiri field-nya (semua private).
+ *
+ * Tahap 4: simpan {{BASE_WORD_ID}} di {@code List} dan cari lewat kode
+ * dengan {@code Map}. Jangan memakai array.
+ * Tahap 5: {{PRINTER_WORD_ID}} diberikan dari luar lewat constructor. Jangan
+ * membuat {{CONSOLE}} di dalam kelas ini.
+ */
+public class {{DESK}} {
+
+    /**
+     * Membuat {{DESK_WORD_ID}} kosong dan menyimpan {{PRINTER_WORD_ID}} yang diberikan.
+     *
+     * @param {{PRINTER_VAR}} {{PRINTER_WORD_ID}} yang dipakai saat checkout
+     */
+    public {{DESK}}({{PRINTER}} {{PRINTER_VAR}}) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    /**
+     * Menyimpan {{BASE_WORD_ID}} ke daftar dan ke Map (kuncinya kode {{BASE_WORD_ID}}).
+     *
+     * @param order {{BASE_WORD_ID}} yang ditambahkan
+     */
+    public void add({{BASE}} order) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    /**
+     * Mencari {{BASE_WORD_ID}} lewat kodenya.
+     *
+     * @param {{BASE_ID}} kode yang dicari
+     * @return {{BASE_WORD_ID}} yang cocok, atau {@code null} bila tidak ada
+     */
+    public {{BASE}} findById(String {{BASE_ID}}) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    /**
+     * @return jumlah {{BASE_WORD_ID}} yang tersimpan
+     */
+    public int count() {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    /**
+     * @return daftar {{BASE_WORD_ID}} menurut urutan penambahan
+     */
+    public List<{{BASE}}> getOrders() {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    /**
+     * Mencari {{BASE_WORD_ID}} lewat kodenya, lalu meminta {{PRINTER_WORD_ID}}
+     * (yang diberikan lewat constructor) {{ACT_ID}} kode dan {{PRICE_WORD_ID}}-nya.
+     * Kelas ini sendiri tidak mencetak apa pun ke layar.
+     * Bila kodenya tidak ada, tidak melakukan apa-apa.
+     *
+     * @param {{BASE_ID}} kode {{BASE_WORD_ID}} yang di-checkout
+     */
+    public void checkout(String {{BASE_ID}}) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+}

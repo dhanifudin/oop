@@ -1,0 +1,238 @@
+# OOP Practice Quiz 2: {{TITLE_EN}}
+
+🇮🇩 Versi Bahasa Indonesia: [README.id.md](README.id.md)
+
+Working time: **120 minutes**. Maximum score: **100 points**, graded automatically every time you push.
+
+## Case Study
+
+You are building the core of a **{{TITLE_EN}}** application. Every {{BASE_WORD_EN}} has a kind (**{{SUB1_WORD_EN}}** and **{{SUB2_WORD_EN}}**), and each kind calculates its {{PRICE_WORD_EN}} by its own rule. Only one kind offers {{ABILITY_WORD_EN}}. A {{BASE_WORD_EN}} is valid only when the {{LIMIT_EN}}. All {{BASE_WORD_EN}}s are kept in the **{{DESK_WORD_EN}}**, then paid through the **{{PRINTER_WORD_EN}}**.
+
+This quiz covers **Meetings 9 to 11**: abstract classes and interfaces, polymorphism and `instanceof`, exceptions, `ArrayList` and `Map`, and the SOLID principles.
+
+## How This Quiz Works
+
+The quiz has **five stages of increasing difficulty**. The order follows the lectures, so start at stage 1.
+
+{{STAGE_TABLE_EN}}
+
+- **Stages 1 to 3 are worth {{LOWER_TARGET}} points.** If you finish all three, you pass comfortably.
+- **Each stage stands on its own.** The tests for stages 3 to 5 use classes made by the tests, not your own classes. If you are stuck on one stage, move on to the next: you can still earn its points.
+- **All tests are visible.** Open the `src/test` folder to read what is checked. You may read the tests, but you must not change them.
+- **A failing test gives a hint.** The failure message names the rule that was broken and the meeting to review.
+
+## Class Diagram
+
+The class diagram is the **main specification**. Every class name, field, constructor, and method you need is there.
+
+![Class Diagram](docs/class-diagram.png)
+
+The colors tell you what to do:
+
+| Color | Meaning |
+|---|---|
+| Gray (given) | Already complete, do not change it. |
+| Yellow (complete the methods) | The class exists. Fill in the method bodies. |
+| Green (create this class) | The class does not exist yet. Create it yourself. |
+
+## Business Rules
+
+| Topic | Rule |
+|---|---|
+| {{SUB1_WORD_EN}} (`{{SUB1}}`) | {{PRICE_WORD_EN}} = {{MEASURE_WORD_EN}} x {{RATE1_EN}} |
+| {{SUB2_WORD_EN}} (`{{SUB2}}`) | {{PRICE_WORD_EN}} = {{MEASURE_WORD_EN}} x {{RATE2_EN}}. Offers {{ABILITY_WORD_EN}} (`{{ABILITY}}`) for a fixed fee of {{ABILITY_FEE_EN}}. |
+| {{SUB1_WORD_EN}} | Does not offer {{ABILITY_WORD_EN}}. |
+| Invalid {{MEASURE_WORD_EN}} | Valid only when the {{LIMIT_EN}}. Otherwise, throw an exception with the message `{{EXC_MSG}}` followed by the value, for example `{{EXC_EXAMPLE}}`. |
+| Checkout | The {{DESK_WORD_EN}} asks the {{PRINTER_WORD_EN}} to {{ACT_EN}} the code and the {{PRICE_WORD_EN}}. |
+
+Use the type `double` for {{MEASURE_WORD_EN}}, {{PRICE_WORD_EN}}, and fees.
+
+## Worked Example: Pet Shop
+
+Before you start, look at one example that is already explained: a **pet shop** (a different problem from yours). Its diagram has the same shape as yours.
+
+![Pet shop example](docs/worked-example.png)
+
+The example goes through the stages one by one. Notice the pattern, then apply it to the {{TITLE_EN}}.
+
+| Stage | In the pet shop | In the {{TITLE_EN}} |
+|---|---|---|
+| 1 | `Owner`: keep the owner's name, reject a blank name. | `{{ENTITY}}`: keep the {{ENTITY_WORD_EN}}'s name, reject a blank name. |
+| 2 | `Cat` and `Dog` extend `Pet`. Only `Dog` implements `Vaccinatable`. | `{{SUB1}}` and `{{SUB2}}` extend `{{BASE}}`. Only `{{SUB2}}` implements `{{ABILITY}}`. |
+| 3 | `CareCalculator` adds up the care cost of all pets in one loop, checks vaccines with `instanceof Vaccinatable`, and rejects a pet with an invalid age by throwing `InvalidAgeException`. | `{{CALC}}` does the same for {{BASE_WORD_EN}}s. |
+| 4 | `PetShop` keeps pets in a `List` and finds them by code with a `Map`. | `{{DESK}}` does the same for {{BASE_WORD_EN}}s. |
+| 5 | `PetShop` receives a `Receipt` from outside through its constructor. It does not create the printer itself, and it does not print itself. A new kind of pet works at once without changing `PetShop`. | `{{DESK}}` receives a `{{PRINTER}}` from outside. A new kind of {{BASE_WORD_EN}} works at once without changing `{{DESK}}`. |
+
+## Stage 1: Warm-up ({{STAGE1_POINTS}} points)
+
+**Goal:** complete `{{ENTITY}}` so that it stores data and keeps the name valid.
+
+**Review:** Meeting 2 (class and object) and Meeting 3 (encapsulation).
+
+**What you do:**
+
+1. Declare fields for the code and the name. Every field is `private`.
+2. Fill in the constructor and both getters.
+3. Fill in `setName`: a name that is `null`, empty, or only spaces is ignored, and the old name stays.
+
+<details>
+<summary>Hint</summary>
+
+Fields are written at the top of the class, each starting with `private`. In the constructor, the parameter values are moved into the fields with the word `this`. For a name made only of spaces, remember that `String` has a method that removes spaces at the ends and a method that checks whether the text is empty.
+</details>
+
+**How to test:** `{{STAGE1_CMD}}`
+
+## Stage 2: Abstract Class and Interface ({{STAGE2_POINTS}} points)
+
+**Goal:** create two subclasses of `{{BASE}}`, and give an extra ability to only one of them.
+
+**Review:** Meeting 9 (abstract class, interface, choosing between them) and Meetings 6 to 7 (`extends`, `super`, `@Override`).
+
+**What you do:**
+
+1. Create the class **`{{SUB1}}`** that `extends {{BASE}}`. The constructor takes three parameters as in the diagram and passes them to `super`. Fill in `{{PRICE_METHOD}}()`: {{MEASURE_WORD_EN}} x {{RATE1_EN}}.
+2. Create the class **`{{SUB2}}`** that `extends {{BASE}}` and `implements {{ABILITY}}`. Fill in `{{PRICE_METHOD}}()`: {{MEASURE_WORD_EN}} x {{RATE2_EN}}. Fill in `{{ABILITY_METHOD}}()`: {{ABILITY_FEE_EN}}.
+3. `{{SUB1}}` must **not** implement `{{ABILITY}}`.
+
+<details>
+<summary>Hint</summary>
+
+Create the new class in the same folder as the other classes. A subclass constructor takes three parameters like the abstract class constructor, then calls `super` on its first line. The `@Override` mark helps the compiler confirm that you really fill in the abstract method. An interface is used with the word `implements`, and a class that uses it must fill in every method of that interface.
+</details>
+
+**How to test:** `{{STAGE2_CMD}}`
+
+## Stage 3: Polymorphism and Exceptions ({{STAGE3_POINTS}} points)
+
+**Goal:** complete `{{CALC}}` so that it processes many {{BASE_WORD_EN}}s through the `{{BASE}}` type, and rejects invalid data with an exception.
+
+**Review:** Meeting 10 (polymorphism, `instanceof`, `try`/`catch`, `throw`, `throws`).
+
+**What you do:**
+
+1. `{{TOTAL_PRICE}}`: add up the {{PRICE_WORD_EN}} of all {{BASE_WORD_EN}}s in one loop. An empty list gives 0.
+2. `{{TOTAL_ABILITY}}`: add up the {{ABILITY_WORD_EN}} fee of the {{BASE_WORD_EN}}s that have that ability. Check with `instanceof {{ABILITY}}`, not with a subclass name.
+3. `validate`: throw `{{EXC}}` when the {{MEASURE_WORD_EN}} is invalid, with the message `{{EXC_MSG}}` followed by the value.
+4. `isAcceptable`: call `validate` inside `try`/`catch`. Return `true` when valid and `false` when the exception is thrown.
+
+<details>
+<summary>Hint</summary>
+
+One loop is enough. Inside it, call the same method on each object and let each object answer by its own rule: that is polymorphism. For the extra ability, ask whether the object is a `{{ABILITY}}` (not whether it is a `{{SUB2}}`), so that other kinds with the same ability are counted too. The `validate` method uses `throw` to throw a new exception. The `isAcceptable` method catches it with `catch` and returns a boolean, so the exception does not leave that method.
+</details>
+
+**How to test:** `{{STAGE3_CMD}}`
+
+## Stage 4: Collections ({{STAGE4_POINTS}} points)
+
+**Goal:** complete `{{DESK}}` so that it stores {{BASE_WORD_EN}}s and finds them quickly.
+
+**Review:** Meeting 11 (the Collections part: `ArrayList` and `Map`).
+
+**What you do:**
+
+1. Fill in the constructor: store the {{PRINTER_WORD_EN}} it is given, and prepare empty collections.
+2. `add`: store the {{BASE_WORD_EN}} in a `List` **and** in a `Map` (the key is the {{BASE_WORD_EN}} code).
+3. `findById`: look it up through the `Map`. If the code does not exist, return `null`.
+4. `count` and `getOrders`: the number and the list in the order they were added.
+
+Do not use arrays.
+
+<details>
+<summary>Hint</summary>
+
+Two collections work side by side: the `List` remembers the order, the `Map` finds by key. The `add` method fills both. A `Map` returns `null` for a key that does not exist, so `findById` needs no loop at all. Make every field `private`.
+</details>
+
+**How to test:** `{{STAGE4_CMD}}`
+
+## Stage 5: SOLID ({{STAGE5_POINTS}} points)
+
+**Goal:** apply the SOLID principles in `{{DESK}}` through one method, `checkout`.
+
+**Review:** Meeting 11 (the SOLID part: SRP, OCP, LSP, ISP, DIP).
+
+**What you do:**
+
+1. Keep the {{PRINTER_WORD_EN}} from the constructor in a field of the **interface** type `{{PRINTER}}`.
+2. `checkout`: find the {{BASE_WORD_EN}} by its code, then ask that {{PRINTER_WORD_EN}} to {{ACT_EN}} the code and the {{PRICE_WORD_EN}}. If the code does not exist, do nothing.
+3. `{{DESK}}` must **not** {{ACT_EN}} anything itself, and must **not** create a `{{CONSOLE}}` inside itself.
+4. Do not check subclass names. A new kind of {{BASE_WORD_EN}} must work at once without changing `{{DESK}}` or `{{CALC}}`.
+
+The tests of this stage create a new kind of {{BASE_WORD_EN}} **inside the tests** to prove that your code does not need to change.
+
+| Principle | How the tests check it |
+|---|---|
+| Dependency Inversion (DIP) | `{{DESK}}` holds a `{{PRINTER}}` (the interface), not the concrete class. A fake printer from the tests must receive the call. |
+| Single Responsibility (SRP) | `{{DESK}}` does not use `System.out`. {{ACT_ING_EN}} is the {{PRINTER_WORD_EN}}'s job. |
+| Open/Closed (OCP) | A new kind made by the tests is accepted and counted without any change to your code. |
+| Liskov Substitution (LSP) | Every subclass of `{{BASE}}`, including one whose {{PRICE_WORD_EN}} is 0, is treated the same way. |
+
+<details>
+<summary>Hint</summary>
+
+The constructor takes an object of an interface type and keeps it in a field of the interface type. In `checkout`, just find the {{BASE_WORD_EN}} and hand its code and {{PRICE_WORD_EN}} to the printer. You do not need to know whether the printer prints to the screen, to a file, or elsewhere: that is the printer's business. For the {{PRICE_WORD_EN}}, call `{{PRICE_METHOD}}()` on the object, whatever its kind.
+</details>
+
+**How to test:** `{{STAGE5_CMD}}`
+
+## Try It Manually
+
+`Main.java` is a free playground for trying your program (not graded). After stages 2 to 5 are done, you can write an experiment there. As a reference, the correct results for 5 {{UNIT}} are:
+
+- {{SUB1_WORD_EN}}: {{PRICE_WORD_EN}} `{{DEMO_PRICE1}}`.
+- {{SUB2_WORD_EN}}: {{PRICE_WORD_EN}} `{{DEMO_PRICE2}}` and {{ABILITY_WORD_EN}} fee `{{DEMO_FEE}}`.
+- The sum of both {{PRICE_WORD_EN}}s: `{{DEMO_TOTAL}}`.
+- Checkout of the {{BASE_WORD_EN}} numbered `L1` ({{SUB1_WORD_EN}}) produces the line: `{{DEMO_LINE}}`.
+
+Run it from NetBeans (**Run Project**), VS Code (**Run** above `main`), or the terminal:
+
+```bash
+mvn -q compile exec:java
+```
+
+## Getting Started
+
+This repository is a **template**:
+
+1. Click the green **Use this template** button, then **Create a new repository**. Set the visibility to **Private**, and name it, for example, `{{REPO}}-<your-name>`.
+2. Clone **your** new repository:
+   ```bash
+   git clone git@github.com:<your-username>/{{REPO}}-<your-name>.git
+   ```
+3. Open the project in your editor, work stage by stage, then commit and push.
+4. Every push runs the autograder. Open the **Actions** tab of your repository to see your score. If GitHub asks you to enable workflows, click **I understand my workflows, enable them**.
+
+## Opening the Project
+
+This is a standard Maven project, with no extra configuration.
+
+**NetBeans**
+1. **File, Open Project...**
+2. Select the `{{REPO}}-...` folder (NetBeans recognizes it as a Maven project), then **Open Project**.
+3. Right-click the project, then **Test** to run all tests. A single test runs from the `Test Packages` node.
+
+**Visual Studio Code**
+1. Install the **Extension Pack for Java** (Microsoft).
+2. **File, Open Folder...** and select the cloned folder.
+3. Run the tests from the **Testing** sidebar (flask icon), or from the terminal: `mvn test`.
+
+## Reading the Test Results
+
+Run `mvn test` in the terminal, or look at the **Actions** tab. Every failing test writes one sentence that names the **rule that was broken** and the **meeting to review**. Fix one test group at a time, then run that group again. If you see the error `Not implemented yet`, that method is still empty.
+
+## Grading
+
+Total **100 points**, split across {{GROUP_COUNT}} test groups. A group earns its points when every test inside it passes. Run everything with `mvn test`, or one group with `mvn test -Dtest=TestClassName`.
+
+{{GRADING_TABLE_EN}}
+
+## Rules
+
+- **Do not modify** any file under `src/test/**` or `.github/**`.
+- Follow the class diagram exactly: class names, fields, methods, and signatures are used by the autograder.
+- All fields must be `private`.
+- In `{{DESK}}`, use `List` and `Map`. Do not use arrays.
+- Gray classes are already complete and must not be changed.
+- Work on your own. Similar repositories will be checked.

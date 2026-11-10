@@ -1,0 +1,47 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.lang.reflect.Modifier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** {{SUB1}} dan {{SUB2}} belum ada di kode awal, jadi dicari lewat reflection. */
+class SubclassStructureTest {
+
+    @Test
+    @DisplayName("Kelas {{SUB1}} ada dan extends {{BASE}}")
+    void sub1ExtendsBase() {
+        Class<?> c = TestSupport.loadClass("{{SUB1}}");
+        assertTrue({{BASE}}.class.isAssignableFrom(c) && c != {{BASE}}.class,
+                "{{SUB1}} harus extends {{BASE}} (Pertemuan 9: kelas abstrak, subclass mengisi method abstrak)");
+    }
+
+    @Test
+    @DisplayName("Kelas {{SUB2}} ada dan extends {{BASE}}")
+    void sub2ExtendsBase() {
+        Class<?> c = TestSupport.loadClass("{{SUB2}}");
+        assertTrue({{BASE}}.class.isAssignableFrom(c) && c != {{BASE}}.class,
+                "{{SUB2}} harus extends {{BASE}} (Pertemuan 9: kelas abstrak, subclass mengisi method abstrak)");
+    }
+
+    @Test
+    @DisplayName("Kedua subclass bukan kelas abstrak (objeknya bisa dibuat)")
+    void subclassesAreConcrete() {
+        assertFalse(Modifier.isAbstract(TestSupport.loadClass("{{SUB1}}").getModifiers()),
+                "{{SUB1}} tidak boleh abstract: method {{PRICE_METHOD}}() harus diisi");
+        assertFalse(Modifier.isAbstract(TestSupport.loadClass("{{SUB2}}").getModifiers()),
+                "{{SUB2}} tidak boleh abstract: method {{PRICE_METHOD}}() harus diisi");
+    }
+
+    @Test
+    @DisplayName("Constructor ({{BASE_ID}}, {{ENTITY}}, {{MEASURE}}) meneruskan kode ke superclass")
+    void constructorPassesToSuper() throws Throwable {
+        {{BASE}} a = TestSupport.newStudentOrder("{{SUB1}}", "L1", 5);
+        {{BASE}} b = TestSupport.newStudentOrder("{{SUB2}}", "L2", 3);
+        assertEquals("L1", a.{{BASE_ID_GETTER}}(), "Panggil super(...) di constructor {{SUB1}} (Pertemuan 6: super)");
+        assertEquals(3.0, b.{{MEASURE_GETTER}}(), 0.001, "Panggil super(...) di constructor {{SUB2}} (Pertemuan 6: super)");
+    }
+}

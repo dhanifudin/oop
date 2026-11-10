@@ -1,0 +1,35 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class AbilityInterfaceTest {
+
+    @Test
+    @DisplayName("{{SUB2}} implements {{ABILITY}}")
+    void sub2ImplementsAbility() throws Throwable {
+        {{BASE}} order = TestSupport.newStudentOrder("{{SUB2}}", "L1", 4);
+        assertTrue(order instanceof {{ABILITY}},
+                "{{SUB2}} harus implements {{ABILITY}} (Pertemuan 9: interface untuk kemampuan tambahan)");
+    }
+
+    @Test
+    @DisplayName("{{ABILITY_METHOD}}() mengembalikan {{ABILITY_FEE_ID}}")
+    void abilityFee() throws Throwable {
+        {{ABILITY}} order = ({{ABILITY}}) TestSupport.newStudentOrder("{{SUB2}}", "L1", 4);
+        assertEquals({{ABILITY_FEE}}.0, order.{{ABILITY_METHOD}}(), 0.001,
+                "{{ABILITY_METHOD}}() harus {{ABILITY_FEE_ID}}, berapa pun {{MEASURE_WORD_ID}}-nya");
+    }
+
+    @Test
+    @DisplayName("Biaya {{ABILITY_WORD_ID}} tidak bergantung pada {{MEASURE_WORD_ID}}")
+    void abilityFeeIsFixed() throws Throwable {
+        {{ABILITY}} small = ({{ABILITY}}) TestSupport.newStudentOrder("{{SUB2}}", "L1", 1);
+        {{ABILITY}} large = ({{ABILITY}}) TestSupport.newStudentOrder("{{SUB2}}", "L2", 10);
+        assertEquals(small.{{ABILITY_METHOD}}(), large.{{ABILITY_METHOD}}(), 0.001,
+                "Biaya {{ABILITY_WORD_ID}} adalah tarif tetap {{ABILITY_FEE_ID}}");
+    }
+}

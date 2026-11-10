@@ -1,0 +1,46 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class NoConcretePrinterTest {
+
+    @Test
+    @DisplayName("{{DESK}} tidak punya field bertipe kelas konkret {{CONSOLE}}")
+    void noConcreteField() {
+        for (Field f : {{DESK}}.class.getDeclaredFields()) {
+            assertFalse({{CONSOLE}}.class.isAssignableFrom(f.getType()),
+                    "Field '" + f.getName() + "' tidak boleh bertipe {{CONSOLE}}: pakai interface {{PRINTER}} (Pertemuan 11: DIP)");
+        }
+    }
+
+    @Test
+    @DisplayName("Field {{PRINTER}} tidak static: tiap {{DESK}} memakai {{PRINTER_WORD_ID}}-nya sendiri")
+    void printerFieldIsNotStatic() {
+        for (Field f : {{DESK}}.class.getDeclaredFields()) {
+            assertFalse(Modifier.isStatic(f.getModifiers()) && {{PRINTER}}.class.isAssignableFrom(f.getType()),
+                    "Field '" + f.getName() + "' tidak boleh static: tiap {{DESK}} menyimpan objek dari constructor-nya");
+        }
+    }
+
+    @Test
+    @DisplayName("Dua {{DESK}} memakai {{PRINTER_WORD_ID}} masing-masing")
+    void twoDesksUseTheirOwnPrinters() {
+        TestSupport.RecordingPrinter one = new TestSupport.RecordingPrinter();
+        TestSupport.RecordingPrinter two = new TestSupport.RecordingPrinter();
+        {{DESK}} deskOne = new {{DESK}}(one);
+        {{DESK}} deskTwo = new {{DESK}}(two);
+        deskOne.add(new TestSupport.TestOrder("L1", 1));
+        deskTwo.add(new TestSupport.TestOrder("L2", 1));
+        deskOne.checkout("L1");
+        deskTwo.checkout("L2");
+        assertEquals("L1", one.ids.get(0), "Objek {{PRINTER}} pertama hanya boleh menerima L1");
+        assertEquals("L2", two.ids.get(0), "Objek {{PRINTER}} kedua hanya boleh menerima L2");
+        assertEquals(1, one.ids.size(), "Objek {{PRINTER}} pertama menerima tepat satu panggilan");
+    }
+}

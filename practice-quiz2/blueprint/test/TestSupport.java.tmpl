@@ -1,0 +1,130 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.fail;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Pembantu untuk semua tes. Tahap 3 sampai 5 memakai kelas buatan tes sendiri
+ * (bukan kelas buatanmu), jadi satu tahap yang macet tidak menggagalkan
+ * tahap lain.
+ */
+final class TestSupport {
+
+    private TestSupport() {
+    }
+
+    /** Mencari kelas buatan siswa lewat reflection. */
+    static Class<?> loadClass(String name) {
+        try {
+            return Class.forName("{{PKG}}." + name);
+        } catch (ClassNotFoundException e) {
+            return fail("Kelas " + name + " belum dibuat. Buat kelas ini di src/main/java sesuai diagram kelas di README.");
+        }
+    }
+
+    /** Membuat objek subclass buatan siswa (entitas diisi null, tidak dipakai). */
+    static {{BASE}} newStudentOrder(String className, String id, double {{MEASURE}}) throws Throwable {
+        Class<?> c = loadClass(className);
+        Constructor<?> k;
+        try {
+            k = c.getConstructor(String.class, {{ENTITY}}.class, double.class);
+        } catch (NoSuchMethodException e) {
+            return fail("Constructor " + className + "(String, {{ENTITY}}, double) tidak ditemukan. Lihat diagram kelas di README.");
+        }
+        try {
+            return ({{BASE}}) k.newInstance(id, null, {{MEASURE}});
+        } catch (InvocationTargetException e) {
+            throw e.getCause();
+        } catch (ClassCastException e) {
+            return fail(className + " harus extends {{BASE}} (Pertemuan 9: kelas abstrak).");
+        }
+    }
+
+    /** Menjalankan aksi dan mengembalikan semua yang tercetak ke layar. */
+    static String captureOut(Action action) throws Throwable {
+        PrintStream original = System.out;
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(buffer));
+        try {
+            action.run();
+        } finally {
+            System.setOut(original);
+        }
+        return buffer.toString();
+    }
+
+    interface Action {
+        void run() throws Throwable;
+    }
+
+    /** Subclass buatan tes: {{PRICE_WORD_ID}} = {{MEASURE_WORD_ID}} x 1000. */
+    static class TestOrder extends {{BASE}} {
+        TestOrder(String id, double {{MEASURE}}) {
+            super(id, null, {{MEASURE}});
+        }
+
+        @Override
+        public double {{PRICE_METHOD}}() {
+            return {{MEASURE_GETTER}}() * 1000;
+        }
+    }
+
+    /** Subclass buatan tes dengan kemampuan {{ABILITY_WORD_ID}} (biaya 500). */
+    static class TestAbilityOrder extends {{BASE}} implements {{ABILITY}} {
+        TestAbilityOrder(String id, double {{MEASURE}}) {
+            super(id, null, {{MEASURE}});
+        }
+
+        @Override
+        public double {{PRICE_METHOD}}() {
+            return {{MEASURE_GETTER}}() * 1000;
+        }
+
+        @Override
+        public double {{ABILITY_METHOD}}() {
+            return 500;
+        }
+    }
+
+    /** Jenis baru yang tidak dikenal siswa: dipakai untuk uji OCP dan LSP. */
+    static class {{EXTRA_SUB}} extends {{BASE}} {
+        {{EXTRA_SUB}}(String id, double {{MEASURE}}) {
+            super(id, null, {{MEASURE}});
+        }
+
+        @Override
+        public double {{PRICE_METHOD}}() {
+            return {{MEASURE_GETTER}}() * {{EXTRA_RATE}};
+        }
+    }
+
+    /** Jenis yang {{PRICE_WORD_ID}}-nya selalu 0: dipakai untuk uji LSP. */
+    static class FreeOrder extends {{BASE}} {
+        FreeOrder(String id, double {{MEASURE}}) {
+            super(id, null, {{MEASURE}});
+        }
+
+        @Override
+        public double {{PRICE_METHOD}}() {
+            return 0;
+        }
+    }
+
+    /** {{PRINTER_WORD_ID}} palsu yang mencatat setiap pemanggilan. */
+    static class RecordingPrinter implements {{PRINTER}} {
+        final List<String> ids = new ArrayList<>();
+        final List<Double> amounts = new ArrayList<>();
+
+        @Override
+        public void {{PRINT_METHOD}}(String {{BASE_ID}}, double amount) {
+            ids.add({{BASE_ID}});
+            amounts.add(amount);
+        }
+    }
+}

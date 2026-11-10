@@ -1,0 +1,40 @@
+package {{PKG}};
+
+/**
+ * Kelas ABSTRAK untuk semua jenis {{BASE_WORD_ID}}. Kelas ini SUDAH LENGKAP,
+ * jangan diubah.
+ *
+ * Kelas abstrak belum lengkap: objeknya tidak boleh dibuat lewat {@code new}.
+ * Setiap subclass wajib mengisi method abstrak {@code {{PRICE_METHOD}}()}.
+ */
+public abstract class {{BASE}} {
+
+    private String {{BASE_ID}};
+    private {{ENTITY}} {{ENTITY_VAR}};
+    private double {{MEASURE}};
+
+    public {{BASE}}(String {{BASE_ID}}, {{ENTITY}} {{ENTITY_VAR}}, double {{MEASURE}}) {
+        this.{{BASE_ID}} = {{BASE_ID}};
+        this.{{ENTITY_VAR}} = {{ENTITY_VAR}};
+        this.{{MEASURE}} = {{MEASURE}};
+    }
+
+    public String {{BASE_ID_GETTER}}() {
+        return {{BASE_ID}};
+    }
+
+    public {{ENTITY}} get{{ENTITY}}() {
+        return {{ENTITY_VAR}};
+    }
+
+    public double {{MEASURE_GETTER}}() {
+        return {{MEASURE}};
+    }
+
+    /**
+     * Menghitung {{PRICE_WORD_ID}} {{BASE_WORD_ID}} ini. Aturannya berbeda untuk tiap subclass.
+     *
+     * @return {{PRICE_WORD_ID}} dalam Rupiah
+     */
+    public abstract double {{PRICE_METHOD}}();
+}

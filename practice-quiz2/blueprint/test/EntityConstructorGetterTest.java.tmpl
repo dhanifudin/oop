@@ -1,0 +1,28 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class {{ENTITY}}ConstructorGetterTest {
+
+    @Test
+    @DisplayName("Constructor menyimpan kode dan nama, getter mengembalikannya")
+    void constructorStoresValues() {
+        {{ENTITY}} entity = new {{ENTITY}}("C001", "Budi Santoso");
+        assertEquals("C001", entity.{{ENTITY_ID_GETTER}}(),
+                "{{ENTITY_ID_GETTER}}() harus mengembalikan kode yang dikirim ke constructor (Pertemuan 2: class dan object)");
+        assertEquals("Budi Santoso", entity.getName(),
+                "getName() harus mengembalikan nama yang dikirim ke constructor");
+    }
+
+    @Test
+    @DisplayName("Dua objek menyimpan nilainya masing-masing")
+    void eachObjectKeepsItsOwnValues() {
+        {{ENTITY}} a = new {{ENTITY}}("C001", "Budi");
+        {{ENTITY}} b = new {{ENTITY}}("C002", "Sari");
+        assertEquals("Budi", a.getName(), "Field harus milik objek (bukan static)");
+        assertEquals("C002", b.{{ENTITY_ID_GETTER}}(), "Field harus milik objek (bukan static)");
+    }
+}

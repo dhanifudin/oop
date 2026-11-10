@@ -1,0 +1,42 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.lang.reflect.Modifier;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class AbstractAndInterfaceRulesTest {
+
+    @Test
+    @DisplayName("{{BASE}} tetap kelas abstrak")
+    void baseStaysAbstract() {
+        assertTrue(Modifier.isAbstract({{BASE}}.class.getModifiers()),
+                "{{BASE}} harus tetap abstract: objek {{BASE_WORD_ID}} umum tidak masuk akal (Pertemuan 9)");
+    }
+
+    @Test
+    @DisplayName("{{ABILITY}} tetap interface kecil dengan satu method")
+    void abilityIsSmallInterface() {
+        assertTrue({{ABILITY}}.class.isInterface(), "{{ABILITY}} harus tetap interface");
+        assertEquals(1, {{ABILITY}}.class.getDeclaredMethods().length,
+                "{{ABILITY}} harus kecil dan fokus: satu method saja (Pertemuan 11: ISP)");
+    }
+
+    @Test
+    @DisplayName("{{SUB1}} TIDAK implements {{ABILITY}}")
+    void sub1DoesNotImplementAbility() throws Throwable {
+        {{BASE}} order = TestSupport.newStudentOrder("{{SUB1}}", "L1", 3);
+        assertFalse(order instanceof {{ABILITY}},
+                "{{SUB1}} tidak punya {{ABILITY_WORD_ID}}, jadi tidak boleh implements {{ABILITY}} (Pertemuan 11: ISP)");
+    }
+
+    @Test
+    @DisplayName("Hanya {{SUB2}} yang implements {{ABILITY}}")
+    void onlySub2ImplementsAbility() throws Throwable {
+        {{BASE}} order = TestSupport.newStudentOrder("{{SUB2}}", "L1", 3);
+        assertTrue(order instanceof {{ABILITY}}, "{{SUB2}} harus implements {{ABILITY}}");
+    }
+}

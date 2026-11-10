@@ -1,0 +1,25 @@
+package {{PKG}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class DeskAddCountTest {
+
+    @Test
+    @DisplayName("{{DESK}} baru berisi 0 {{BASE_WORD_ID}}")
+    void newDeskIsEmpty() {
+        {{DESK}} desk = new {{DESK}}(new TestSupport.RecordingPrinter());
+        assertEquals(0, desk.count(), "{{DESK}} yang baru dibuat harus kosong");
+    }
+
+    @Test
+    @DisplayName("add menambah jumlah {{BASE_WORD_ID}}")
+    void addIncreasesCount() {
+        {{DESK}} desk = new {{DESK}}(new TestSupport.RecordingPrinter());
+        desk.add(new TestSupport.TestOrder("L1", 2));
+        desk.add(new TestSupport.TestOrder("L2", 3));
+        assertEquals(2, desk.count(), "Setelah dua kali add, count() harus 2 (Pertemuan 11: ArrayList bertambah otomatis)");
+    }
+}

@@ -1,0 +1,16 @@
+package {{PKG}};
+
+/**
+ * Implementasi {{PRINTER}} yang mencetak ke layar. Kelas ini SUDAH LENGKAP,
+ * jangan diubah.
+ *
+ * Dipakai di Main untuk mencoba program. {{DESK}} TIDAK boleh membuat objek
+ * kelas ini sendiri: objeknya harus diberikan dari luar lewat constructor.
+ */
+public class {{CONSOLE}} implements {{PRINTER}} {
+
+    @Override
+    public void {{PRINT_METHOD}}(String {{BASE_ID}}, double amount) {
+        System.out.println("{{PRINT_LABEL}} " + {{BASE_ID}} + ": Rp " + amount);
+    }
+}
