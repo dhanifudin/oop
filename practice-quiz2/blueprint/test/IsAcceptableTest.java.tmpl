@@ -20,7 +20,7 @@ class IsAcceptableTest {
     @DisplayName("isAcceptable bernilai false (bukan melempar) untuk {{MEASURE_WORD_ID}} tidak valid")
     void falseWhenInvalid() {
         assertFalse({{CALC}}.isAcceptable(new TestSupport.TestOrder("L1", 0)),
-                "Tangkap {{EXC}} dengan catch lalu kembalikan false (Pertemuan 10: try/catch)");
+                "Tangkap {{EXC}} dengan catch lalu kembalikan false");
         assertFalse({{CALC}}.isAcceptable(new TestSupport.TestOrder("L1", {{MAXV}} + 0.5)),
                 "{{MEASURE_WORD_ID}} di atas {{MAXV}} {{UNIT}} harus menghasilkan false");
     }

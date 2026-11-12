@@ -13,7 +13,7 @@ class ValidateTest {
     @DisplayName("validate melempar {{EXC}} untuk {{MEASURE_WORD_ID}} 0 atau negatif")
     void throwsForZeroOrNegative() {
         assertThrows({{EXC}}.class, () -> {{CALC}}.validate(new TestSupport.TestOrder("L1", 0)),
-                "{{MEASURE_WORD_ID}} 0 tidak valid: lempar {{EXC}} (Pertemuan 10: throw)");
+                "{{MEASURE_WORD_ID}} 0 tidak valid: lempar {{EXC}}");
         assertThrows({{EXC}}.class, () -> {{CALC}}.validate(new TestSupport.TestOrder("L1", -2)),
                 "{{MEASURE_WORD_ID}} negatif tidak valid: lempar {{EXC}}");
     }

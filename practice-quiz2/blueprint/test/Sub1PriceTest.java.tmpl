@@ -12,7 +12,7 @@ class {{SUB1}}PriceTest {
     void priceIsMeasureTimesRate() throws Throwable {
         {{BASE}} order = TestSupport.newStudentOrder("{{SUB1}}", "L1", 5);
         assertEquals(5 * {{RATE1}}.0, order.{{PRICE_METHOD}}(), 0.001,
-                "{{SUB1}}: 5 {{UNIT}} harus {{RATE1_ID}} x 5 (Pertemuan 7: override method)");
+                "{{SUB1}}: 5 {{UNIT}} harus {{RATE1_ID}} x 5");
     }
 
     @Test

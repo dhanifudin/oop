@@ -14,7 +14,7 @@ class AbstractAndInterfaceRulesTest {
     @DisplayName("{{BASE}} tetap kelas abstrak")
     void baseStaysAbstract() {
         assertTrue(Modifier.isAbstract({{BASE}}.class.getModifiers()),
-                "{{BASE}} harus tetap abstract: objek {{BASE_WORD_ID}} umum tidak masuk akal (Pertemuan 9)");
+                "{{BASE}} harus tetap abstract: objek {{BASE_WORD_ID}} umum tidak masuk akal");
     }
 
     @Test
@@ -22,7 +22,7 @@ class AbstractAndInterfaceRulesTest {
     void abilityIsSmallInterface() {
         assertTrue({{ABILITY}}.class.isInterface(), "{{ABILITY}} harus tetap interface");
         assertEquals(1, {{ABILITY}}.class.getDeclaredMethods().length,
-                "{{ABILITY}} harus kecil dan fokus: satu method saja (Pertemuan 11: ISP)");
+                "{{ABILITY}} harus kecil dan fokus: satu method saja");
     }
 
     @Test
@@ -30,7 +30,7 @@ class AbstractAndInterfaceRulesTest {
     void sub1DoesNotImplementAbility() throws Throwable {
         {{BASE}} order = TestSupport.newStudentOrder("{{SUB1}}", "L1", 3);
         assertFalse(order instanceof {{ABILITY}},
-                "{{SUB1}} tidak punya {{ABILITY_WORD_ID}}, jadi tidak boleh implements {{ABILITY}} (Pertemuan 11: ISP)");
+                "{{SUB1}} tidak punya {{ABILITY_WORD_ID}}, jadi tidak boleh implements {{ABILITY}}");
     }
 
     @Test

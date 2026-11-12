@@ -12,7 +12,7 @@ class {{ENTITY}}ConstructorGetterTest {
     void constructorStoresValues() {
         {{ENTITY}} entity = new {{ENTITY}}("C001", "Budi Santoso");
         assertEquals("C001", entity.{{ENTITY_ID_GETTER}}(),
-                "{{ENTITY_ID_GETTER}}() harus mengembalikan kode yang dikirim ke constructor (Pertemuan 2: class dan object)");
+                "{{ENTITY_ID_GETTER}}() harus mengembalikan kode yang dikirim ke constructor");
         assertEquals("Budi Santoso", entity.getName(),
                 "getName() harus mengembalikan nama yang dikirim ke constructor");
     }

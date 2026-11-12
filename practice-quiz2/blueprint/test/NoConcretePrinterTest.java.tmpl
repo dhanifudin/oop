@@ -15,7 +15,7 @@ class NoConcretePrinterTest {
     void noConcreteField() {
         for (Field f : {{DESK}}.class.getDeclaredFields()) {
             assertFalse({{CONSOLE}}.class.isAssignableFrom(f.getType()),
-                    "Field '" + f.getName() + "' tidak boleh bertipe {{CONSOLE}}: pakai interface {{PRINTER}} (Pertemuan 11: DIP)");
+                    "Field '" + f.getName() + "' tidak boleh bertipe {{CONSOLE}}: pakai interface {{PRINTER}}");
         }
     }
 

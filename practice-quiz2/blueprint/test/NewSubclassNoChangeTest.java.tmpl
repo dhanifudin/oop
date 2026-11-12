@@ -19,7 +19,7 @@ class NewSubclassNoChangeTest {
         {{BASE}} fresh = new TestSupport.{{EXTRA_SUB}}("N1", 2);
         desk.add(fresh);
         assertSame(fresh, desk.findById("N1"),
-                "Jenis baru harus bisa disimpan dan ditemukan tanpa mengubah {{DESK}} (Pertemuan 11: OCP)");
+                "Jenis baru harus bisa disimpan dan ditemukan tanpa mengubah {{DESK}}");
     }
 
     @Test
