@@ -87,6 +87,18 @@ style: |
     max-width: 100%;
     max-height: 460px;
   }
+  .cols.wide > div:first-child {
+    flex: 2;
+  }
+  .cols.wide > div:last-child {
+    flex: 1;
+  }
+  .cols.wide img {
+    max-height: 480px;
+  }
+  .cols.wide .term-box {
+    margin: 0;
+  }
   .footnote {
     font-size: 0.55em;
     color: #64748b;
@@ -107,16 +119,17 @@ style: |
 
 Pertemuan 14: **GUI dengan NetBeans Matisse (Bagian 2)**
 
-Menerima input pengguna dengan aman
+Komponen pilihan, daftar, tabel, dan dialog
 
 ---
 
 ## Yang Akan Kamu Pelajari
 
-- Cara memvalidasi input di titik masuk (boundary): input dari pengguna tidak pernah bisa dipercaya begitu saja
-- Cara menampilkan kegagalan sebagai dialog yang bisa dibaca pengguna, bukan mencetaknya ke konsol atau membiarkan program berhenti paksa
-- Cara membaca baris yang sedang dipilih pada `JTable`, lalu memakainya untuk MENCEGAH aksi tidak valid (menonaktifkan tombol), bukan sekadar menangkapnya setelah terjadi
-- Penerapan pada Bank Mini: dialog tambah rekening dengan nomor otomatis, tombol setor dan tarik saldo pada `BankMiniFrame`
+- Komponen pilihan: `JCheckBox`, `JRadioButton` (dengan `ButtonGroup`), dan `JComboBox`, serta cara membaca pilihan pengguna
+- Daftar dan tabel: `JList` dan `JTable` beserta model-nya, dan cara mengetahui baris yang sedang dipilih
+- Perbandingan menata tampilan dengan kode dan dengan NetBeans Matisse
+- Dialog (`JOptionPane` dan `JDialog`) dan validasi input sebelum dipakai
+- Menyelesaikan form pendaftaran mahasiswa dari Pertemuan 13
 
 <div class="tip-box">
 Latihan pemrograman untuk materi hari ini tersedia di jobsheet Praktikum Pemrograman Berbasis Objek (RTI253008), Pertemuan 14.
@@ -126,481 +139,682 @@ Latihan pemrograman untuk materi hari ini tersedia di jobsheet Praktikum Pemrogr
 
 ## Peta Sesi Hari Ini
 
-- **Sesi 1 (50')**: Validasi input di titik masuk
-- **Sesi 2 (50')**: Baris terpilih pada JTable
-- **Sesi 3 (50')**: Menerapkan dialog tambah rekening ke Bank Mini
-- **Sesi 4 (50')**: Menerapkan setor dan tarik saldo ke Bank Mini
+- **Sesi 1 (50')**: Komponen pilihan
+- **Sesi 2 (50')**: Daftar dan tabel
+- **Sesi 3 (50')**: Menata tampilan, dengan kode atau dengan NetBeans
+- **Sesi 4 (50')**: Dialog dan validasi
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 1
-## Validasi Input di Titik Masuk
+## Komponen Pilihan
 
 Sesi 1 dari 4
 
 ---
 
-## Pengguna Bisa Mengetik Apa Saja
-
-Kolom input teks pada GUI tidak membatasi apa yang bisa diketik pengguna: kolom yang dimaksudkan untuk angka tetap saja bisa diisi huruf, dikosongkan, atau diisi format yang tidak terduga.
-
-<div class="warn-box">
-Kode yang langsung memakai isi kolom input tanpa memeriksanya lebih dulu akan berhenti paksa (exception) begitu isiannya tidak sesuai harapan.
-</div>
-
----
-
 ## Mengapa Ini Penting?
 
-Sebagian besar bug yang dilaporkan pengguna aplikasi nyata bukan berasal dari algoritma yang salah, melainkan dari input tak terduga yang tidak pernah divalidasi: kolom dikosongkan, format tanggal berbeda dari yang diharapkan, angka desimal ditulis dengan pemisah yang berbeda. Validasi input, terutama di titik masuk data (boundary) sebuah aplikasi, adalah salah satu praktik paling mendasar untuk mencegah kelas bug ini.
+Kolom teks membiarkan pengguna mengetik apa saja: "Informatics Engineering", "Informatika", atau salah ketik. Komponen pilihan menyediakan jawaban yang sah, sehingga pengguna hanya bisa memilih, bukan menebak.
 
 <div class="term-box">
-Aplikasi yang gagal memvalidasi input pada titik masuknya juga membuka celah keamanan: banyak kerentanan perangkat lunak, dari yang sekadar mengganggu sampai yang serius, berakar dari data yang dipercaya begitu saja tanpa diperiksa lebih dulu.
+Mencegah input yang salah sejak desain lebih murah daripada memeriksa dan menolaknya sesudah diketik. Karena itu aplikasi nyata memakai kotak centang, tombol pilihan, dan daftar pilihan di mana pun jawabannya terbatas.
 </div>
 
 ---
 
-## Validasi, Bukan Sekadar Berharap
+## JCheckBox: Pilihan yang Boleh Banyak
 
-![h:280 Perbandingan input yang tidak divalidasi (program berhenti paksa) dengan input yang divalidasi (dialog pesan, program tetap berjalan)](../assets/illustrations/input-validation-boundary.svg)
+<div class="cols wide">
+<div>
+
+![Tiga kotak centang, satu dicentang, dan dua tombol pilihan dengan satu terpilih](../assets/screenshots/pertemuan-14/p14-checkbox-radio.png)
+
+</div>
+<div>
+
+Seperti daftar periksa: tiap kotak berdiri sendiri, boleh dicentang semua, sebagian, atau tidak sama sekali.
 
 <div class="term-box">
-Pola yang dipakai sama seperti exception handling di Pertemuan 10: bungkus operasi yang berisiko gagal (mis. <code>Double.parseDouble(...)</code>) dalam <code>try</code>, tangani kegagalannya di <code>catch</code>. Bedanya, di GUI, penanganannya berupa dialog yang bisa langsung dibaca pengguna, bukan pesan di konsol.
+Properti: <code>text</code>, <code>selected</code>, <code>enabled</code>.<br>
+Mengubah: <code>setSelected(true)</code><br>
+Membaca: <code>isSelected()</code>
+</div>
+
+</div>
 </div>
 
 ---
 
-## Contoh Kode: Menangkap NumberFormatException
+## JRadioButton: Pilih Salah Satu
+
+Tombol pilihan seperti tombol di radio lama: menekan satu membuat yang lain terlepas. Agar beberapa tombol saling meniadakan, mereka harus berada dalam satu `ButtonGroup`.
+
+1. Di Matisse, seret **Button Group** dari Palette ke form (muncul di Inspector sebagai `buttonGroup1`).
+2. Pilih tiap radio, atur properti `buttonGroup` ke `buttonGroup1`.
+3. Atur `selected = true` pada satu radio sebagai pilihan awal.
 
 ```java
-double initialBalance;
-try {
-    initialBalance = Double.parseDouble(initialBalanceField.getText().trim());
-} catch (NumberFormatException e) {
-    // tampilkan dialog, lalu return
-}
+genderGroup.add(maleRadio);
+genderGroup.add(femaleRadio);
 ```
 
-`Double.parseDouble(...)` melempar `NumberFormatException` (unchecked, turunan `RuntimeException`) begitu isiannya bukan angka yang sah; `try`/`catch` tetap dipakai agar programnya tidak berhenti paksa, walau compiler sendiri tidak mewajibkannya.
-
 ---
 
-## JOptionPane: Menampilkan Dialog
+## Kesalahan Umum: Tombol Pilihan Tanpa ButtonGroup
 
-<div class="term-box">
-<code>JOptionPane.showMessageDialog(parent, pesan, judul, tipe)</code> menampilkan sebuah jendela dialog kecil berisi pesan, lalu menghentikan sementara interaksi dengan jendela lain sampai pengguna menutupnya. Parameter <i>tipe</i> (mis. <code>ERROR_MESSAGE</code>, <code>WARNING_MESSAGE</code>) menentukan ikon yang ditampilkan.
-</div>
-
----
-
-## Contoh Kode: Menampilkan Dialog Galat
-
-```java
-JOptionPane.showMessageDialog(this,
-        "Amount must be a number.",
-        "Invalid input", JOptionPane.ERROR_MESSAGE);
-return;
-```
-
-Dialog inilah yang dibaca pengguna, menggantikan pesan galat yang sebelumnya hanya tercetak ke konsol atau menghentikan program secara paksa.
-
----
-
-## Kesalahan Umum: Lupa return Setelah Menampilkan Dialog
+<div class="cols">
+<div>
 
 <div class="warn-box">
-<b>Salah:</b> menampilkan dialog galat lewat <code>JOptionPane.showMessageDialog(...)</code>, lalu tetap melanjutkan kode berikutnya tanpa <code>return;</code>, seolah validasi sudah dianggap "selesai" begitu dialognya tampil.
+<b>Salah:</b> dua <code>JRadioButton</code> dibiarkan tanpa <code>ButtonGroup</code>.
 </div>
 
-**Benar:** dialog HANYA menampilkan pesan, ia tidak menghentikan alur program dengan sendirinya. Tanpa `return;` setelahnya, kode berikutnya tetap berjalan memakai nilai yang belum tentu valid (mis. variabel `initialBalance` yang gagal di-assign), berisiko menyebabkan exception lain atau data yang salah.
+**Akibatnya:** kedua tombol bisa terpilih bersamaan, sehingga `maleRadio.isSelected()` dan `femaleRadio.isSelected()` sama-sama `true`. Pilihan "salah satu" tidak lagi berlaku.
+
+</div>
+<div>
+
+![Dua tombol pilihan Male dan Female terpilih bersamaan karena tidak ada ButtonGroup](../assets/screenshots/pertemuan-14/p14-radio-nogroup.png)
+
+</div>
+</div>
+
+---
+
+## JComboBox: Memilih dari Daftar Tertutup
+
+<div class="cols">
+<div>
+
+Seperti menu makanan: daftarnya tersembunyi sampai dibuka, lalu satu item dipilih.
+
+| Properti | Mengubah |
+|---|---|
+| model | daftar item (editor "...") |
+| selectedIndex | `setSelectedIndex(1)` |
+| editable | `setEditable(false)` |
+| enabled | `setEnabled(false)` |
+
+</div>
+<div>
+
+![Kotak pilihan: item kedua dipilih, versi nonaktif, dan tampilan terbuka](../assets/screenshots/pertemuan-14/p14-combo.png)
+
+</div>
+</div>
+
+---
+
+## Contoh Kode: Membaca Pilihan Pengguna
+
+```java
+boolean reading = readingCheck.isSelected();
+String gender = maleRadio.isSelected() ? "Male" : "Female";
+String program = (String) programCombo.getSelectedItem();
+int index = programCombo.getSelectedIndex();
+```
+
+`isSelected()` membaca kotak centang dan tombol pilihan. `getSelectedItem()` mengembalikan `Object`, sehingga perlu di-cast ke `String`; `getSelectedIndex()` mengembalikan urutan item (mulai dari 0).
+
+---
+
+## Telusuri: Membaca Tiga Pilihan
+
+1. Pengguna mencentang **Reading**.
+2. Pengguna memilih tombol **Female**.
+3. Pengguna membuka kotak pilihan dan memilih **Information Systems** (item kedua).
+4. Hasilnya: `readingCheck.isSelected()` bernilai `true`, `maleRadio.isSelected()` bernilai `false`, `getSelectedItem()` mengembalikan `"Information Systems"`, `getSelectedIndex()` mengembalikan `1`.
 
 ---
 
 ## Latihan
 
-```java
-try {
-    initialBalance = Double.parseDouble(initialBalanceField.getText().trim());
-} catch (NumberFormatException e) {
-    JOptionPane.showMessageDialog(this, "Initial balance must be a number.",
-            "Invalid input", JOptionPane.ERROR_MESSAGE);
-}
-Account account = new SavingsAccount(accountNumber, owner, initialBalance, DEFAULT_INTEREST_RATE);
-```
+Pengguna mencentang **Coding** dan **Music**, tidak mencentang **Reading**, lalu memilih tombol **Female**.
 
-Kode ini tidak menulis `return;` di dalam blok `catch`. Jelaskan apa yang bisa salah, lalu sebutkan perbaikannya.
+Berapa nilai `readingCheck.isSelected()`, `codingCheck.isSelected()`, `musicCheck.isSelected()`, dan `maleRadio.isSelected()`?
 
 ---
 
 ## Jawaban Latihan
 
-**Masalah:** jika `Double.parseDouble(...)` gagal, `initialBalance` tidak pernah ter-assign (galat kompilasi "variable might not have been initialized"), atau bila sudah punya nilai default sebelumnya, `new SavingsAccount(...)` tetap dipanggil dengan nilai lama yang tidak dimaksudkan pengguna. **Perbaikan:** tambahkan `return;` di baris terakhir blok `catch`, supaya rekening baru tidak pernah dibuat memakai `initialBalance` yang tidak valid.
+`readingCheck.isSelected()` bernilai **false**, `codingCheck.isSelected()` **true**, `musicCheck.isSelected()` **true**, dan `maleRadio.isSelected()` **false**, sebab memilih **Female** otomatis melepaskan **Male** dalam `ButtonGroup` yang sama. Kotak centang tidak saling memengaruhi.
 
 ---
 
 ## Rangkuman Bagian 1
 
-- Input dari pengguna tidak pernah bisa dipercaya begitu saja; validasi di titik masuk mencegah exception sekaligus celah keamanan.
-- Pola `try`/`catch` yang sama seperti Pertemuan 10 dipakai lagi, hanya penanganannya berupa dialog (`JOptionPane`), bukan pesan konsol.
-- Setiap cabang validasi yang gagal wajib diakhiri `return;`, dialog saja tidak menghentikan alur program.
+- `JCheckBox` berdiri sendiri; `JRadioButton` saling meniadakan hanya jika berada dalam satu `ButtonGroup`.
+- `JComboBox` memilih dari daftar tertutup; isinya diatur lewat properti `model`.
+- Pilihan dibaca dengan `isSelected()`, `getSelectedItem()`, dan `getSelectedIndex()`.
 
-Selanjutnya: Bagian 2 membahas cara mengetahui baris mana yang sedang dipilih pengguna pada sebuah tabel.
+Selanjutnya: Bagian 2 membahas komponen yang menampilkan banyak data sekaligus: daftar dan tabel.
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 2
-## Baris Terpilih pada JTable
+## Daftar dan Tabel
 
 Sesi 2 dari 4
 
 ---
 
-## Satu Tabel, Banyak Baris, Satu yang Dipilih
-
-Sebuah `JTable` bisa menampilkan puluhan baris sekaligus. Ketika pengguna mengklik sebuah tombol aksi (mis. "Delete" atau "Edit"), kode itu sendiri tidak tahu baris data mana yang dimaksud, kecuali diberi tahu baris mana yang sedang disorot pengguna.
-
----
-
 ## Mengapa Ini Penting?
 
-Pola "cari indeks terpilih, lalu ambil datanya" ini dipakai berulang di hampir semua aplikasi yang menampilkan daftar dan tombol aksi: e-mail client (memilih pesan mana yang dihapus), pengelola berkas (memilih berkas mana yang disalin), bahkan aplikasi spreadsheet (memilih sel mana yang diformat). Tanpa cara mengetahui baris terpilih, tombol aksi tidak akan pernah tahu objek mana yang harus diproses.
+Hampir setiap aplikasi menampilkan kumpulan data: daftar kontak, pesan masuk, produk, atau mahasiswa yang sudah terdaftar. Pengguna lalu memilih satu baris dan menjalankan aksi padanya.
 
 <div class="term-box">
-Menguasai pola ini sekali berarti tahu cara kerja hampir seluruh antarmuka berbasis daftar/tabel, jauh melampaui satu aplikasi Bank Mini ini saja.
+Pola "tampilkan banyak data, pilih satu, lakukan aksi" ada di e-mail client, pengelola berkas, sampai aplikasi spreadsheet. Menguasainya sekali berarti kamu tahu cara kerja antarmuka berbasis daftar di mana pun.
 </div>
 
 ---
 
-## getSelectedRow() dan getValueAt()
+## JList: Daftar yang Bisa Dipilih
 
-![h:260 Baris yang sedang dipilih pada tabel menentukan objek mana yang diproses](../assets/illustrations/table-selection.svg)
-
-<div class="term-box">
-<code>JTable.getSelectedRow()</code> mengembalikan indeks baris yang sedang disorot pengguna (atau <code>-1</code> bila belum ada yang dipilih). <code>getValueAt(baris, kolom)</code> mengambil nilai pada sel tertentu di baris itu.
-</div>
-
----
-
-## Contoh Kode: Membaca Baris Terpilih
+Seperti daftar belanja: item tersusun ke bawah dan satu item bisa ditandai.
 
 ```java
-int row = table.getSelectedRow();
-if (row < 0) {
-    return; // belum ada baris yang dipilih
-}
-String name = (String) table.getValueAt(row, 0);
+DefaultListModel<String> model = new DefaultListModel<>();
+model.addElement("OOP");
+model.addElement("Database");
+courseList.setModel(model);
 ```
 
-Memeriksa `row < 0` SEBELUM memanggil `getValueAt(...)` mencegah kode mencoba membaca baris yang sebenarnya tidak ada.
+Properti utama: `model` (isi daftar) dan `selectionMode` (satu atau banyak item).
 
 ---
 
-## Kesalahan Umum: Lupa Memeriksa -1
+## Tampilan dan Data Dipisah: Model
 
-<div class="warn-box">
-<b>Salah:</b> langsung memanggil <code>table.getValueAt(table.getSelectedRow(), 0)</code> tanpa memeriksa dulu apakah <code>getSelectedRow()</code> mengembalikan <code>-1</code>.
+![Daftar mata kuliah di kiri dan tabel mahasiswa di kanan](../assets/screenshots/pertemuan-14/p14-list-table.png)
+
+<div class="term-box">
+<code>JList</code> dan <code>JTable</code> hanya <i>menampilkan</i> data; yang menyimpannya adalah <b>model</b> (<code>DefaultListModel</code>, <code>DefaultTableModel</code>). Mengubah model otomatis mengubah tampilan, seperti papan pengumuman yang mengikuti isi arsipnya.
 </div>
 
-**Benar:** ketika belum ada baris yang dipilih, `getSelectedRow()` mengembalikan `-1`, dan `getValueAt(-1, 0)` melempar `ArrayIndexOutOfBoundsException`. Indeks yang dikembalikan wajib diperiksa dulu (`if (row < 0) return;`) sebelum dipakai untuk mengambil data.
+---
+
+## JTable: Tabel Baris dan Kolom
+
+1. Seret **Table** dari Palette ke form; NetBeans otomatis membungkusnya dengan **Scroll Pane**.
+2. Pilih tabel, buka properti `model`, klik "...", lalu atur kolom di **Table Contents** (misalnya `NIM`, `Name`, `Program`).
+3. Kosongkan baris data: tabel akan diisi lewat kode.
+4. Beri nama variabel `studentTable`.
+
+<div class="tip-box">
+Tabel selalu diletakkan di dalam <code>JScrollPane</code> supaya judul kolom tampil dan baris bisa digulir.
+</div>
+
+---
+
+## Contoh Kode: Mengubah Isi Tabel
+
+```java
+DefaultTableModel model = (DefaultTableModel) studentTable.getModel();
+model.addRow(new Object[]{"254107020001", "Nadia", "Informatics"});
+model.removeRow(0);
+model.setRowCount(0);
+```
+
+`addRow` menambah satu baris, `removeRow` menghapus baris tertentu, dan `setRowCount(0)` mengosongkan seluruh tabel.
+
+---
+
+## Telusuri: Menambah Baris ke Tabel
+
+```java
+model.addRow(new Object[]{"254107020001", "Nadia", "Informatics"});
+model.addRow(new Object[]{"254107020002", "Sari", "Information Systems"});
+```
+
+1. Dua baris ditambahkan ke model, urut dari atas.
+2. `JTable` menggambar ulang dirinya dari model.
+3. Tampil dua baris: **Nadia** di baris 0 dan **Sari** di baris 1. Indeks baris dimulai dari 0.
+
+---
+
+## Baris Terpilih: getSelectedRow()
+
+<div class="cols">
+<div>
+
+```java
+int row = studentTable.getSelectedRow();
+if (row < 0) {
+    return;
+}
+Object nim = studentTable.getValueAt(row, 0);
+```
+
+`getSelectedRow()` mengembalikan indeks baris yang disorot, atau `-1` bila belum ada yang dipilih. `getValueAt(baris, kolom)` mengambil isi sel.
+
+</div>
+<div>
+
+![Tabel dengan satu baris dipilih dan tombol Remove aktif](../assets/screenshots/pertemuan-14/p14-selection-row.png)
+
+</div>
+</div>
+
+---
+
+## Mencegah, Bukan Hanya Menangani: Tombol Mengikuti Pilihan
+
+<div class="cols">
+<div>
+
+![Tanpa baris terpilih, tombol Remove nonaktif](../assets/screenshots/pertemuan-14/p14-selection-none.png)
+
+</div>
+<div>
+
+```java
+studentTable.getSelectionModel()
+    .addListSelectionListener(evt -> {
+        removeButton.setEnabled(
+            studentTable.getSelectedRow() >= 0);
+    });
+```
+
+Tombol Remove nonaktif sampai ada baris dipilih, sehingga error "belum memilih baris" dicegah lewat desain.
+
+</div>
+</div>
+
+---
+
+## Kesalahan Umum: Cast ke TableModel
+
+<div class="warn-box">
+<b>Salah:</b> menulis <code>TableModel model = studentTable.getModel();</code> lalu memanggil <code>model.addRow(...)</code>.
+</div>
+
+**Benar:** interface `TableModel` tidak punya `addRow()` atau `removeRow()`; hanya `DefaultTableModel` yang punya. Gunakan cast eksplisit: `(DefaultTableModel) studentTable.getModel()`.
 
 ---
 
 ## Latihan
 
-Sebuah tabel pelanggan belum ada satu baris pun yang dipilih pengguna. Kode berikut dijalankan:
+Tabel belum memiliki baris yang dipilih. Kode berikut dijalankan:
 
 ```java
-int row = table.getSelectedRow();
-String name = (String) table.getValueAt(row, 0);
+int row = studentTable.getSelectedRow();
+String nim = (String) studentTable.getValueAt(row, 0);
 ```
 
-Apa yang terjadi? Jelaskan, lalu sebutkan perbaikannya.
+Apa yang terjadi, dan bagaimana mencegahnya dengan dua cara?
 
 ---
 
 ## Jawaban Latihan
 
-**`ArrayIndexOutOfBoundsException` dilempar.** `getSelectedRow()` mengembalikan `-1` karena belum ada baris yang dipilih, lalu `getValueAt(-1, 0)` mencoba mengakses baris ke -1 yang tidak pernah ada. Perbaikan: tambahkan pemeriksaan `if (row < 0) { return; }` (atau tampilkan dialog peringatan) sebelum memanggil `getValueAt(...)`.
+`getSelectedRow()` mengembalikan `-1`, lalu `getValueAt(-1, 0)` melempar `ArrayIndexOutOfBoundsException`. **Cara 1:** periksa `if (row < 0) { return; }` sebelum memakai indeks. **Cara 2:** nonaktifkan tombol aksi lewat `ListSelectionListener` sehingga kode ini tidak pernah terpanggil tanpa baris terpilih.
 
 ---
 
 ## Rangkuman Bagian 2
 
-- `getSelectedRow()` mengembalikan indeks baris yang disorot pengguna, atau `-1` bila belum ada yang dipilih.
-- `getValueAt(baris, kolom)` mengambil nilai sel tertentu; indeksnya wajib diperiksa dulu sebelum dipakai.
-- Pola ini berlaku umum di hampir seluruh antarmuka berbasis daftar/tabel, bukan hanya `JTable` pada Java.
+- `JList` dan `JTable` menampilkan data dari model; mengubah model mengubah tampilan.
+- Baris tabel ditambah dengan `addRow`, dihapus dengan `removeRow`, dan dikosongkan dengan `setRowCount(0)` lewat `DefaultTableModel`.
+- `getSelectedRow()` bernilai `-1` bila belum ada pilihan; `ListSelectionListener` dipakai untuk mengaktifkan tombol hanya saat baris dipilih.
 
-Selanjutnya: Bagian 3 menerapkan validasi input ke form tambah rekening Bank Mini.
+Selanjutnya: Bagian 3 membandingkan dua cara menata tampilan form: lewat kode dan lewat NetBeans.
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 3
-## Menerapkan Dialog Tambah Rekening ke Bank Mini
+## Menata Tampilan: dengan Kode atau dengan NetBeans
 
 Sesi 3 dari 4
 
 ---
 
-## Dialog Tambah Rekening
+## Mengapa Ini Penting?
 
-![h:280 Dialog Add Account dengan nomor rekening dibangkitkan otomatis](../assets/illustrations/bank-mini-add-account-dialog.svg)
-
-`BankMiniFrame` kini punya sebuah `JDialog` terpisah, `AddAccountDialog`, untuk menambah rekening baru: nomor rekening (dibangkitkan otomatis, tidak diketik), nama pemilik, telepon, jenis rekening, dan saldo awal. Sebelum objek `Account` benar-benar dibuat, seluruh isian yang MASIH bisa diketik diperiksa lebih dulu.
-
----
-
-## `JDialog`: Jendela Modal
+Komponen yang hanya ditambahkan tanpa diatur akan menumpuk di satu tempat. Menata tampilan sering menjadi bagian yang paling memakan waktu saat membuat GUI.
 
 <div class="term-box">
-<code>JFrame</code> cocok untuk jendela utama aplikasi, tetapi kurang tepat untuk form sekali-pakai seperti "tambah rekening": begitu selesai atau dibatalkan, jendelanya semestinya langsung tertutup dan mengembalikan kendali ke jendela pemanggilnya. <code>JDialog</code> dirancang untuk kebutuhan ini. Dialog modal (<code>true</code>) MEMBLOKIR interaksi dengan jendela pemanggilnya selama dialog masih terbuka, persis seperti <code>JOptionPane.showMessageDialog(...)</code> yang sudah dipakai sejak Bagian 1, hanya kali ini tampilannya dirancang sendiri lewat Matisse.
+Karena itu penting tahu dua cara menatanya beserta kelebihannya masing-masing: lewat kode, atau lewat NetBeans Matisse. Memilih cara yang tepat menghemat waktu dan mengurangi bug tampilan.
 </div>
 
 ---
 
-## Mencegah Duplikat Lewat Desain: Nomor Rekening Otomatis
+## Siapa yang Menentukan Posisi? Layout Manager
 
-Versi sebelumnya membiarkan pengguna mengetik nomor rekening sendiri, lalu MEMERIKSA apakah nomornya sudah dipakai. Cara itu tetap membuka peluang galat: pengguna bisa saja tetap mengetik nomor yang bentrok.
+Komponen tidak menentukan posisinya sendiri. Sebuah panel punya <i>layout manager</i>, objek yang mengatur di mana tiap komponen diletakkan, seperti petugas tata ruang yang menempatkan meja dan kursi.
+
+<div class="term-box">
+Panel memanggil layout manager setiap kali ukurannya berubah. Pilihan layout manager menentukan susunan: berderet, berpetak, atau mengisi tepi. Kita tidak mempelajari semua jenisnya; cukup tahu bahwa ada yang mengatur, dan bahwa kode maupun Matisse memakainya.
+</div>
+
+---
+
+## Menata dengan Kode
+
+```java
+JPanel form = new JPanel(new GridLayout(2, 2, 6, 6));
+form.add(new JLabel("NIM:"));
+form.add(new JTextField(10));
+form.add(new JLabel("Name:"));
+form.add(new JTextField(10));
+form.setBorder(BorderFactory.createTitledBorder("Student data"));
+frame.add(form);
+frame.pack();
+```
+
+Panel dibuat dengan layout petak 2 x 2, komponen ditambahkan berurutan, lalu `pack()` mengukur jendela mengikuti isinya.
+
+---
+
+## Menata dengan NetBeans Matisse
+
+1. Seret komponen dari Palette ke form.
+2. Garis bantu (snap guide) muncul saat komponen dekat tepi atau komponen lain; lepaskan di garis itu.
+3. Tarik pegangan komponen untuk mengubah ukurannya.
+4. NetBeans menuliskan kode `GroupLayout` di Generated Code:
+
+```java
+layout.setHorizontalGroup(
+    layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+        .addGroup(layout.createSequentialGroup()
+            .addContainerGap()
+            .addComponent(nameLabel)
+            .addComponent(nameField))
+);
+```
+
+---
+
+## Perbandingan: dengan Kode dan dengan NetBeans
+
+| Aspek | Dengan kode | Dengan NetBeans Matisse |
+|---|---|---|
+| Cara kerja | ketik kode, jalankan untuk melihat hasil | seret di tab Design, hasil langsung terlihat |
+| Kode tata letak | ditulis sendiri, pendek | ditulis otomatis, panjang |
+| Mengubah posisi | edit kode, jalankan ulang | seret komponen lagi |
+| Kontrol | penuh sampai detail | cukup untuk sebagian besar form |
+| Yang perlu dijaga | perhitungan posisi dan ukuran | jangan mengedit blok Generated Code |
+| Butuh NetBeans | tidak | ya |
+
+---
+
+## Kapan Memilih yang Mana?
+
+<div class="cols">
+<div>
+
+<div class="term-box">
+<b>Dengan kode</b> bila tampilan sederhana, komponennya dibuat saat program berjalan (misalnya jumlah tombol bergantung data), atau kamu tidak memakai NetBeans.
+</div>
+
+</div>
+<div>
+
+<div class="term-box">
+<b>Dengan Matisse</b> bila form tetap dan berisi banyak komponen, atau tampilannya sering diubah.
+</div>
+
+</div>
+</div>
 
 <div class="tip-box">
-Pendekatan yang lebih baik: jangan biarkan pengguna mengetik nomor rekening sama sekali. <code>accountNumberValueLabel</code> pada dialog ini adalah sebuah <code>JLabel</code> (bukan <code>JTextField</code>), diisi otomatis dari <code>Bank.nextAccountNumber()</code>. Kelas galat "nomor rekening duplikat" DICEGAH lewat desain, bukan ditangkap setelah terlanjur diketik.
+Keduanya boleh digabung: kerangka form disusun di Matisse, sedangkan hal yang bergantung data atau aksi pengguna ditulis lewat kode, di luar blok Generated Code.
 </div>
 
 ---
 
-## Contoh Kode: Bank.nextAccountNumber()
+## Properti Tampilan: Border dan Ukuran
 
-```java
-public String nextAccountNumber() {
-    int max = 0;
-    for (Account acc : repository.findAll()) {
-        String number = acc.getAccountNumber();
-        if (number.length() == 4 && number.charAt(0) == 'A') {
-            max = Math.max(max, Integer.parseInt(number.substring(1)));
-        }
-    }
-    return String.format("A%03d", max + 1);
-}
-```
+<div class="cols">
+<div>
 
-Nomor rekening tertinggi yang sudah ada dicari lebih dulu, lalu nomor berikutnya dibangkitkan dari situ, mis. `A001`, `A002` menghasilkan `A003`.
+| Properti | Mengubah |
+|---|---|
+| border | `setBorder(...)` |
+| preferredSize | `setPreferredSize(...)` |
+| pack | `pack()` |
+| location | `setLocationRelativeTo(null)` |
+| resizable | `setResizable(false)` |
 
----
+</div>
+<div>
 
-## Contoh Kode: Memeriksa Kolom Wajib
+![Panel dengan border berjudul Student data berisi dua pasang label dan kolom isian](../assets/screenshots/pertemuan-14/p14-titledborder.png)
 
-```java
-String ownerName = ownerField.getText().trim();
-
-if (ownerName.isEmpty()) {
-    JOptionPane.showMessageDialog(this,
-            "Owner name is required.",
-            "Invalid input", JOptionPane.ERROR_MESSAGE);
-    return;
-}
-```
-
-Hanya `ownerField` yang wajib diperiksa kosong-tidaknya; `accountNumberValueLabel` tidak pernah kosong maupun salah format, sebab isinya bukan ketikan pengguna.
+</div>
+</div>
 
 ---
 
-## Contoh Kode: Mem-parse Saldo Awal
+## Kesalahan Umum: Menata dengan Koordinat Tetap
 
-```java
-double initialBalance;
-try {
-    initialBalance = Double.parseDouble(initialBalanceField.getText().trim());
-} catch (NumberFormatException e) {
-    JOptionPane.showMessageDialog(this,
-            "Initial balance must be a number.",
-            "Invalid input", JOptionPane.ERROR_MESSAGE);
-    return;
-}
-```
+<div class="warn-box">
+<b>Salah:</b> memakai <code>setLayout(null)</code> lalu menetapkan posisi tiap komponen dengan <code>setBounds(x, y, lebar, tinggi)</code>.
+</div>
 
-Pola dari Bagian 1 dipakai persis sama: bungkus `Double.parseDouble(...)` dalam `try`, tampilkan dialog dan `return;` di `catch`.
-
----
-
-## Contoh Kode: Membuat dan Menyimpan Account
-
-```java
-String accountNumber = accountNumberValueLabel.getText();
-Account account;
-if (accountTypeCombo.getSelectedItem().equals("Savings")) {
-    account = new SavingsAccount(accountNumber, owner, initialBalance, DEFAULT_INTEREST_RATE);
-} else {
-    account = new CheckingAccount(accountNumber, owner, initialBalance, DEFAULT_OVERDRAFT_LIMIT);
-}
-
-bank.addAccount(account);
-dispose();
-```
-
-Jenis rekening yang dipilih pada `accountTypeCombo` menentukan subclass `Account` mana yang dibuat, tidak ada yang berbeda dari cara kedua kelas ini dipakai sejak Pertemuan 6. `bank.addAccount(...)` tidak perlu lagi diperiksa nilai kembaliannya seperti versi lama, sebab `nextAccountNumber()` menjamin nomornya selalu baru; `dispose()` menutup dialog, `BankMiniFrame` memuat ulang tabelnya setelahnya.
+**Akibatnya:** tampilan pas di layarmu, tetapi terpotong atau berantakan di layar dan ukuran huruf yang berbeda, dan jendela tidak menyesuaikan saat ukurannya diubah. Layout manager (termasuk `GroupLayout` buatan Matisse) menyesuaikan diri otomatis.
 
 ---
 
 ## Latihan
 
-Misalkan `AddAccountDialog` dibuat TIDAK modal (`super(parent, false)`). Pengguna mengklik tombol **Add Account...** dua kali berturut-turut sebelum dialog pertama sempat ditutup, mengisi keduanya, lalu menekan **Save** pada kedua dialog secara cepat.
+Seorang mahasiswa membuat form dengan `setLayout(null)` dan `setBounds(...)`. Di laptop temannya yang layarnya lebih kecil dan huruf sistemnya lebih besar, tombol Save terpotong.
 
-Apa yang bisa salah? Kaitkan jawabanmu dengan `Bank.nextAccountNumber()`.
+Mengapa ini terjadi, dan cara menata mana yang lebih aman?
 
 ---
 
 ## Jawaban Latihan
 
-Karena tidak modal, `BankMiniFrame` tetap responsif selagi dialog pertama terbuka, sehingga tombol **Add Account...** bisa diklik lagi dan membuka dialog KEDUA. Bila kedua dialog sempat terbuka sebelum salah satunya menyimpan, KEDUANYA memanggil `bank.nextAccountNumber()` saat rekening tertinggi masih sama, menghasilkan nomor rekening yang SAMA persis untuk dua rekening berbeda. Dialog modal (`true`) mencegah ini dengan memblokir interaksi dengan jendela lain, termasuk mengklik tombol **Add Account...** lagi, selama dialog pertama masih terbuka.
+Koordinat dan ukuran dituliskan dalam angka tetap, sehingga tidak ikut menyesuaikan ukuran huruf atau layar lain. Cara yang lebih aman adalah memakai layout manager, baik ditulis lewat kode (misalnya `GridLayout`) maupun disusun lewat Matisse (`GroupLayout`), karena posisi dan ukuran dihitung ulang mengikuti kondisi saat program berjalan.
 
 ---
 
 ## Rangkuman Bagian 3
 
-- `AddAccountDialog` adalah jendela modal terpisah; nomor rekening dibangkitkan otomatis lewat `Bank.nextAccountNumber()`, bukan diketik pengguna, mencegah duplikat lewat desain.
-- Validasi kolom wajib dan parsing saldo awal memakai pola yang sama seperti Bagian 1.
-- Sifat modal `JDialog` juga mencegah dua dialog tambah rekening terbuka bersamaan, yang bisa merusak asumsi nomor rekening selalu unik.
+- Layout manager yang menentukan posisi komponen; kode maupun Matisse memakainya.
+- Dengan kode: pendek dan penuh kendali, tetapi hasilnya baru terlihat saat dijalankan. Dengan Matisse: visual dan cepat diubah, tetapi kodenya panjang dan tidak boleh diedit.
+- Keduanya boleh digabung; hindari koordinat tetap.
 
-Selanjutnya: Bagian 4 menerapkan pola baris-terpilih untuk MENCEGAH tombol setor dan tarik saldo diklik tanpa rekening yang dipilih.
+Selanjutnya: Bagian 4 melengkapi form dengan dialog dan validasi input.
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 4
-## Menerapkan Setor dan Tarik Saldo ke Bank Mini
+## Dialog dan Validasi
 
 Sesi 4 dari 4
 
 ---
 
-## Setor dan Tarik Saldo
+## Mengapa Ini Penting?
 
-![h:220 Tombol Deposit dan Withdraw aktif setelah satu baris dipilih](../assets/illustrations/bank-mini-window-selected.svg)
-
-Tombol **Deposit...** dan **Withdraw...** mulai NONAKTIF (abu-abu). Keduanya baru menyala setelah pengguna memilih satu baris di tabel, lalu memakai `getSelectedAccount()` untuk mencari objek `Account`-nya lewat `Bank.findAccount()`.
-
-<div class="tip-box">
-Tidak satu pun kelas <code>Account</code>, <code>Bank</code>, atau <code>InsufficientBalanceException</code> yang diubah untuk mendukung GUI ini. GUI hanya memanggil method yang sudah ada sejak beberapa pertemuan lalu, lewat cara yang berbeda.
-</div>
-
----
-
-## Mencegah, Bukan Hanya Menangani: Nonaktifkan Tombol
-
-Versi yang hanya memeriksa `row < 0` lalu menampilkan dialog peringatan ("Select an account first") tetap MEMBIARKAN pengguna mengklik tombol yang belum boleh diklik, baru menanganinya setelah kejadian.
+Sebagian besar bug yang dilaporkan pengguna aplikasi nyata berasal dari input tak terduga yang tidak pernah divalidasi: kolom dikosongkan, angka diisi huruf, format berbeda dari yang diharapkan.
 
 <div class="term-box">
-Pendekatan yang lebih baik: sambungkan status pilihan tabel ke status AKTIF/NONAKTIF tombolnya sendiri lewat <code>ListSelectionListener</code>. Begitu tidak ada baris terpilih, tombol Deposit dan Withdraw dinonaktifkan (<code>setEnabled(false)</code>); pengguna secara FISIK tidak bisa mengkliknya. Galat "belum memilih rekening" dicegah lewat desain antarmuka, bukan ditangkap lewat dialog peringatan setelah tombol terlanjur diklik.
+Memeriksa input di titik masuknya, lalu memberi tahu pengguna lewat dialog yang terbaca, mencegah program berhenti paksa sekaligus menutup celah keamanan yang berasal dari data yang dipercaya begitu saja.
 </div>
 
 ---
 
-## Contoh Kode: configureSelectionListener()
+## JOptionPane: Dialog Siap Pakai
+
+<div class="cols">
+<div>
 
 ```java
-private void configureSelectionListener() {
-    accountTable.getSelectionModel().addListSelectionListener(evt -> {
-        boolean rowSelected = accountTable.getSelectedRow() >= 0;
-        depositButton.setEnabled(rowSelected);
-        withdrawButton.setEnabled(rowSelected);
-    });
-}
+JOptionPane.showMessageDialog(this,
+        "Name is required.",
+        "Invalid input",
+        JOptionPane.ERROR_MESSAGE);
 ```
 
-Dipanggil sekali di constructor, SETELAH `loadAccounts()`. Satu listener ini mengatur KEDUA tombol sekaligus, setiap kali baris terpilih berubah.
+Satu pemanggilan menampilkan dialog pesan. Parameter terakhir menentukan ikon: `ERROR_MESSAGE`, `WARNING_MESSAGE`, atau `INFORMATION_MESSAGE`.
+
+</div>
+<div>
+
+![Dialog pesan error dengan judul Invalid input](../assets/screenshots/pertemuan-14/p14-dialog-error.png)
+
+</div>
+</div>
 
 ---
 
-## Contoh Kode: getSelectedAccount()
+## Dialog Konfirmasi dan Dialog Input
+
+<div class="cols">
+<div>
+
+![h:150 Dialog konfirmasi Save Nadia dengan tombol Yes dan No](../assets/screenshots/pertemuan-14/p14-dialog-confirm.png)
+
+![h:150 Dialog input Entry year dengan kolom isian](../assets/screenshots/pertemuan-14/p14-dialog-input.png)
+
+</div>
+<div>
 
 ```java
-private Account getSelectedAccount() {
-    int row = accountTable.getSelectedRow();
-    String accountNumber = (String) accountTable.getValueAt(row, 0);
-    return bank.findAccount(accountNumber);
-}
+int choice = JOptionPane.showConfirmDialog(
+    this, "Save Nadia?", "Confirm",
+    JOptionPane.YES_NO_OPTION);
+
+String input = JOptionPane.showInputDialog(
+    this, "Entry year:");
 ```
 
-Berbeda dari Bagian 2, method ini TIDAK LAGI memeriksa `row < 0`: sebab `depositButton`/`withdrawButton` hanya bisa diklik ketika sebuah baris benar-benar terpilih, `getSelectedRow()` di sini dijamin valid oleh `configureSelectionListener()`.
+`showConfirmDialog` mengembalikan angka pilihan (`YES_OPTION`), `showInputDialog` mengembalikan isian sebagai `String`.
+
+</div>
+</div>
 
 ---
 
-## Contoh Kode: depositButtonActionPerformed
+## JDialog: Jendela Dialog Buatan Sendiri
 
-```java
-Account account = getSelectedAccount();
-String input = JOptionPane.showInputDialog(this,
-        "Deposit amount for " + account.getAccountNumber()
-                + " (" + account.getOwner().getName() + "):");
-if (input == null) {
-    return;
-}
-```
+<div class="term-box">
+<code>JOptionPane</code> cukup untuk pesan, konfirmasi, dan satu isian. Untuk form kecil sekali pakai, buat kelas turunan <code>JDialog</code> lewat Matisse (<b>New > JDialog Form</b>) dengan constructor <code>super(parent, true)</code>. Dialog yang <b>modal</b> memblokir interaksi dengan jendela pemanggilnya sampai ditutup.
+</div>
 
-`JOptionPane.showInputDialog(...)` menampilkan dialog berisi satu kolom teks, mengembalikan isiannya sebagai `String`, atau `null` bila pengguna menekan Cancel.
+Cara menyusun komponen di dalamnya sama seperti pada `JFrame`: Palette, panel Properties, lalu handler.
 
 ---
 
-## Kesalahan Umum: Menyamakan Cancel dengan Isian Kosong
+## Validasi dengan try dan catch
+
+```java
+int year;
+try {
+    year = Integer.parseInt(yearField.getText().trim());
+} catch (NumberFormatException e) {
+    // tampilkan dialog, lalu return
+}
+```
+
+`Integer.parseInt(...)` melempar `NumberFormatException` bila isiannya bukan angka. Pola `try`/`catch` ini sama seperti exception handling di Pertemuan 10; bedanya, pesan kegagalan kini tampil sebagai dialog.
+
+---
+
+## Kesalahan Umum: Lupa return Setelah Dialog
 
 <div class="warn-box">
-<b>Salah:</b> langsung memanggil <code>Double.parseDouble(input.trim())</code> tanpa memeriksa <code>input == null</code> lebih dulu, mengira Cancel akan menghasilkan galat <code>NumberFormatException</code> yang sama seperti isian kosong.
+<b>Salah:</b> menampilkan dialog error di dalam <code>catch</code>, tetapi tidak menulis <code>return;</code> sesudahnya.
 </div>
 
-**Benar:** menekan Cancel pada `showInputDialog(...)` mengembalikan `null`, BUKAN string kosong `""`. Memanggil `.trim()` pada `null` melempar `NullPointerException`, bukan `NumberFormatException`. Pengecekan `if (input == null) return;` wajib dilakukan SEBELUM blok `try`/`catch` `NumberFormatException`, sebab keduanya adalah kegagalan yang berbeda.
+**Benar:** dialog hanya menampilkan pesan, ia tidak menghentikan method. Tanpa `return;`, kode di bawahnya tetap berjalan memakai nilai yang tidak valid (atau tidak dikompilasi karena `year` belum terisi).
 
 ---
 
-## Contoh Kode: withdrawButtonActionPerformed
+## Cancel Mengembalikan null
+
+<div class="warn-box">
+<b>Salah:</b> langsung memanggil <code>input.trim()</code> pada hasil <code>showInputDialog(...)</code>.
+</div>
+
+**Benar:** bila pengguna menekan Cancel, `showInputDialog` mengembalikan `null`, bukan string kosong. Memanggil `trim()` pada `null` melempar `NullPointerException`, bukan `NumberFormatException`. Periksa `if (input == null) { return; }` lebih dulu.
+
+---
+
+## Contoh Kode: Menyimpan ke Tabel
 
 ```java
-try {
-    account.withdraw(amount);
-    loadAccounts();
-} catch (InsufficientBalanceException e) {
-    JOptionPane.showMessageDialog(this,
-            e.getMessage(),
-            "Withdrawal failed", JOptionPane.ERROR_MESSAGE);
-}
+String program = (String) programCombo.getSelectedItem();
+String gender = maleRadio.isSelected() ? "Male" : "Female";
+DefaultTableModel model = (DefaultTableModel) studentTable.getModel();
+model.addRow(new Object[]{nim, name, year, program, gender});
 ```
 
-Persis pola Pertemuan 10: `withdraw()` melempar `InsufficientBalanceException`, kali ini pesannya ditampilkan lewat dialog alih-alih dicetak ke konsol.
+Setelah semua isian lolos validasi dan pengguna menjawab **Yes**, data dibaca dari komponen pilihan lalu ditambahkan ke model tabel.
+
+---
+
+## Form Pendaftaran Versi Lengkap
+
+<div class="cols wide">
+<div>
+
+![Form pendaftaran lengkap: tiga kolom isian, kotak pilihan program, tombol pilihan gender, tiga kotak centang hobi, tombol Save dan Remove, dan tabel](../assets/screenshots/pertemuan-14/p14-registration-v2-rows.png)
+
+</div>
+<div>
+
+Komponen yang dipakai: `JTextField` x3, `JComboBox`, `JRadioButton` x2 dengan `ButtonGroup`, `JCheckBox` x3, `JButton` x2, `JTable`, `JOptionPane`.
+
+</div>
+</div>
+
+---
+
+## Telusuri: Menekan Save
+
+1. Name kosong: dialog **Name is required.** tampil, method berhenti (`return`).
+2. Entry year diisi `20x5`: `parseInt` melempar `NumberFormatException`, dialog **Entry year must be a number.** tampil, method berhenti.
+3. Semua isian benar: dialog konfirmasi **Save Nadia?** tampil.
+4. Pengguna menjawab **No**: method berhenti. Menjawab **Yes**: baris baru ditambahkan ke tabel.
 
 ---
 
 ## Latihan
 
-`SavingsAccount` dengan saldo Rp 100.000 dipilih di tabel, lalu pengguna mengklik **Withdraw...**, mengetik `500000` pada dialog input, dan menekan OK.
+```java
+try {
+    year = Integer.parseInt(yearField.getText().trim());
+} catch (NumberFormatException e) {
+    JOptionPane.showMessageDialog(this, "Year must be a number.");
+}
+model.addRow(new Object[]{nim, name, year});
+```
 
-Apa yang terjadi pada dialog input dan pada tabelnya? Jelaskan alurnya baris demi baris.
+Kode ini tidak menulis `return;` di dalam `catch`. Apa yang bisa salah, dan bagaimana memperbaikinya?
 
 ---
 
 ## Jawaban Latihan
 
-Dialog input SELALU tertutup begitu OK ditekan, sebab `showInputDialog` bukan kolom teks yang menetap di jendela utama. `input` berisi `"500000"`, `Double.parseDouble(...)` berhasil. `account.withdraw(500000)` dipanggil, melempar `InsufficientBalanceException` sebab saldo Rp 100.000 tidak cukup menyisakan `MINIMUM_BALANCE` `SavingsAccount`. Baris `loadAccounts()` TIDAK PERNAH tercapai (dilompati oleh exception), dialog error "Withdrawal failed" muncul menampilkan pesannya, dan tabel tetap menampilkan saldo LAMA, sebab tidak ada perubahan yang berhasil disimpan.
+Tanpa `return;`, `addRow` tetap dijalankan walau `year` tidak valid: compiler menolak karena `year` mungkin belum diisi, atau, bila `year` sudah punya nilai awal, baris dengan tahun yang salah ikut tersimpan. Tambahkan `return;` sebagai baris terakhir di dalam `catch`.
 
 ---
 
 ## Rangkuman Bagian 4
 
-- `configureSelectionListener()` menyambungkan baris terpilih ke status aktif/nonaktif `depositButton`/`withdrawButton`, mencegah klik tanpa rekening terpilih lewat desain, bukan lewat dialog peringatan.
-- `JOptionPane.showInputDialog(...)` mengembalikan `null` (bukan string kosong) bila Cancel ditekan; ini WAJIB diperiksa sebelum `Double.parseDouble(...)`.
-- `withdrawButtonActionPerformed` memakai pola `try`/`catch` yang sama sejak Pertemuan 10 untuk `InsufficientBalanceException`.
+- `JOptionPane` menyediakan dialog pesan, konfirmasi, dan input siap pakai; `JDialog` untuk form kecil sendiri.
+- Validasi memakai `try`/`catch` (`NumberFormatException`) dan wajib diakhiri `return;`; hasil `showInputDialog` bisa `null` bila Cancel.
+- Form lengkap menggabungkan komponen teks, pilihan, tabel, dan dialog.
 
 ---
 
 ## Rangkuman Pertemuan 14
 
-- Input pengguna divalidasi di titik masuk lewat `try`/`catch`, kegagalannya ditampilkan lewat `JOptionPane`, bukan konsol.
-- Baris terpilih pada `JTable` dipakai untuk MENCEGAH aksi tidak valid lewat `ListSelectionListener` dan `setEnabled(...)`, bukan sekadar menangkapnya setelah tombol terlanjur diklik.
-- Bank Mini menerapkan keduanya: dialog tambah rekening dengan nomor otomatis, dan tombol setor/tarik saldo yang nonaktif sampai sebuah rekening dipilih.
+- Komponen pilihan (`JCheckBox`, `JRadioButton` + `ButtonGroup`, `JComboBox`) membatasi input pada jawaban yang sah dan dibaca lewat `isSelected()` atau `getSelectedItem()`.
+- `JList` dan `JTable` menampilkan data dari model; baris terpilih dibaca lewat `getSelectedRow()` dan dipakai untuk menonaktifkan tombol sampai ada pilihan.
+- Tampilan bisa ditata dengan kode atau dengan Matisse; dialog dan validasi melindungi program dari input tak terduga.
 
 ---
 
@@ -610,12 +824,29 @@ Dialog input SELALU tertutup begitu OK ditekan, sebab `showInputDialog` bukan ko
 
 Deitel, *Java How to Program*, bab GUI Components, Exception Handling
 
-Oracle Java Tutorials: ["How to Use Tables"](https://docs.oracle.com/javase/tutorial/uiswing/components/table.html), "Validating Input"
+Oracle Java Tutorials: ["How to Use Tables"](https://docs.oracle.com/javase/tutorial/uiswing/components/table.html), ["How to Make Dialogs"](https://docs.oracle.com/javase/tutorial/uiswing/components/dialog.html), ["How to Use Combo Boxes"](https://docs.oracle.com/javase/tutorial/uiswing/components/combobox.html)
 
 Latihan pemrograman untuk materi ini tersedia di jobsheet Praktikum Pemrograman Berbasis Objek (RTI253008), Pertemuan 14
 
 ---
 
-## Diskusi
+## Tahap 2 (Pertemuan 14): Pilihan, Tabel, dan Validasi
 
-`configureSelectionListener()` mengatur status aktif/nonaktif KEDUA tombol (`depositButton` dan `withdrawButton`) sekaligus dari SATU listener, bukan dua listener terpisah di masing-masing tombol. Jelaskan dengan kata-katamu sendiri mengapa pendekatan ini lebih baik dibanding memeriksa `getSelectedRow()` secara terpisah di dalam setiap `depositButtonActionPerformed`/`withdrawButtonActionPerformed` (kaitkan jawabanmu dengan Single Responsibility Principle dari Pertemuan 11).
+1. Tiap anggota menambahkan minimal satu komponen pilihan ke layarnya: `JCheckBox`, `JRadioButton` dengan `ButtonGroup`, atau `JComboBox`.
+2. Minimal satu layar kelompok menampilkan data di `JTable`, dan tombol aksinya aktif hanya saat sebuah baris dipilih.
+3. Setiap layar memvalidasi inputnya (`try`/`catch` atau pemeriksaan kosong), menampilkan pesan lewat `JOptionPane`, dan diakhiri `return;`.
+4. Untuk tiap layar, tentukan apakah tata letaknya disusun di Matisse atau lewat kode, dan tulis satu kalimat alasannya.
+
+---
+
+## Pengumpulan dan Kriteria Penilaian
+
+Kumpulkan satu proyek NetBeans (zip), satu screenshot per layar, dan daftar pemilik tiap layar. Ketua kelompok menggabungkan kelas-kelas layar ke satu proyek dengan menyalin berkasnya. Tiap kelompok mendemonstrasikan prototipenya sekitar lima menit.
+
+Kriteria penilaian:
+
+- Kesesuaian layar dengan produk PBL
+- Ketepatan memilih komponen
+- Properti diatur lewat panel dan lewat kode
+- Validasi input dan pesan dialog
+- Konsistensi antar layar dan pembagian layar yang adil

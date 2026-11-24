@@ -1,0 +1,37 @@
+@startuml p13-swing-family
+scale 2
+!include _common.iuml
+hide circle
+hide empty members
+left to right direction
+
+class JComponent {
+  + setEnabled(on : boolean)
+  + setVisible(on : boolean)
+  + setFont(font : Font)
+  + setToolTipText(text : String)
+}
+
+class JTextComponent {
+  + getText() : String
+  + setText(text : String)
+  + setEditable(on : boolean)
+}
+
+class AbstractButton {
+  + getText() : String
+  + setText(text : String)
+  + setMnemonic(key : char)
+  + isSelected() : boolean
+}
+
+JComponent <|-- JLabel
+JComponent <|-- JPanel
+JComponent <|-- JTextComponent
+JTextComponent <|-- JTextField
+JTextComponent <|-- JTextArea
+JComponent <|-- AbstractButton
+AbstractButton <|-- JButton
+AbstractButton <|-- JCheckBox
+AbstractButton <|-- JRadioButton
+@enduml

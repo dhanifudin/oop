@@ -175,6 +175,39 @@ ini memakai layout `.cols.wide` (gambar kiri 2/3, teks kanan 1/3), sama
 seperti Pertemuan 11, atas permintaan pengguna ("apply the same
 side-by-side layout to pertemuan 10").
 
+**Pengecualian sengaja di Pertemuan 13 dan 14**: kedua dek GUI direvisi total
+atas permintaan eksplisit pengguna ("explain step by step regarding the Swing
+component, how to manipulate the properties ... don't include the Bank Mini
+case into the learning materials"). Dek ini generik tanpa Bagian Bank Mini;
+studi kasusnya form pendaftaran mahasiswa (`RegistrationFrame`, kode sumber
+terverifikasi di `assets/swing-src/registration-v1` dan `registration-v2`).
+Jobsheet 13 dan 14 TETAP Bank-Mini-only (kode `code-src` dan checkpoint tidak
+berubah, supaya Pertemuan 15 aman), hanya teksnya disusun mengikuti resep dek.
+**Resep per komponen** (dipakai berulang untuk setiap komponen, jangan
+dihapus saat revisi): kenali, tambahkan dari Palette, atur properti lewat
+panel Properties, lihat baris yang ditulis NetBeans, tulis sendiri lewat kode
+(setter dan getter), telusuri. Setiap komponen punya tabel properti (properti,
+cara mengubah, cara membaca). Pertemuan 13: jendela dan `JFrame`, ruang kerja
+Matisse, panel Properties, `JLabel`, `JTextField`, `JTextArea`,
+`JPasswordField`, `JButton`, form pendaftaran v1. Pertemuan 14: `JCheckBox`,
+`JRadioButton` + `ButtonGroup`, `JComboBox`, `JList`, `JTable` +
+`DefaultTableModel`, baris terpilih, `JOptionPane`, `JDialog`, validasi.
+**Tata letak sengaja hanya perbandingan** (permintaan pengguna: "just compare
+layouting with/without netbeans"): satu slide layout manager, satu slide
+menata dengan kode, satu dengan Matisse, tabel perbandingan, dan kapan
+memilih yang mana; jangan menambah tur `BorderLayout`/`FlowLayout`/
+`GridLayout`. Gambar komponen adalah render Swing asli (bukan mock-up), dibuat
+`scripts/render-swing.sh`. Dek ini 57 slide (di atas kisaran 48-55, sengaja,
+karena tiap komponen punya slide sendiri); penutupnya BUKAN "Diskusi" dan BUKAN "Tugas" individual, melainkan **tugas
+kelompok berkelanjutan: prototipe Swing untuk produk PBL kelompok** (permintaan
+pengguna: "design the swing according the PBL project case in group"). Dua
+slide per dek: Pertemuan 13 berisi ringkasan tugas dan Tahap 1 (layar dasar),
+Pertemuan 14 berisi Tahap 2 (pilihan, tabel, validasi) dan Pengumpulan plus
+kriteria. Hasil hanya prototipe NetBeans yang bisa dijalankan plus screenshot
+(tanpa dokumen rancangan terpisah), tiap anggota memegang minimal satu layar,
+tanpa menyebut git. Produk PBL TI Semester 3 berbasis web, jadi prototipe
+Swing-nya hanya layar-layar utama tanpa database dan tanpa logika bisnis.
+
 ## Bahaya tersembunyi di kelas `divider`
 
 Blok CSS `section.divider h1` mengatur warna putih, tapi aturan global

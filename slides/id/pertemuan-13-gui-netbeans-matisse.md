@@ -87,6 +87,18 @@ style: |
     max-width: 100%;
     max-height: 460px;
   }
+  .cols.wide > div:first-child {
+    flex: 2;
+  }
+  .cols.wide > div:last-child {
+    flex: 1;
+  }
+  .cols.wide img {
+    max-height: 480px;
+  }
+  .cols.wide .term-box {
+    margin: 0;
+  }
   .footnote {
     font-size: 0.55em;
     color: #64748b;
@@ -107,16 +119,17 @@ style: |
 
 Pertemuan 13: **GUI dengan NetBeans Matisse (Bagian 1)**
 
-Dari konsol ke jendela aplikasi
+Mengenal komponen Swing dan mengatur propertinya, selangkah demi selangkah
 
 ---
 
 ## Yang Akan Kamu Pelajari
 
-- Cara program GUI bereaksi terhadap aksi pengguna, bukan berjalan urut dari atas ke bawah seperti program konsol
-- Cara menyusun tampilan lewat GUI Builder (Matisse) dengan drag-and-drop, tanpa menulis kode layout manual
-- Cara memisahkan kode antarmuka (GUI) dari kode logika bisnis yang sudah dibangun sejak pertemuan-pertemuan sebelumnya
-- Penerapan pada Bank Mini: reorganisasi paket `model`/`repository`/`ui`, dan `BankMiniFrame` sebagai jendela pertama Bank Mini
+- Cara kerja program GUI: menunggu aksi pengguna, bukan berjalan urut seperti program konsol
+- Susunan sebuah jendela: `JFrame`, content pane, dan komponen di dalamnya
+- Cara memakai NetBeans Matisse: menambah komponen dari Palette dan mengubah properti lewat panel Properties
+- Cara mengatur properti komponen lewat panel dan lewat kode, lalu membaca nilainya kembali: `JLabel`, `JTextField`, `JTextArea`, `JPasswordField`, `JButton`
+- Merangkai semuanya menjadi form pendaftaran mahasiswa yang pertama
 
 <div class="tip-box">
 Latihan pemrograman untuk materi hari ini tersedia di jobsheet Praktikum Pemrograman Berbasis Objek (RTI253008), Pertemuan 13.
@@ -126,17 +139,17 @@ Latihan pemrograman untuk materi hari ini tersedia di jobsheet Praktikum Pemrogr
 
 ## Peta Sesi Hari Ini
 
-- **Sesi 1 (50')**: Pemrograman berbasis event
-- **Sesi 2 (50')**: GUI Builder (Matisse)
-- **Sesi 3 (50')**: Menerapkan reorganisasi paket ke Bank Mini
-- **Sesi 4 (50')**: Menerapkan BankMiniFrame ke Bank Mini
+- **Sesi 1 (50')**: Dari konsol ke jendela
+- **Sesi 2 (50')**: Matisse dan panel Properties
+- **Sesi 3 (50')**: Label, kolom teks, dan tombol
+- **Sesi 4 (50')**: Membangun form pendaftaran
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 1
-## Pemrograman Berbasis Event
+## Dari Konsol ke Jendela
 
 Sesi 1 dari 4
 
@@ -144,7 +157,7 @@ Sesi 1 dari 4
 
 ## Program Konsol Berjalan Urut, Program GUI Tidak
 
-Program konsol yang sudah kamu tulis sejak Pertemuan 2 selalu berjalan urut: baris pertama dieksekusi, lalu baris kedua, dan seterusnya, berhenti sejenak hanya ketika membaca input lewat `Scanner`. Program GUI berbeda sama sekali: pengguna bisa mengklik tombol mana pun, kapan pun, dalam urutan apa pun, program tidak bisa lagi sekadar "membaca input secara berurutan".
+Program konsol seperti antrean di loket: pelanggan dilayani satu per satu menurut urutan. Program GUI seperti pelayan restoran: ia menunggu, lalu bereaksi ketika ada meja yang memanggil.
 
 <div class="warn-box">
 Tidak ada satu urutan tetap yang bisa ditulis untuk program GUI, sebab pengguna sendiri yang menentukan urutan aksinya.
@@ -154,441 +167,625 @@ Tidak ada satu urutan tetap yang bisa ditulis untuk program GUI, sebab pengguna 
 
 ## Mengapa Ini Penting?
 
-Hampir seluruh aplikasi yang kamu pakai sehari-hari, aplikasi desktop, aplikasi mobile, bahkan halaman web, dibangun dengan pola yang sama: program menunggu, lalu bereaksi ketika sesuatu terjadi (tombol diklik, halaman digeser, notifikasi masuk). Pola pikir "tunggu dan bereaksi" ini disebut pemrograman berbasis event, dan hampir seluruh interaksi manusia-komputer modern dibangun di atasnya.
+Hampir semua aplikasi yang kamu pakai sehari-hari, di desktop, di ponsel, bahkan di halaman web, dibangun dengan pola yang sama: program menunggu, lalu bereaksi ketika sesuatu terjadi (tombol diklik, layar digeser, notifikasi masuk). Pola ini disebut pemrograman berbasis event.
 
 <div class="term-box">
-Programmer yang hanya terbiasa berpikir "urut dari atas ke bawah" akan kesulitan memahami mengapa kode di dalam satu method GUI bisa terpanggil berkali-kali, atau tidak terpanggil sama sekali, tergantung aksi pengguna. Memahami pemrograman berbasis event sejak awal jauh lebih murah dibandingkan membongkar kebiasaan berpikir prosedural nanti.
+Programmer yang hanya terbiasa berpikir "urut dari atas ke bawah" akan bingung mengapa satu method GUI bisa terpanggil berkali-kali, atau tidak terpanggil sama sekali. Memahami pola event sejak awal jauh lebih murah daripada membongkar kebiasaan berpikir urut nanti.
 </div>
 
 ---
 
 ## Event, Listener, dan Handler
 
-![h:260 Satu event dari klik tombol memicu satu method handler](../assets/illustrations/event-callback-flow.svg)
+![h:260 Satu klik pada tombol menghasilkan satu event yang menjalankan satu method handler](../assets/illustrations/event-callback-flow.svg)
 
 <div class="term-box">
-Ketika pengguna melakukan sesuatu pada komponen GUI (mengklik tombol, misalnya), komponen itu memancarkan sebuah <b>event</b>. Sebuah <i>listener</i> yang didaftarkan pada komponen tsb akan menangkap event itu, lalu menjalankan method <i>handler</i>-nya. Method handler inilah satu-satunya bagian kode yang benar-benar kamu tulis; kapan ia dipanggil sepenuhnya ditentukan oleh aksi pengguna, bukan oleh urutan baris kode.
+Saat pengguna mengklik tombol, tombol itu memancarkan sebuah <b>event</b>. <i>Listener</i> yang terpasang pada tombol menangkapnya, lalu menjalankan method <i>handler</i>. Hanya handler yang kamu tulis; kapan ia dipanggil ditentukan oleh pengguna.
 </div>
 
 ---
 
-## Contoh Kode: Mendaftarkan Sebuah Listener
+## Semua Komponen Swing Bersaudara
 
-```java
-JButton plusButton = new JButton("+");
-plusButton.addActionListener(evt -> {
-    int result = a + b;
-    display.setText(String.valueOf(result));
-});
-```
+<div class="cols wide">
+<div>
 
-`addActionListener` mendaftarkan kode di dalam lambda sebagai handler; kode ini menunggu, tidak langsung dijalankan saat baris ini dieksekusi.
+![JLabel, JPanel, JTextField, JTextArea, JButton, JCheckBox, dan JRadioButton semuanya turunan JComponent](../assets/uml/p13-swing-family.png)
 
----
+</div>
+<div>
 
-## Contoh Kode: Bentuk Asli Sebuah Listener (Anonymous Class)
+Komponen Swing diwariskan dari `JComponent` (inheritance, Pertemuan 6).
 
-```java
-plusButton.addActionListener(new ActionListener() {
-    public void actionPerformed(ActionEvent evt) {
-        int result = a + b;
-        display.setText(String.valueOf(result));
-    }
-});
-```
+<div class="term-box">
+Karena itu <code>setEnabled()</code> dan <code>setToolTipText()</code> ada di semua komponen. Pola properti yang kamu pelajari pada satu komponen berlaku untuk yang lain.
+</div>
 
-Lambda pada slide sebelumnya hanyalah cara ringkas menulis pola ini; NetBeans sendiri tetap menghasilkan bentuk anonymous class ini, seperti akan terlihat pada Bagian 2.
+</div>
+</div>
 
 ---
 
-## Kesalahan Umum: Mengira Handler Berjalan Seperti main()
+## Susunan Sebuah Jendela
+
+![h:330 JFrame berisi content pane, content pane berisi JPanel, JPanel berisi komponen](../assets/illustrations/window-containment.svg)
+
+<div class="term-box">
+Sebuah <code>JFrame</code> tidak menampung komponen secara langsung, tetapi lewat <i>content pane</i> di dalamnya. Komponen dikelompokkan dalam <code>JPanel</code>, dan sebuah panel boleh berisi panel lain.
+</div>
+
+---
+
+## Contoh Kode: Membuat Jendela Pertama
+
+```java
+JFrame frame = new JFrame("Registration");
+frame.setSize(360, 240);
+frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+frame.setLocationRelativeTo(null);
+frame.setVisible(true);
+```
+
+Satu baris, satu properti jendela. Jendela baru muncul di layar ketika `setVisible(true)` dipanggil.
+
+---
+
+## Properti Jendela yang Sering Dipakai
+
+| Properti | Pengaruh | Mengubah | Membaca |
+|---|---|---|---|
+| title | judul pada title bar | `setTitle("...")` | `getTitle()` |
+| size | lebar dan tinggi | `setSize(w, h)` | `getSize()` |
+| location | posisi di layar (`null` = tengah) | `setLocationRelativeTo(null)` | `getLocation()` |
+| defaultCloseOperation | aksi saat tombol X ditekan | `setDefaultCloseOperation(...)` | `getDefaultCloseOperation()` |
+| resizable | ukuran boleh diubah | `setResizable(false)` | `isResizable()` |
+| visible | tampil atau tersembunyi | `setVisible(true)` | `isVisible()` |
+
+<div class="tip-box">
+Polanya sama untuk semua komponen: <code>setXxx(...)</code> mengubah properti, <code>getXxx()</code> (atau <code>isXxx()</code> untuk nilai benar/salah) membacanya.
+</div>
+
+---
+
+## Kesalahan Umum: Jendela Tidak Muncul atau Program Tidak Berhenti
 
 <div class="warn-box">
-<b>Salah:</b> mengira kode di dalam <code>plusButtonActionPerformed()</code> otomatis berjalan satu kali saat program dimulai, sama seperti baris-baris di dalam <code>main()</code>.
+<b>Salah:</b> lupa memanggil <code>setVisible(true)</code>, atau lupa mengatur <code>setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)</code>.
 </div>
 
-**Benar:** kode di dalam handler hanya berjalan ketika event yang sesuai benar-benar terjadi (tombol itu diklik). Ia bisa berjalan nol kali (tombol tidak pernah diklik), satu kali, atau berkali-kali, tidak pernah dipanggil otomatis oleh urutan program.
+**Akibatnya:** tanpa `setVisible(true)` program berjalan tetapi tidak ada jendela di layar. Tanpa `EXIT_ON_CLOSE`, jendela tertutup saat tombol X ditekan, tetapi program tetap hidup di latar belakang. Kedua baris itu hampir selalu ada.
 
 ---
 
 ## Latihan
 
-Sebuah form punya dua tombol, `saveButton` dan `deleteButton`, masing-masing dengan handler-nya sendiri.
+```java
+JFrame frame = new JFrame("Hello");
+frame.setSize(300, 200);
+frame.setLocationRelativeTo(null);
+```
 
-Pengguna mengklik `saveButton` tiga kali lalu `deleteButton` sekali. Berapa kali `saveButtonActionPerformed()` dan `deleteButtonActionPerformed()` masing-masing berjalan? Jelaskan.
+Apa yang terlihat di layar setelah program ini dijalankan? Baris apa yang perlu ditambahkan agar jendela muncul dan program berhenti ketika jendela ditutup?
 
 ---
 
 ## Jawaban Latihan
 
-`saveButtonActionPerformed()` berjalan **tiga kali**, `deleteButtonActionPerformed()` berjalan **satu kali**, persis sebanyak tombol terkait diklik. Tidak ada urutan tetap yang menentukan ini sebelumnya, program hanya bereaksi setiap kali event klik benar-benar terjadi pada tombol yang bersangkutan.
+**Tidak ada jendela yang terlihat**, sebab `setVisible(true)` tidak pernah dipanggil. Tambahkan `frame.setVisible(true);` agar jendela muncul, dan `frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);` agar program ikut berhenti ketika jendela ditutup.
 
 ---
 
 ## Rangkuman Bagian 1
 
-- Program GUI tidak berjalan urut; ia menunggu dan bereaksi terhadap event yang dipicu aksi pengguna.
-- Event ditangkap listener yang menjalankan method handler; handler bisa berjalan nol kali, sekali, atau berkali-kali.
-- Handler tidak pernah dipanggil otomatis oleh urutan program, hanya oleh event yang benar-benar terjadi.
+- Program GUI tidak berjalan urut; ia menunggu dan bereaksi lewat event, listener, dan handler.
+- Jendela (`JFrame`) berisi content pane, content pane berisi panel dan komponen; semua komponen Swing bersaudara lewat `JComponent`.
+- Properti diubah dengan `setXxx(...)` dan dibaca dengan `getXxx()` atau `isXxx()`.
 
-Selanjutnya: Bagian 2 membahas GUI Builder (Matisse), cara menyusun tampilan tanpa menulis kode layout manual.
+Selanjutnya: Bagian 2 memperkenalkan NetBeans Matisse, alat yang menambah komponen dan mengubah propertinya tanpa mengetik kode.
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 2
-## GUI Builder (Matisse)
+## Matisse dan Panel Properties
 
 Sesi 2 dari 4
 
 ---
 
-## Menulis Layout Secara Manual Itu Merepotkan
-
-Tata letak (layout) sebuah GUI, posisi dan ukuran tiap komponen, bisa ditulis lewat kode Java murni. Namun untuk form dengan banyak komponen, kode layout manual menjadi panjang, sulit dibaca, dan sulit disesuaikan setiap kali tampilan berubah sedikit saja.
-
-<div class="term-box">
-NetBeans menyediakan GUI Builder, dikenal sebagai <b>Matisse</b>, yang memungkinkan komponen disusun dengan cara diseret (drag-and-drop) di editor visual. NetBeans sendiri yang menuliskan kode layout-nya (<code>GroupLayout</code>) di balik layar, di dalam blok kode yang ditandai "Generated Code".
-</div>
-
----
-
 ## Mengapa Ini Penting?
 
-Menyusun antarmuka lewat alat visual, bukan kode manual, adalah praktik industri yang luas dipakai: Android Studio punya Layout Editor, Xcode punya Interface Builder, banyak perangkat pengembangan web punya page builder, semuanya memakai gagasan yang sama, memisahkan "bagaimana bentuknya" (disusun visual) dari "bagaimana perilakunya" (ditulis sebagai kode). Menguasai satu GUI Builder, seperti Matisse, mempermudah beradaptasi dengan alat serupa di ekosistem lain.
-
----
-
-## JFrame, Content Pane, dan Komponen
+Menulis komponen dan propertinya lewat kode masih mudah untuk tiga komponen, tetapi cepat merepotkan untuk tiga puluh. Karena itu hampir semua platform punya alat visual: Android Studio punya Layout Editor, Xcode punya Interface Builder, banyak alat web punya page builder.
 
 <div class="term-box">
-Sebuah <code>JFrame</code> (jendela) tidak menampung komponennya secara langsung, melainkan lewat satu wadah di dalamnya bernama <i>content pane</i>. Setiap komponen (tombol, tabel, dan sebagainya) ditambahkan ke content pane itu, lalu diatur posisinya oleh satu objek layout (mis. <code>GroupLayout</code>) yang dipasang pada content pane yang sama.
-</div>
-
-Matisse menyembunyikan detail ini di balik editor visual, tetapi kode yang dihasilkannya tetap memanggil `getContentPane()` dan `setLayout(...)` seperti kode manual biasa.
-
----
-
-## Merencanakan Form Sebelum Membangunnya
-
-<div class="term-box">
-Sebelum membuka Matisse, rencanakan dulu form-nya: data apa yang perlu ditampilkan atau diminta, dan komponen mana yang cocok untuk masing-masing (teks statis pakai <code>JLabel</code>, isian pengguna pakai <code>JTextField</code>, aksi pakai <code>JButton</code>, daftar data pakai <code>JTable</code>).
-</div>
-
-```
-Add Account
-Account Number: A003 (otomatis)
-Owner:          [____________]
-Initial Balance:[____________]
-                 [Save] [Cancel]
-```
-
-Sketsa sederhana seperti ini sudah cukup untuk menentukan komponen apa saja yang perlu diseret ke Matisse pada Pertemuan 14 (dialog tambah rekening), sebelum satu pun komponen benar-benar ditambahkan.
-
----
-
-## Mengatur Komponen Lewat Panel Properties
-
-Selain menyusun posisi lewat drag-and-drop, Matisse punya panel **Properties** untuk mengatur nilai awal komponen (teks tombol, nama variabel) tanpa menulis kode sama sekali.
-
-<div class="term-box">
-Mengubah properti <b>text</b> tombol menjadi "Refresh" lewat panel Properties menghasilkan baris <code>refreshButton.setText("Refresh");</code> di blok Generated Code, persis seperti menuliskannya manual, hanya saja lewat editor visual.
+NetBeans punya <b>Matisse</b>. Kamu menyusun tampilan secara visual, NetBeans menuliskan kodenya di balik layar. Gagasannya sama di semua alat: memisahkan "bagaimana bentuknya" (disusun visual) dari "bagaimana perilakunya" (ditulis sebagai kode).
 </div>
 
 ---
 
-## Blok "Generated Code"
+## Ruang Kerja Matisse
 
-<div class="term-box">
-Kode yang dihasilkan Matisse selalu dibungkus penanda <code>// &lt;editor-fold desc="Generated Code"&gt;</code>. Kode yang kamu tulis sendiri (constructor, method bantu, event handler) selalu berada DI LUAR blok ini.
-</div>
+![h:400 Empat area Matisse: Palette, Inspector, Design area, dan Properties](../assets/illustrations/matisse-workspace.svg)
 
-```java
-// <editor-fold desc="Generated Code">
-private void initComponents() {
-    accountTable = new javax.swing.JTable();
-    // ...GroupLayout dibuat otomatis di sini...
-}
-// </editor-fold>
-```
+Empat area ini dipakai sepanjang pertemuan: **Palette** (sumber komponen), **Inspector** (daftar komponen), **Design area** (tempat menyusun), dan **Properties** (nilai komponen terpilih).
 
 ---
 
-## Membuka Jendela Lain dari Sebuah Tombol
+## Langkah 1: Menambah Komponen
 
-Sejauh ini baru satu jendela yang pernah dibuat. Aplikasi nyata hampir selalu punya lebih dari satu jendela: jendela login, jendela utama, jendela detail, dan seterusnya.
+1. Klik kanan paket, pilih **New > JFrame Form**, lalu beri nama `RegistrationFrame`.
+2. Buka tab **Design**.
+3. Pilih komponen di **Palette**, misalnya **Button**.
+4. Klik di area form untuk meletakkannya.
+5. Klik kanan komponen, pilih **Change Variable Name...**, lalu ganti `jButton1` menjadi `saveButton`.
 
-<div class="term-box">
-Method <code>dispose()</code> menutup jendela SAAT INI dan melepas sumber dayanya. <code>new NamaFrame().setVisible(true)</code> membuat objek jendela lain lalu menampilkannya. Kombinasi keduanya di dalam sebuah event handler adalah pola standar untuk berpindah dari satu jendela ke jendela lain.
+<div class="tip-box">
+Nama variabel yang jelas (<code>saveButton</code>, <code>nameField</code>) membuat kodemu terbaca, dan nama handler yang dibuat NetBeans ikut jelas: <code>saveButtonActionPerformed</code>.
 </div>
 
 ---
 
-## Contoh Kode: Berpindah ke Jendela Lain
+## Langkah 2: Mengubah Properti Lewat Panel
 
-```java
-private void nextButtonActionPerformed(ActionEvent evt) {
-    dispose();
-    new DetailFrame().setVisible(true);
-}
-```
+1. Klik komponen di form atau di Inspector.
+2. Cari properti yang dituju di panel **Properties**, misalnya `text`.
+3. Ketik nilai baru (`Save`), lalu tekan Enter.
+4. Lihat hasilnya langsung di tab **Design**.
 
-Pola ini dipakai lagi di Pertemuan 15, saat `LoginFrame` berpindah ke `BankMiniFrame` setelah login berhasil.
+<div class="tip-box">
+Tombol "..." di sisi kanan beberapa properti (misalnya <code>font</code>) membuka editor khusus untuk properti itu.
+</div>
+
+---
+
+## Dari Panel ke Kode
+
+![h:350 Tiga baris di panel Properties menjadi tiga pemanggilan setter di Generated Code](../assets/illustrations/panel-to-code.svg)
+
+<div class="term-box">
+Setiap baris yang kamu ubah di panel menjadi satu pemanggilan setter di blok <i>Generated Code</i>. Panel dan kode adalah dua jalan menuju hasil yang sama.
+</div>
+
+---
+
+## Peta Properti yang Sering Dipakai
+
+| Properti | Pengaruh | Mengubah |
+|---|---|---|
+| text | tulisan pada komponen | `setText("...")` |
+| font | jenis dan ukuran huruf | `setFont(...)` |
+| foreground | warna tulisan | `setForeground(...)` |
+| background | warna latar | `setBackground(...)` |
+| opaque | latar benar-benar digambar | `setOpaque(true)` |
+| enabled | bisa dipakai, atau abu-abu | `setEnabled(false)` |
+| visible | tampil atau tersembunyi | `setVisible(false)` |
+| toolTipText | tulisan saat kursor diam di atas komponen | `setToolTipText("...")` |
+
+<div class="warn-box">
+<code>background</code> pada <code>JLabel</code> tidak terlihat sebelum <code>opaque</code> diatur <code>true</code>.
+</div>
+
+---
+
+## Panel atau Kode? Lihat Kapan Nilainya Ditentukan
+
+| Nilai | Lewat | Contoh |
+|---|---|---|
+| Sudah pasti saat mendesain | panel Properties | teks tombol, tooltip, ukuran font |
+| Bergantung data atau aksi pengguna | kode di handler | isi label hasil, tombol menjadi abu-abu setelah diklik |
+
+<div class="term-box">
+Di balik layar keduanya sama: <b>satu panggilan setter</b>. Yang membedakan hanya kapan nilainya diketahui, saat kamu mendesain atau saat program berjalan.
+</div>
 
 ---
 
 ## Kesalahan Umum: Mengedit Langsung Blok Generated Code
 
 <div class="warn-box">
-<b>Salah:</b> menambahkan baris kode sendiri (mis. mengubah warna komponen) langsung di dalam blok <code>initComponents()</code> yang dijaga NetBeans.
+<b>Salah:</b> menambahkan baris sendiri (misalnya mengubah warna komponen) di dalam <code>initComponents()</code>, blok abu-abu yang dijaga NetBeans.
 </div>
 
-**Benar:** NetBeans menimpa ULANG seluruh isi blok itu setiap kali desain visual diubah di tab Design, tanpa peringatan apa pun; perubahan manual di dalamnya akan hilang begitu saja. Kode tambahan selalu ditulis di luar blok, misalnya di constructor setelah pemanggilan `initComponents()`.
+**Benar:** NetBeans menulis ULANG seluruh isi blok itu setiap kali desain di tab Design diubah, tanpa peringatan. Baris yang kamu tambahkan di dalamnya akan hilang. Tulis kode tambahan di luar blok, misalnya di constructor setelah `initComponents()`.
 
 ---
 
 ## Latihan
 
-Seorang mahasiswa menambahkan baris `accountTable.setBackground(Color.YELLOW);` langsung di dalam blok `initComponents()`, lalu kembali ke tab Design dan menggeser posisi tombol Refresh sedikit.
+Seorang mahasiswa menambahkan `nameField.setBackground(Color.YELLOW);` di dalam `initComponents()`, lalu kembali ke tab Design dan menggeser posisi `saveButton` sedikit.
 
-Apa yang terjadi pada baris yang baru ditambahkan itu? Jelaskan, lalu sebutkan cara yang benar.
+Apa yang terjadi pada baris yang baru ditambahkan itu? Di mana seharusnya baris itu ditulis?
 
 ---
 
 ## Jawaban Latihan
 
-**Baris itu hilang.** Berpindah ke tab Design dan mengubah apa pun membuat NetBeans menulis ulang seluruh isi blok `initComponents()` dari awal, menimpa baris yang ditambahkan manual di dalamnya. Cara yang benar: taruh `accountTable.setBackground(Color.YELLOW);` di constructor, setelah pemanggilan `initComponents()`, di luar blok yang dijaga NetBeans.
+**Baris itu hilang.** Mengubah apa pun di tab Design membuat NetBeans menulis ulang isi `initComponents()` dari awal. Tempat yang benar adalah constructor, setelah pemanggilan `initComponents()`, di luar blok yang dijaga NetBeans.
 
 ---
 
 ## Rangkuman Bagian 2
 
-- Rencanakan komponen yang dibutuhkan sebelum membuka Matisse; Matisse menyusun layout lewat drag-and-drop, menuliskan kode `GroupLayout`-nya secara otomatis.
-- Kode hasil generate dibungkus blok "Generated Code" dan ditimpa ulang setiap kali desain visual diubah; kode sendiri selalu ditulis di luar blok itu.
-- Berpindah ke jendela lain memakai `dispose()` diikuti `new NamaFrame().setVisible(true)`, pola yang dipakai lagi di Pertemuan 15 untuk `LoginFrame`.
+- Matisse punya empat area: Palette, Inspector, Design area, dan Properties; komponen ditambah dengan klik, propertinya diubah di panel.
+- Setiap baris di panel menjadi satu setter di Generated Code; nilai yang baru diketahui saat program berjalan ditulis sendiri lewat kode.
+- Blok Generated Code ditimpa ulang, jadi kode sendiri ditulis di luar blok itu.
 
-Selanjutnya: Bagian 3 menerapkan reorganisasi paket ke seluruh kelas Bank Mini yang sudah dibangun.
+Selanjutnya: Bagian 3 memakai alat ini satu komponen demi satu komponen, dengan resep yang sama.
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 3
-## Menerapkan Reorganisasi Paket ke Bank Mini
+## Label, Kolom Teks, dan Tombol
 
 Sesi 3 dari 4
 
 ---
 
-## Reorganisasi Paket model/repository/ui
+## Resep yang Sama untuk Setiap Komponen
 
-![h:280 Bank bergantung pada AccountRepository (repository) dan Account (model); BankMiniFrame (ui) bergantung pada Bank](../assets/uml/p13-layered-packages.png)
+1. **Kenali:** untuk apa komponen ini dipakai.
+2. **Tambahkan:** seret dari Palette ke form.
+3. **Atur properti lewat panel:** ubah satu nilai di Properties.
+4. **Lihat kodenya:** baca baris yang ditulis NetBeans di Generated Code.
+5. **Tulis sendiri:** ubah dan baca nilai yang sama lewat kode (setter dan getter).
+6. **Telusuri:** ikuti apa yang tampil di jendela.
 
-Kelas Bank Mini yang sudah dibangun sejak Pertemuan 2 kini dikelompokkan menurut perannya: `model` untuk data dan aturan bisnis inti, `repository` untuk penyimpanan data, `ui` untuk antarmuka GUI yang mulai dibangun pertemuan ini. `Bank` sendiri tetap di paket induk, sebagai penghubung antar lapisan.
-
----
-
-## Mengapa Ini Penting?
-
-Bayangkan sebuah proyek dengan ratusan kelas yang seluruhnya diletakkan langsung di satu paket tanpa pengelompokan. Menemukan satu kelas tertentu berarti menelusuri daftar panjang nama yang tidak terorganisasi, dan tidak ada cara sekilas untuk tahu kelas mana yang boleh saling bergantung.
-
-<div class="term-box">
-Mengelompokkan kelas menurut perannya (data, penyimpanan, antarmuka, dan seterusnya) adalah praktik standar hampir semua proyek nyata, bukan sekadar rapi-rapi berkas. Nama paket sendiri sudah menjelaskan peran kelas di dalamnya, dan arah ketergantungan antar lapisan (<code>ui</code> bergantung pada lapisan bisnis, bukan sebaliknya) menjadi terlihat jelas dari strukturnya.
+<div class="tip-box">
+Resep yang sama dipakai untuk semua komponen hari ini dan di Pertemuan 14.
 </div>
 
 ---
 
-## Struktur Folder Proyek Maven
+## JLabel: Tulisan yang Tidak Diketik Pengguna
 
-```
-src/main/java/id/ac/polinema/
-├── Bank.java
-├── Main.java
-├── model/       (Account, Customer, Transaction, ...)
-├── repository/  (AccountRepository, InMemoryAccountRepository)
-└── ui/          (BankMiniFrame)
-```
+<div class="cols wide">
+<div>
 
-Struktur folder fisik mengikuti persis nama paketnya; memindahkan sebuah kelas ke paket baru berarti memindahkan berkasnya ke folder yang sesuai.
+![Label dalam keadaan bawaan, huruf tebal besar, tulisan biru, latar kuning, dan tombol nonaktif](../assets/screenshots/pertemuan-13/p13-common-properties.png)
 
----
+</div>
+<div>
 
-## Contoh Kode: Deklarasi Paket dan Import Lintas Paket
+Label seperti papan petunjuk di samping kolom formulir: ia menjelaskan, pengguna tidak mengetik di dalamnya.
 
-```java
-// Account.java
-package id.ac.polinema.model;
+<div class="term-box">
+Properti utama: <code>text</code>, <code>font</code>, <code>foreground</code>, <code>horizontalAlignment</code>, dan <code>opaque</code> bersama <code>background</code>. Isi label dibaca dengan <code>getText()</code>.
+</div>
 
-// Bank.java
-package id.ac.polinema;
-import id.ac.polinema.model.Account;
-import id.ac.polinema.repository.AccountRepository;
-```
-
-Memindahkan sebuah kelas ke paket baru mengharuskan baris `package` di kelas itu SENDIRI diperbarui, dan kelas lain yang memakainya lintas paket diberi `import`.
+</div>
+</div>
 
 ---
 
-## Bank Mendapat getAllAccounts()
+## JTextField: Kolom Isian Satu Baris
 
-`Bank` sejauh ini hanya bisa mencetak rekening langsung ke konsol lewat `printAllAccounts()`. GUI pada Bagian 4 butuh data mentahnya, bukan teks tercetak, sehingga `Bank` mendapat method baru:
+![h:130 Label Name, kolom isian, dan tombol Save](../assets/screenshots/pertemuan-13/p13-label-field-button.png)
+
+Kolom isian seperti kolom pada formulir kertas: pengguna menulis satu baris. Dari kode, isinya dibaca dengan `getText()` dan diubah dengan `setText(...)`.
+
+---
+
+## Properti JTextField
+
+<div class="cols">
+<div>
+
+| Properti | Mengubah |
+|---|---|
+| text | `setText("...")` |
+| columns | `setColumns(16)` |
+| editable | `setEditable(false)` |
+| enabled | `setEnabled(false)` |
+| horizontalAlignment | `setHorizontalAlignment(...)` |
+| toolTipText | `setToolTipText("...")` |
+
+</div>
+<div>
+
+![Kolom teks: bawaan, berisi teks, tidak bisa diedit, nonaktif, dan rata kanan](../assets/screenshots/pertemuan-13/p13-textfield-states.png)
+
+</div>
+</div>
+
+---
+
+## Contoh Kode: Membaca dan Mengubah Kolom Teks
 
 ```java
-public Collection<Account> getAllAccounts() {
-    return repository.findAll();
+String name = nameField.getText().trim();
+nameField.setText("");
+nameField.setEditable(false);
+nameField.requestFocus();
+```
+
+`getText()` membaca isi, `setText("")` mengosongkan, `setEditable(false)` mengunci isian, dan `requestFocus()` memindahkan kursor ke kolom itu.
+
+---
+
+## Telusuri: Membaca Kolom Teks
+
+```java
+String name = nameField.getText().trim();
+summaryLabel.setText("Hello, " + name);
+```
+
+1. Pengguna mengetik `  Nadia ` (dengan spasi di awal dan akhir).
+2. `getText()` mengembalikan `"  Nadia "`.
+3. `trim()` membuang spasi di kedua ujung: `"Nadia"`.
+4. Label menampilkan **Hello, Nadia**.
+
+---
+
+## JTextArea dan JPasswordField
+
+<div class="cols">
+<div>
+
+![Teks banyak baris di dalam JScrollPane](../assets/screenshots/pertemuan-13/p13-textarea.png)
+
+`JTextArea` untuk teks banyak baris. Letakkan di dalam `JScrollPane`; atur `rows`, `columns`, dan `lineWrap`.
+
+</div>
+<div>
+
+![Kolom teks biasa dibandingkan kolom sandi](../assets/screenshots/pertemuan-13/p13-passwordfield.png)
+
+`JPasswordField` menyamarkan ketikan. Bacalah dengan `getPassword()` (hasilnya `char[]`), bukan `getText()`.
+
+</div>
+</div>
+
+---
+
+## JButton: Tombol yang Memicu Event
+
+<div class="cols">
+<div>
+
+Tombol seperti bel pintu: ditekan, lalu sesuatu terjadi.
+
+| Properti | Mengubah |
+|---|---|
+| text | `setText("...")` |
+| enabled | `setEnabled(false)` |
+| mnemonic | `setMnemonic('S')` |
+| toolTipText | `setToolTipText("...")` |
+| font | `setFont(...)` |
+
+</div>
+<div>
+
+![Tombol: bawaan, teks diganti, nonaktif, dengan mnemonic, dan huruf tebal](../assets/screenshots/pertemuan-13/p13-button-states.png)
+
+</div>
+</div>
+
+---
+
+## Telusuri: Klik Tombol, Handler Berjalan
+
+```java
+private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    summaryLabel.setText("Saved");
 }
 ```
 
-`getAllAccounts()` mengembalikan data mentahnya; kode pemanggil yang memutuskan mau dicetak ke konsol, ditampilkan di tabel GUI, atau dipakai dengan cara lain.
+1. Pengguna mengklik `saveButton`.
+2. Swing membuat sebuah `ActionEvent`.
+3. Listener, yang dipasang NetBeans saat kamu klik ganda tombol, memanggil `saveButtonActionPerformed`.
+4. Isi method berjalan: label menampilkan **Saved**. Klik lagi, handler berjalan lagi.
 
 ---
 
-## Kesalahan Umum: Lupa Memperbarui Package atau Import
+## Kesalahan Umum: Mengira Spasi Berarti Kosong
 
 <div class="warn-box">
-<b>Salah:</b> memindahkan berkas <code>Account.java</code> ke folder <code>model</code>, tetapi lupa mengubah baris <code>package id.ac.polinema;</code> di baris pertamanya menjadi <code>package id.ac.polinema.model;</code>.
+<b>Salah:</b> memeriksa isian dengan <code>nameField.getText().isEmpty()</code>, lalu menganggap kolom yang berisi hanya spasi sudah terisi.
 </div>
 
-**Benar:** compiler menampilkan galat `package id.ac.polinema does not exist` atau `cannot find symbol` pada kelas lain yang memakainya. Setiap berkas yang dipindah wajib memperbarui deklarasi `package`-nya SENDIRI, dan kelas lain yang memakainya lintas paket wajib diberi `import`.
+**Benar:** `"   "` bukan string kosong, jadi `isEmpty()` bernilai `false`. Buang spasi dulu: `nameField.getText().trim().isEmpty()`.
 
 ---
 
 ## Latihan
 
-`Customer.java` dipindahkan ke paket `id.ac.polinema.model`, tetapi baris `package` di dalamnya masih `package id.ac.polinema;`.
+```java
+nameField.setEditable(false);
+nameField.setText("A001");
+```
 
-Apa yang terjadi saat proyek dikompilasi? Jelaskan, lalu sebutkan perbaikannya.
+Apakah pengguna bisa mengetik di kolom itu? Apakah kode masih bisa mengubah isinya lagi dengan `setText(...)`? Apa bedanya dengan `setEnabled(false)`?
 
 ---
 
 ## Jawaban Latihan
 
-**Gagal dikompilasi.** Lokasi fisik berkas (folder `model`) tidak cocok dengan deklarasi `package`-nya (`id.ac.polinema`, tanpa `.model`), menyebabkan compiler menampilkan galat ketidakcocokan paket. Perbaikan: ubah baris pertama `Customer.java` menjadi `package id.ac.polinema.model;`, lalu tambahkan `import id.ac.polinema.model.Customer;` di setiap kelas lain yang memakainya lintas paket.
+Pengguna **tidak bisa** mengetik, tetapi kode **masih bisa** mengubah isinya lewat `setText(...)`. Kolom tampil normal dan teksnya masih bisa dipilih dan disalin. Dengan `setEnabled(false)`, kolom tampil abu-abu dan tidak bisa dipakai sama sekali.
 
 ---
 
 ## Rangkuman Bagian 3
 
-- Kelas Bank Mini dikelompokkan menurut perannya: `model`, `repository`, dan `ui`; `Bank` tetap di paket induk sebagai penghubung.
-- Memindahkan kelas mengharuskan deklarasi `package`-nya sendiri diperbarui, dan pemakaian lintas paket diberi `import`.
-- `Bank` mendapat `getAllAccounts()`, mengembalikan data mentah alih-alih mencetaknya, supaya bisa dipakai GUI.
+- Resep tiap komponen: kenali, tambahkan, ubah lewat panel, lihat kodenya, tulis sendiri, telusuri.
+- `JLabel` menampilkan tulisan; `JTextField`, `JTextArea`, dan `JPasswordField` menerima isian dan dibaca lewat `getText()` atau `getPassword()`; `JButton` memicu handler.
+- `editable` mengunci isian dari pengguna, `enabled` menonaktifkan seluruh komponen.
 
-Selanjutnya: Bagian 4 menerapkan `BankMiniFrame`, jendela pertama Bank Mini yang memakai `getAllAccounts()` ini.
+Selanjutnya: Bagian 4 menggabungkan semua komponen ini menjadi satu form pendaftaran.
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 4
-## Menerapkan BankMiniFrame ke Bank Mini
+## Membangun Form Pendaftaran
 
 Sesi 4 dari 4
 
 ---
 
-## BankMiniFrame, Jendela Pertama Bank Mini
+## Rencanakan Form di Kertas Dulu
 
-![Jendela BankMiniFrame menampilkan tabel rekening](../assets/screenshots/pertemuan-13/p13-account-list.png)
+```
+Student Registration
+Name:  [______________]
+NIM:   [______________]
+        [Save] [Clear]
+Registered: ...
+```
 
-`BankMiniFrame` menampilkan seluruh rekening lewat `JTable`, diisi dari `Bank.getAllAccounts()`. `Bank` dan `AccountRepository` yang dipakai `BankMiniFrame` adalah persis kelas yang sama yang sudah dibangun sejak Pertemuan 11, tidak ada satu baris pun kode bisnisnya yang berubah untuk mendukung GUI ini.
+| Data | Komponen |
+|---|---|
+| teks penjelas | `JLabel` |
+| nama dan NIM | `JTextField` |
+| aksi | `JButton` |
+| hasil | `JLabel` |
 
 ---
 
-## EventQueue.invokeLater(): Menjalankan GUI di Thread yang Tepat
+## Langkah A: Susun Komponen
 
-<div class="term-box">
-Komponen Swing wajib dibuat dan diubah dari satu thread khusus, disebut <i>Event Dispatch Thread</i> (EDT), tempat seluruh event (klik, ketikan) sebenarnya diproses satu per satu. <code>EventQueue.invokeLater(...)</code> menjadwalkan kode pembuatan GUI supaya berjalan di EDT, bukan langsung di thread <code>main()</code> biasa.
+<div class="cols wide">
+<div>
+
+![Form pendaftaran: kolom nama, kolom NIM, tombol Save dan Clear](../assets/screenshots/pertemuan-13/p13-registration-v1.png)
+
 </div>
+<div>
+
+1. Dua `JLabel` dan dua `JTextField`.
+2. Dua `JButton`: Save dan Clear.
+3. Satu `JLabel` untuk hasil.
+4. Beri nama variabel: `nameField`, `nimField`, `saveButton`, `clearButton`, `summaryLabel`.
+
+</div>
+</div>
+
+---
+
+## Langkah B: Atur Properti Satu per Satu
+
+| Komponen | Properti | Nilai |
+|---|---|---|
+| nameLabel, nimLabel | text | `Name:`, `NIM:` |
+| nameField, nimField | columns | `22` |
+| saveButton | text | `Save` |
+| clearButton | text | `Clear` |
+| summaryLabel | text | (satu spasi) |
+
+Semua nilai ini sudah pasti saat mendesain, jadi diatur lewat panel Properties.
+
+---
+
+## Contoh Kode: Tombol Save
+
+```java
+private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    String name = nameField.getText().trim();
+    String nim = nimField.getText().trim();
+    summaryLabel.setText("Registered: " + name + " (" + nim + ")");
+}
+```
+
+Klik ganda **Save** di tab Design; NetBeans membuat kerangka method, kamu mengisi tiga baris di dalamnya.
+
+---
+
+## Telusuri: Mengisi Form lalu Klik Save
+
+<div class="cols wide">
+<div>
+
+![Form setelah Save: label hasil menampilkan Registered: Nadia Putri (254107020001)](../assets/screenshots/pertemuan-13/p13-registration-v1-saved.png)
+
+</div>
+<div>
+
+1. Pengguna mengisi Name dan NIM.
+2. Klik **Save**.
+3. Handler membaca kedua kolom lewat `getText().trim()`.
+4. `summaryLabel.setText(...)` menampilkan hasilnya.
+
+</div>
+</div>
+
+---
+
+## Contoh Kode: Tombol Clear
+
+```java
+private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    nameField.setText("");
+    nimField.setText("");
+    summaryLabel.setText(" ");
+    nameField.requestFocus();
+}
+```
+
+Dua kolom dan label hasil dikosongkan, lalu kursor kembali ke kolom Name supaya pengguna bisa langsung mengetik lagi.
+
+---
+
+## Properti Lewat Kode: Constructor
+
+```java
+public RegistrationFrame() {
+    initComponents();
+    setLocationRelativeTo(null);
+    nameField.setToolTipText("Full name");
+    saveButton.setMnemonic('S');
+}
+```
+
+<div class="warn-box">
+<code>initComponents()</code> harus yang pertama: sebelum itu, <code>nameField</code> dan <code>saveButton</code> belum dibuat (<code>null</code>), sehingga baris di bawahnya melempar <code>NullPointerException</code>.
+</div>
+
+---
+
+## EventQueue.invokeLater(): GUI di Thread yang Tepat
 
 ```java
 public static void main(String[] args) {
-    java.awt.EventQueue.invokeLater(() -> new BankMiniFrame().setVisible(true));
+    java.awt.EventQueue.invokeLater(() -> new RegistrationFrame().setVisible(true));
 }
 ```
-
-Inilah sebabnya `main()` program GUI hampir selalu diakhiri dengan pola `invokeLater(...)`, bukan langsung memanggil constructor jendelanya.
-
----
-
-## TableModel dan JTable: Tampilan Terpisah dari Data
 
 <div class="term-box">
-<code>JTable</code> sendiri tidak menyimpan data selnya; ia hanya menampilkan apa pun yang disediakan objek <code>TableModel</code> yang dipasang padanya. <code>DefaultTableModel</code> adalah implementasi siap pakai yang menyimpan data sebagai baris-baris biasa, dengan method tambahan seperti <code>addRow(...)</code> untuk mengubah isinya.
+Komponen Swing wajib dibuat dan diubah dari satu thread khusus, yaitu <i>Event Dispatch Thread</i>, tempat semua event diproses satu per satu. <code>invokeLater(...)</code> menjadwalkan pembuatan jendela di thread itu. NetBeans menuliskan pola ini otomatis di <code>main()</code>.
 </div>
-
-Memisahkan "apa yang ditampilkan" (`JTable`) dari "data apa yang ada" (`TableModel`) berarti sumber datanya bisa diganti tanpa mengubah cara tabel itu ditampilkan.
-
----
-
-## Contoh Kode: Constructor Menyiapkan Data Contoh
-
-```java
-public BankMiniFrame() {
-    initComponents();
-    bank = new Bank(new InMemoryAccountRepository());
-    seedSampleAccounts();
-    loadAccounts();
-}
-```
-
-`initComponents()` (blok Generated Code) dipanggil lebih dulu, baru kode sendiri: menyiapkan `Bank`, mengisi data contoh, lalu memuatnya ke tabel.
-
----
-
-## Contoh Kode: Mengisi JTable dari Bank
-
-```java
-private void loadAccounts() {
-    DefaultTableModel model = (DefaultTableModel) accountTable.getModel();
-    model.setRowCount(0);
-    for (Account acc : bank.getAllAccounts()) {
-        model.addRow(new Object[]{acc.getAccountNumber(), acc.getOwner().getName(), acc.getBalance()});
-    }
-}
-```
-
-`getAllAccounts()` dari Bagian 3 diiterasi langsung, tiap rekening menjadi satu baris tabel lewat `model.addRow(...)`.
-
----
-
-## Kesalahan Umum: Cast ke TableModel, Bukan DefaultTableModel
-
-<div class="warn-box">
-<b>Salah:</b> menulis <code>TableModel model = accountTable.getModel();</code> lalu memanggil <code>model.addRow(...)</code>.
-</div>
-
-**Benar:** compiler menampilkan galat, sebab interface `TableModel` biasa tidak memiliki method `addRow()`/`setRowCount()`, hanya `DefaultTableModel` (implementasi konkretnya) yang punya. Baris itu wajib di-cast eksplisit: `(DefaultTableModel) accountTable.getModel()`.
 
 ---
 
 ## Latihan
 
-`loadAccounts()` dipanggil, tetapi tabel `BankMiniFrame` tetap tampil kosong setelah program dijalankan.
+Pengguna mengisi Name dengan `  Budi ` dan NIM dengan `123`, lalu mengklik **Save**, kemudian **Clear**.
 
-Sebutkan dua kemungkinan penyebab yang berkaitan dengan URUTAN pemanggilan method di constructor, lalu jelaskan masing-masing.
+Apa isi `summaryLabel` setelah Save? Apa isi kedua kolom dan di mana kursor berada setelah Clear?
 
 ---
 
 ## Jawaban Latihan
 
-**Kemungkinan 1:** `loadAccounts()` dipanggil SEBELUM `seedSampleAccounts()`, sehingga `bank.getAllAccounts()` masih kosong saat tabel dimuat. **Kemungkinan 2:** `loadAccounts()` dipanggil SEBELUM `initComponents()`, sehingga `accountTable` belum diinisialisasi (`null`) saat `getModel()` dipanggil, menyebabkan `NullPointerException`. Urutan yang benar: `initComponents()`, lalu `seedSampleAccounts()`, baru `loadAccounts()`.
+Setelah Save: **Registered: Budi (123)** (spasi di sekitar nama sudah dibuang oleh `trim()`). Setelah Clear: kedua kolom kosong, `summaryLabel` berisi satu spasi, dan kursor berada di kolom Name berkat `nameField.requestFocus()`.
 
 ---
 
 ## Rangkuman Bagian 4
 
-- `BankMiniFrame` menampilkan rekening lewat `JTable`, diisi dari `Bank.getAllAccounts()` tanpa mengubah kode bisnis yang sudah ada.
-- Mengisi `JTable` butuh cast eksplisit ke `DefaultTableModel`, sebab `TableModel` biasa tidak punya `addRow()`/`setRowCount()`.
-- Urutan pemanggilan di constructor penting: `initComponents()`, lalu penyiapan data, baru pemuatan ke tabel.
+- Rencanakan form di kertas, lalu pilih komponen untuk tiap data.
+- Nilai yang pasti saat mendesain diatur lewat panel; nilai yang bergantung aksi pengguna ditulis di handler.
+- Constructor memanggil `initComponents()` lebih dulu, dan `main()` membuat jendela lewat `invokeLater(...)`.
 
 ---
 
 ## Rangkuman Pertemuan 13
 
-- Program GUI berbasis event: kode handler menunggu dan bereaksi terhadap aksi pengguna, bukan berjalan urut.
-- Matisse menyusun layout lewat drag-and-drop; kode hasil generate ditimpa ulang, kode sendiri selalu ditulis di luar blok itu.
-- Bank Mini direorganisasi ke paket `model`/`repository`/`ui`, dan `BankMiniFrame` menampilkan datanya lewat `getAllAccounts()` tanpa mengubah kode bisnis yang sudah ada sejak Pertemuan 11.
+- Program GUI berbasis event: handler menunggu dan bereaksi terhadap aksi pengguna.
+- Properti komponen diubah lewat panel Properties atau lewat setter di kode; keduanya menghasilkan efek yang sama.
+- `JLabel`, `JTextField`, `JTextArea`, `JPasswordField`, dan `JButton` dipakai dengan resep yang sama: kenali, tambahkan, atur, lihat kodenya, tulis sendiri, telusuri.
 
 ---
 
@@ -596,16 +793,35 @@ Sebutkan dua kemungkinan penyebab yang berkaitan dengan URUTAN pemanggilan metho
 
 # Referensi
 
-Deitel, *Java How to Program*, bab GUI Components, Event Handling
+Deitel, *Java How to Program*, bab GUI Components dan Event Handling
 
-Oracle Java Tutorials: ["Creating a GUI With Swing"](https://docs.oracle.com/javase/tutorial/uiswing/TOC.html), ["Writing Event Listeners"](https://docs.oracle.com/javase/tutorial/uiswing/events/index.html)
+Oracle Java Tutorials: ["Creating a GUI With Swing"](https://docs.oracle.com/javase/tutorial/uiswing/TOC.html), ["Using Swing Components"](https://docs.oracle.com/javase/tutorial/uiswing/components/index.html)
 
-Apache NetBeans: ["Java GUI Applications Learning Trail"](https://netbeans.apache.org/tutorial/main/kb/docs/matisse/) (panduan resmi GUI Builder/Matisse)
+Apache NetBeans: ["Java GUI Applications Learning Trail"](https://netbeans.apache.org/tutorial/main/kb/docs/matisse/)
 
 Latihan pemrograman untuk materi ini tersedia di jobsheet Praktikum Pemrograman Berbasis Objek (RTI253008), Pertemuan 13
 
 ---
 
-## Diskusi
+## Tugas Kelompok: Prototipe Swing untuk Produk PBL
 
-`BankMiniFrame` memanggil `bank.getAllAccounts()` untuk mengisi tabel, bukan `bank.printAllAccounts()` yang sudah ada sejak Pertemuan 9. Jelaskan dengan kata-katamu sendiri mengapa method yang mencetak langsung ke konsol (`System.out.println`) tidak bisa dipakai ulang untuk mengisi komponen GUI seperti `JTable`, dan mengapa mengembalikan data mentah (`Collection<Account>`) jauh lebih fleksibel untuk dipakai di berbagai konteks (konsol, GUI, atau bahkan format lain di masa depan).
+Kerjakan bersama kelompok PBL-mu, untuk produk PBL yang sama.
+
+- Prototipe menampilkan layar-layar utama produk sebagai aplikasi desktop Swing, tanpa database dan tanpa logika bisnis.
+- Dikerjakan dalam dua tahap: Pertemuan 13 (layar dasar) dan Pertemuan 14 (pilihan, tabel, dan validasi).
+- Hasil akhir: satu proyek NetBeans yang bisa dijalankan, ditambah screenshot tiap layar.
+
+<div class="tip-box">
+Produk PBL-mu berbasis web, tetapi layar-layarnya (login, daftar data, form tambah, detail) tetap bisa dirancang dengan komponen Swing yang sama.
+</div>
+
+---
+
+## Tahap 1 (Pertemuan 13): Layar Dasar
+
+1. Kelompok menyepakati 4 sampai 6 layar utama produk (misalnya login, daftar, form tambah, detail). Setiap anggota memegang minimal satu layar.
+2. Tiap anggota membuat layarnya sebagai `JFrame Form` di NetBeans, dengan nama kelas dan nama variabel yang jelas, memakai `JLabel`, `JTextField`, `JButton` (dan `JTextArea` atau `JPasswordField` bila perlu). Properti diatur lewat panel Properties.
+3. Minimal satu properti per layar diatur lewat kode di constructor, setelah `initComponents()`.
+4. Satu tombol (misalnya Save) menampilkan hasilnya di sebuah label, seperti pada form pendaftaran.
+
+**Hasil Tahap 1:** layar milik setiap anggota bisa dijalankan.

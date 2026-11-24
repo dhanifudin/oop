@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1d4ed8" flood-opacity="0.16"/>
+    </filter>
+    <marker id="arrowBlue7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <!-- left: the Properties panel -->
+  <g filter="url(#softShadow)">
+    <rect x="30" y="40" width="270" height="250" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+  </g>
+  <text x="165" y="72" text-anchor="middle" font-size="18" font-weight="700" fill="#991b1b">Properties panel</text>
+  <text x="50" y="118" font-size="16" fill="#0f172a">text</text>
+  <rect x="140" y="98" width="140" height="30" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="150" y="119" font-size="16" fill="#0f172a">Save</text>
+  <text x="50" y="168" font-size="16" fill="#0f172a">enabled</text>
+  <rect x="140" y="150" width="22" height="22" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="50" y="218" font-size="16" fill="#0f172a">toolTipText</text>
+  <rect x="140" y="198" width="140" height="30" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="150" y="219" font-size="16" fill="#0f172a">Save data</text>
+
+  <text x="165" y="325" text-anchor="middle" font-size="15" fill="#64748b">you type here</text>
+
+  <!-- arrow -->
+  <path d="M310,165 L400,165" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue7)"/>
+  <text x="355" y="145" text-anchor="middle" font-size="14" fill="#64748b">NetBeans</text>
+  <text x="355" y="190" text-anchor="middle" font-size="14" fill="#64748b">writes</text>
+
+  <!-- right: Generated Code -->
+  <g filter="url(#softShadow)">
+    <rect x="410" y="40" width="520" height="250" rx="12" fill="#f1f5f9" stroke="#1d4ed8" stroke-width="2.2"/>
+  </g>
+  <text x="430" y="72" font-size="16" font-weight="700" fill="#1d4ed8">Source tab: Generated Code (gray, locked)</text>
+  <text x="430" y="118" font-size="17" font-family="'DejaVu Sans Mono', monospace" fill="#0f172a">saveButton.setText("Save");</text>
+  <text x="430" y="168" font-size="17" font-family="'DejaVu Sans Mono', monospace" fill="#0f172a">saveButton.setEnabled(false);</text>
+  <text x="430" y="218" font-size="17" font-family="'DejaVu Sans Mono', monospace" fill="#0f172a">saveButton.setToolTipText("Save data");</text>
+  <text x="430" y="264" font-size="14.5" fill="#64748b">the panel and the code are the same thing</text>
+
+  <!-- bottom: your own code -->
+  <rect x="410" y="316" width="520" height="62" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="430" y="342" font-size="15" font-weight="700" fill="#166534">Your own code (constructor, after initComponents()):</text>
+  <text x="430" y="366" font-size="16" font-family="'DejaVu Sans Mono', monospace" fill="#0f172a">saveButton.setText("Save");   // same effect</text>
+</svg>

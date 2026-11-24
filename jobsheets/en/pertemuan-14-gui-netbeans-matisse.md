@@ -14,6 +14,7 @@ After completing this jobsheet, students will be able to:
 1. Build an input dialog (`JDialog`) using Matisse to add a new account, with the account number generated automatically by the application (not typed by the user), then validate the other fields before use.
 2. Connect GUI buttons to `Account`/`Bank` methods already built since previous meetings, including displaying an exception as a dialog instead of printing it to the console.
 3. Read the currently selected row on a `JTable`, then use it to PREVENT an invalid action (disabling a button) instead of merely showing a warning after the action has already been clicked.
+4. Set component properties (`model`, `text`, `enabled`) through the Properties panel and through code, and compare arranging a layout in Matisse with arranging it in code.
 
 ## B. Preparation and Prerequisites
 
@@ -49,6 +50,17 @@ Build the dialog in NetBeans:
 5. Right-click `accountTypeCombo` > **Properties** > property **model**, open the editor, and fill in two values: `Savings` and `Checking`.
 6. Drag a second **Panel** below `formPanel`, name it `buttonsPanel`, **Set Layout > Grid Layout** with rows = 1, columns = 2. Drag into it a Button "Save" (`saveButton`) and a Button "Cancel" (`cancelButton`).
 7. Double-click **Save** and **Cancel** in turn to create methods `saveButtonActionPerformed` and `cancelButtonActionPerformed`.
+
+Properties set in this step:
+
+| Component | Property | Value |
+|---|---|---|
+| accountNumberValueLabel | text | `A001` (initial value, replaced through code) |
+| accountTypeCombo | model | `Savings`, `Checking` |
+| saveButton, cancelButton | text | `Save`, `Cancel` |
+| formPanel, buttonsPanel | layout | Grid Layout |
+
+> **Concept Brief: Layout in Matisse or in Code.** Steps 3 and 6 arrange the layout through Matisse (**Set Layout > Grid Layout**) and NetBeans writes the code. The same result can be written by hand: `formPanel.setLayout(new GridLayout(5, 2, 6, 6));` followed by one `formPanel.add(...)` for each component. With Matisse the result is visible immediately in the Design tab and is easy to change by dragging components. In code, the layout is shorter and fully controllable, but only visible after the program runs. For a fixed form like this one Matisse is faster; code is better when components are created while the program runs.
 
 > ✅ **Checkpoint (design):** the **Design** tab shows five label-input pairs, with the first row being two Labels (not a Label and a Text Field), then the Save and Cancel buttons below.
 
@@ -94,6 +106,13 @@ Add two action buttons, following steps similar to Step 1:
 3. In both buttons' **Properties** panel, change the **enabled** property to `false`, so both appear gray (disabled) until a row is selected.
 4. Double-click each button to create methods `depositButtonActionPerformed` and `withdrawButtonActionPerformed`.
 
+| Component | Property | Value |
+|---|---|---|
+| depositButton, withdrawButton | text | `Deposit...`, `Withdraw...` |
+| depositButton, withdrawButton | enabled | `false` (unchecked) |
+
+**See the code:** the Generated Code block now contains `depositButton.setEnabled(false);` and `withdrawButton.setEnabled(false);`. This initial value is set through the panel because it is certain at design time. A value that changes with the user's selection is written in code, as `setEnabled(rowSelected)` inside `configureSelectionListener()` in the next step: both are the same setter call.
+
 > ✅ **Checkpoint (design):** the Deposit... and Withdraw... buttons appear gray (disabled) in the **Design** tab.
 
 Fill in both methods, plus one helper method to read the currently selected account, and one method connecting row selection to button state:
@@ -127,9 +146,11 @@ Submit the following according to the format requested by the instructor:
 
      ![Sketch of BankMiniFrame.processMonthEndButtonActionPerformed, calling Bank.processMonthEnd](../assets/uml/p14-tugas-processmonthend.png){width=55%}
 
-  2. Answer briefly (2 to 3 sentences for each question):
+  2. Property practice: set the `toolTipText` of the **Deposit...** and **Withdraw...** buttons through the Properties panel ("Add money to the selected account" and "Take money from the selected account"), then set `setMnemonic('D')` on **Deposit...** through code in the constructor, outside the Generated Code block.
+  3. Answer briefly (2 to 3 sentences for each question):
      - (a) why is `NumberFormatException` validation still needed in the GUI, even though the amount input dialog "should" only ever be filled with a number?
-     - (b) Compare how `InsufficientBalanceException` was handled in the Polymorphism and Exception Handling topic (printed to the console) with how it is handled in this jobsheet (displayed as a dialog). What changed, and what stayed the same?
+     - (b) Why is `enabled = false` set through the panel at the start, while its change after the user selects a row is written in code? Also compare arranging the form in Matisse with arranging it in code: which part would you choose for the add-account dialog, and why?
+     - (c) Compare how `InsufficientBalanceException` was handled in the Polymorphism and Exception Handling topic (printed to the console) with how it is handled in this jobsheet (displayed as a dialog). What changed, and what stayed the same?
 
 Note one thing deliberately left undiscussed so far: anyone running `BankMiniFrame` gets full access to every account, with no login at all. A real banking application is never released like this. The Persistence with JDBC and an Authentication Mechanism topic closes this gap by adding a genuine authentication mechanism, and along with it, the first concrete reason Bank Mini needs a database: login credentials must be stored and checked against stored data, not values written directly in the Java code.
 

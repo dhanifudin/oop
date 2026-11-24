@@ -232,6 +232,12 @@ kolom, hgap, vgap)` untuk sub-panel form Matisse (ukuran preferensinya
 independen dari lebar container), jauh lebih stabil untuk form berisi
 banyak label/field/tombol sekaligus.
 
+**Catatan slide Pertemuan 13-14**: slide kedua pertemuan ini generik (form
+pendaftaran mahasiswa, lihat [[slides]]) dan tidak menyebut Bank Mini; kelas
+`BankMiniFrame`, `AddAccountDialog`, dan reorganisasi paket hanya ada di
+jobsheet. Reorganisasi paket tidak lagi dibahas di slide, jadi jobsheet 13
+membukanya dengan kotak "Konsep Singkat: Paket".
+
 ## Verifikasi visual GUI tanpa NetBeans/X server
 
 Teknik ditemukan dan terbukti bekerja di lingkungan ini:
@@ -271,6 +277,19 @@ pasca revamp dialog Pertemuan 14 (`p14-add-account.png`,
 `scripts/render-illustrations.sh`, BUKAN foto asli aplikasi). Bila sesi
 mendatang punya akses X/Xvfb, prioritaskan mengambil screenshot ASLI
 lewat teknik `printAll` di atas dan pensiunkan mockup-mockup ini.
+
+**Teknik yang TIDAK butuh X server (dipakai `scripts/render-swing.sh`)**:
+komponen ringan (`JPanel`, `JButton`, `JTable` di `JScrollPane`, dst.) bisa
+digambar ke `BufferedImage` dalam mode headless
+(`-Djava.awt.headless=true`) lewat `printAll(g2)` tanpa membuat `JFrame`
+(yang melempar `HeadlessException`). Tiga jebakan: (1) `JTable` di
+`JScrollPane` tidak menampilkan header kolom sebelum jendelanya tampil, jadi
+panggil `scroll.setColumnHeaderView(table.getTableHeader())` sendiri; (2)
+metrik huruf headless bisa kurang satu-dua piksel, sehingga teks label panjang
+terpotong di ujung kanan (beri `EmptyBorder` di kanan); (3) form harus
+dibangun ulang sebagai `JPanel` karena `JFrame` tidak bisa dibuat. Sumbernya
+di `assets/swing-src/ComponentShots.java`; jalankan `make swing-shots`.
+PNG hasilnya di-commit seperti screenshot lain, jadi CI tidak butuh JDK.
 
 ## Kalau menambah materi di luar cakupan RPS
 

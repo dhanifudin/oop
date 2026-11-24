@@ -87,6 +87,18 @@ style: |
     max-width: 100%;
     max-height: 460px;
   }
+  .cols.wide > div:first-child {
+    flex: 2;
+  }
+  .cols.wide > div:last-child {
+    flex: 1;
+  }
+  .cols.wide img {
+    max-height: 480px;
+  }
+  .cols.wide .term-box {
+    margin: 0;
+  }
   .footnote {
     font-size: 0.55em;
     color: #64748b;
@@ -107,16 +119,17 @@ style: |
 
 Meeting 14: **GUI with NetBeans Matisse (Part 2)**
 
-Accepting user input safely
+Choice components, lists, tables, and dialogs
 
 ---
 
 ## What You Will Learn
 
-- How to validate input at its entry point (boundary): input from a user can never simply be trusted
-- How to display a failure as a dialog the user can read, rather than printing it to the console or letting the program halt forcibly
-- How to read the currently selected row on a `JTable`, then use it to PREVENT an invalid action (disabling a button), rather than merely catching it after it happens
-- Application to Bank Mini: an add-account dialog with an automatic number, deposit and withdraw buttons on `BankMiniFrame`
+- Choice components: `JCheckBox`, `JRadioButton` (with `ButtonGroup`), and `JComboBox`, and how to read the user's choice
+- Lists and tables: `JList` and `JTable` with their models, and how to find the row that is currently selected
+- A comparison of arranging the layout with code and with NetBeans Matisse
+- Dialogs (`JOptionPane` and `JDialog`) and validating input before using it
+- Finishing the student registration form from Meeting 13
 
 <div class="tip-box">
 Programming exercises for today's material are available in the Practicum: Object-Oriented Programming jobsheet (RTI253008), Meeting 14.
@@ -126,481 +139,682 @@ Programming exercises for today's material are available in the Practicum: Objec
 
 ## Today's Session Map
 
-- **Session 1 (50')**: Validating input at its entry point
-- **Session 2 (50')**: The selected row on a JTable
-- **Session 3 (50')**: Applying the add-account dialog to Bank Mini
-- **Session 4 (50')**: Applying deposit and withdraw to Bank Mini
+- **Session 1 (50')**: Choice components
+- **Session 2 (50')**: Lists and tables
+- **Session 3 (50')**: Arranging the layout, with code or with NetBeans
+- **Session 4 (50')**: Dialogs and validation
 
 ---
 
 <!-- _class: divider -->
 
 # Part 1
-## Validating Input at Its Entry Point
+## Choice Components
 
 Session 1 of 4
 
 ---
 
-## A User Can Type Anything
-
-A text input field on a GUI does not restrict what a user can type: a field meant for a number can still be filled with letters, left empty, or filled with an unexpected format.
-
-<div class="warn-box">
-Code that directly uses an input field's contents without checking it first will halt forcibly (an exception) the moment its contents do not match expectations.
-</div>
-
----
-
 ## Why Does This Matter?
 
-Most bugs reported by users of real applications do not come from a wrong algorithm, but from unexpected input that was never validated: a field left empty, a date format different from what was expected, a decimal number written with a different separator. Input validation, especially at an application's data entry point (boundary), is one of the most fundamental practices for preventing this class of bug.
+A text field lets the user type anything: "Informatics Engineering", "Informatics", or a typo. A choice component provides the valid answers, so the user only chooses instead of guessing.
 
 <div class="term-box">
-An application that fails to validate input at its entry point also opens a security gap: many software vulnerabilities, from merely annoying to genuinely serious, are rooted in data that was simply trusted without being checked first.
+Preventing wrong input at design time is cheaper than checking and rejecting it after it has been typed. That is why real applications use check boxes, radio buttons, and drop-down lists wherever the answers are limited.
 </div>
 
 ---
 
-## Validation, Not Just Hoping
+## JCheckBox: A Choice That Allows Many
 
-![h:280 Comparing unvalidated input (the program halts forcibly) with validated input (a message dialog, the program keeps running)](../assets/illustrations/input-validation-boundary.svg)
+<div class="cols wide">
+<div>
+
+![Three check boxes with one checked, and two radio buttons with one selected](../assets/screenshots/pertemuan-14/p14-checkbox-radio.png)
+
+</div>
+<div>
+
+Like a checklist: each box stands alone and can be checked all, some, or none.
 
 <div class="term-box">
-The pattern used is the same as exception handling in Meeting 10: wrap an operation at risk of failing (e.g. <code>Double.parseDouble(...)</code>) in <code>try</code>, handle its failure in <code>catch</code>. The difference is that in a GUI, the handling takes the form of a dialog the user can read directly, rather than a message on the console.
+Properties: <code>text</code>, <code>selected</code>, <code>enabled</code>.<br>
+Change: <code>setSelected(true)</code><br>
+Read: <code>isSelected()</code>
+</div>
+
+</div>
 </div>
 
 ---
 
-## Code Example: Catching NumberFormatException
+## JRadioButton: Choose Exactly One
+
+A radio button works like the buttons on an old radio: pressing one releases the others. For several buttons to exclude each other, they must belong to one `ButtonGroup`.
+
+1. In Matisse, drag a **Button Group** from the Palette onto the form (it appears in the Inspector as `buttonGroup1`).
+2. Select each radio button and set its `buttonGroup` property to `buttonGroup1`.
+3. Set `selected = true` on one radio button as the initial choice.
 
 ```java
-double initialBalance;
-try {
-    initialBalance = Double.parseDouble(initialBalanceField.getText().trim());
-} catch (NumberFormatException e) {
-    // display a dialog, then return
-}
+genderGroup.add(maleRadio);
+genderGroup.add(femaleRadio);
 ```
 
-`Double.parseDouble(...)` throws `NumberFormatException` (unchecked, a subclass of `RuntimeException`) the moment its input is not a valid number; `try`/`catch` is still used so the program does not halt forcibly, even though the compiler itself does not require it.
-
 ---
 
-## JOptionPane: Displaying a Dialog
+## Common Mistake: Radio Buttons Without a ButtonGroup
 
-<div class="term-box">
-<code>JOptionPane.showMessageDialog(parent, message, title, type)</code> displays a small dialog window containing a message, then temporarily blocks interaction with other windows until the user closes it. The <i>type</i> parameter (e.g. <code>ERROR_MESSAGE</code>, <code>WARNING_MESSAGE</code>) determines the icon displayed.
-</div>
-
----
-
-## Code Example: Displaying an Error Dialog
-
-```java
-JOptionPane.showMessageDialog(this,
-        "Amount must be a number.",
-        "Invalid input", JOptionPane.ERROR_MESSAGE);
-return;
-```
-
-This dialog is what the user actually reads, replacing an error message that previously was only printed to the console or that halted the program forcibly.
-
----
-
-## Common Mistake: Forgetting return After Showing a Dialog
+<div class="cols">
+<div>
 
 <div class="warn-box">
-<b>Wrong:</b> displaying an error dialog through <code>JOptionPane.showMessageDialog(...)</code>, then still continuing to the next code with no <code>return;</code>, as if validation were already "done" once the dialog appears.
+<b>Wrong:</b> leaving two <code>JRadioButton</code> without a <code>ButtonGroup</code>.
 </div>
 
-**Right:** a dialog ONLY displays a message; it does not halt the program's flow by itself. Without a `return;` afterward, the following code still runs using a value that may not be valid (e.g. an `initialBalance` variable that failed to be assigned), risking another exception or incorrect data.
+**Result:** both buttons can be selected at the same time, so `maleRadio.isSelected()` and `femaleRadio.isSelected()` are both `true`. The "choose exactly one" rule no longer holds.
+
+</div>
+<div>
+
+![Two radio buttons, Male and Female, both selected because there is no ButtonGroup](../assets/screenshots/pertemuan-14/p14-radio-nogroup.png)
+
+</div>
+</div>
+
+---
+
+## JComboBox: Choosing from a Closed List
+
+<div class="cols">
+<div>
+
+Like a menu: the list stays hidden until it is opened, then one item is chosen.
+
+| Property | Change |
+|---|---|
+| model | the list of items ("..." editor) |
+| selectedIndex | `setSelectedIndex(1)` |
+| editable | `setEditable(false)` |
+| enabled | `setEnabled(false)` |
+
+</div>
+<div>
+
+![A combo box: the second item selected, a disabled version, and the opened view](../assets/screenshots/pertemuan-14/p14-combo.png)
+
+</div>
+</div>
+
+---
+
+## Code Example: Reading the User's Choice
+
+```java
+boolean reading = readingCheck.isSelected();
+String gender = maleRadio.isSelected() ? "Male" : "Female";
+String program = (String) programCombo.getSelectedItem();
+int index = programCombo.getSelectedIndex();
+```
+
+`isSelected()` reads check boxes and radio buttons. `getSelectedItem()` returns an `Object`, so it must be cast to `String`; `getSelectedIndex()` returns the item's position (starting from 0).
+
+---
+
+## Trace It: Reading Three Choices
+
+1. The user checks **Reading**.
+2. The user selects the **Female** radio button.
+3. The user opens the combo box and chooses **Information Systems** (the second item).
+4. The result: `readingCheck.isSelected()` is `true`, `maleRadio.isSelected()` is `false`, `getSelectedItem()` returns `"Information Systems"`, and `getSelectedIndex()` returns `1`.
 
 ---
 
 ## Exercise
 
-```java
-try {
-    initialBalance = Double.parseDouble(initialBalanceField.getText().trim());
-} catch (NumberFormatException e) {
-    JOptionPane.showMessageDialog(this, "Initial balance must be a number.",
-            "Invalid input", JOptionPane.ERROR_MESSAGE);
-}
-Account account = new SavingsAccount(accountNumber, owner, initialBalance, DEFAULT_INTEREST_RATE);
-```
+The user checks **Coding** and **Music**, leaves **Reading** unchecked, then selects the **Female** radio button.
 
-This code does not write `return;` inside the `catch` block. Explain what could go wrong, then state the fix.
+What are the values of `readingCheck.isSelected()`, `codingCheck.isSelected()`, `musicCheck.isSelected()`, and `maleRadio.isSelected()`?
 
 ---
 
 ## Exercise Answer
 
-**Problem:** if `Double.parseDouble(...)` fails, `initialBalance` is never assigned (a "variable might not have been initialized" compile error), or if it already had a previous default value, `new SavingsAccount(...)` still gets called with an old value the user never intended. **Fix:** add `return;` as the last line of the `catch` block, so a new account is never created using an invalid `initialBalance`.
+`readingCheck.isSelected()` is **false**, `codingCheck.isSelected()` is **true**, `musicCheck.isSelected()` is **true**, and `maleRadio.isSelected()` is **false**, because selecting **Female** automatically releases **Male** within the same `ButtonGroup`. Check boxes do not affect one another.
 
 ---
 
 ## Part 1 Summary
 
-- Input from a user can never simply be trusted; validation at the entry point prevents both an exception and a security gap.
-- The same `try`/`catch` pattern from Meeting 10 is used again, only its handling now takes the form of a dialog (`JOptionPane`), not a console message.
-- Every branch where validation fails must end with `return;`; a dialog alone does not halt the program's flow.
+- `JCheckBox` stands alone; `JRadioButton` excludes the others only when they are in one `ButtonGroup`.
+- `JComboBox` chooses from a closed list; its content is set through the `model` property.
+- Choices are read with `isSelected()`, `getSelectedItem()`, and `getSelectedIndex()`.
 
-Next: Part 2 covers how to know which row a user currently has selected in a table.
+Next: Part 2 covers components that display many pieces of data at once: lists and tables.
 
 ---
 
 <!-- _class: divider -->
 
 # Part 2
-## The Selected Row on a JTable
+## Lists and Tables
 
 Session 2 of 4
 
 ---
 
-## One Table, Many Rows, One Selected
-
-A `JTable` can display dozens of rows at once. When a user clicks an action button (e.g. "Delete" or "Edit"), that code itself has no idea which data row is meant, unless it is told which row the user currently has highlighted.
-
----
-
 ## Why Does This Matter?
 
-The "find the selected index, then fetch its data" pattern is used repeatedly in nearly every application that displays a list with action buttons: an email client (choosing which message to delete), a file manager (choosing which file to copy), even a spreadsheet application (choosing which cell to format). Without a way to know the selected row, an action button would never know which object to process.
+Nearly every application displays a collection of data: a contact list, an inbox, products, or students who have registered. The user then picks one row and runs an action on it.
 
 <div class="term-box">
-Mastering this pattern once means understanding how nearly every list/table-based interface works, far beyond this one Bank Mini application.
+The pattern "show many items, pick one, run an action" exists in e-mail clients, file managers, and spreadsheet applications. Mastering it once means you know how list-based interfaces work everywhere.
 </div>
 
 ---
 
-## getSelectedRow() and getValueAt()
+## JList: A List That Can Be Selected
 
-![h:260 The currently selected row in a table determines which object gets processed](../assets/illustrations/table-selection.svg)
-
-<div class="term-box">
-<code>JTable.getSelectedRow()</code> returns the index of the row currently highlighted by the user (or <code>-1</code> if none is selected). <code>getValueAt(row, column)</code> retrieves the value at a specific cell in that row.
-</div>
-
----
-
-## Code Example: Reading the Selected Row
+Like a shopping list: items are arranged downward and one item can be marked.
 
 ```java
-int row = table.getSelectedRow();
-if (row < 0) {
-    return; // no row selected yet
-}
-String name = (String) table.getValueAt(row, 0);
+DefaultListModel<String> model = new DefaultListModel<>();
+model.addElement("OOP");
+model.addElement("Database");
+courseList.setModel(model);
 ```
 
-Checking `row < 0` BEFORE calling `getValueAt(...)` prevents the code from trying to read a row that does not actually exist.
+Main properties: `model` (the content of the list) and `selectionMode` (one or many items).
 
 ---
 
-## Common Mistake: Forgetting to Check -1
+## The View and the Data Are Separate: The Model
 
-<div class="warn-box">
-<b>Wrong:</b> calling <code>table.getValueAt(table.getSelectedRow(), 0)</code> directly without first checking whether <code>getSelectedRow()</code> returns <code>-1</code>.
+![A course list on the left and a student table on the right](../assets/screenshots/pertemuan-14/p14-list-table.png)
+
+<div class="term-box">
+<code>JList</code> and <code>JTable</code> only <i>display</i> data; what stores it is the <b>model</b> (<code>DefaultListModel</code>, <code>DefaultTableModel</code>). Changing the model automatically changes the display, like a bulletin board that follows the contents of its archive.
 </div>
 
-**Right:** when no row is selected, `getSelectedRow()` returns `-1`, and `getValueAt(-1, 0)` throws `ArrayIndexOutOfBoundsException`. The returned index must be checked first (`if (row < 0) return;`) before being used to fetch data.
+---
+
+## JTable: A Table of Rows and Columns
+
+1. Drag a **Table** from the Palette onto the form; NetBeans automatically wraps it in a **Scroll Pane**.
+2. Select the table, open the `model` property, click "...", then set the columns in **Table Contents** (for example `NIM`, `Name`, `Program`).
+3. Clear the data rows: the table will be filled through code.
+4. Name the variable `studentTable`.
+
+<div class="tip-box">
+A table is always placed inside a <code>JScrollPane</code> so that the column headers appear and the rows can be scrolled.
+</div>
+
+---
+
+## Code Example: Changing the Table Content
+
+```java
+DefaultTableModel model = (DefaultTableModel) studentTable.getModel();
+model.addRow(new Object[]{"254107020001", "Nadia", "Informatics"});
+model.removeRow(0);
+model.setRowCount(0);
+```
+
+`addRow` adds one row, `removeRow` deletes a specific row, and `setRowCount(0)` empties the whole table.
+
+---
+
+## Trace It: Adding Rows to a Table
+
+```java
+model.addRow(new Object[]{"254107020001", "Nadia", "Informatics"});
+model.addRow(new Object[]{"254107020002", "Sari", "Information Systems"});
+```
+
+1. Two rows are added to the model, in order from the top.
+2. `JTable` redraws itself from the model.
+3. Two rows appear: **Nadia** in row 0 and **Sari** in row 1. Row indexes start at 0.
+
+---
+
+## The Selected Row: getSelectedRow()
+
+<div class="cols">
+<div>
+
+```java
+int row = studentTable.getSelectedRow();
+if (row < 0) {
+    return;
+}
+Object nim = studentTable.getValueAt(row, 0);
+```
+
+`getSelectedRow()` returns the index of the highlighted row, or `-1` if nothing is selected. `getValueAt(row, column)` reads a cell.
+
+</div>
+<div>
+
+![A table with one row selected and the Remove button enabled](../assets/screenshots/pertemuan-14/p14-selection-row.png)
+
+</div>
+</div>
+
+---
+
+## Prevent, Not Just Handle: A Button That Follows the Selection
+
+<div class="cols">
+<div>
+
+![With no row selected, the Remove button is disabled](../assets/screenshots/pertemuan-14/p14-selection-none.png)
+
+</div>
+<div>
+
+```java
+studentTable.getSelectionModel()
+    .addListSelectionListener(evt -> {
+        removeButton.setEnabled(
+            studentTable.getSelectedRow() >= 0);
+    });
+```
+
+The Remove button stays disabled until a row is selected, so the "no row selected" error is prevented by design.
+
+</div>
+</div>
+
+---
+
+## Common Mistake: Casting to TableModel
+
+<div class="warn-box">
+<b>Wrong:</b> writing <code>TableModel model = studentTable.getModel();</code> and then calling <code>model.addRow(...)</code>.
+</div>
+
+**Right:** the `TableModel` interface has no `addRow()` or `removeRow()`; only `DefaultTableModel` does. Use an explicit cast: `(DefaultTableModel) studentTable.getModel()`.
 
 ---
 
 ## Exercise
 
-A customer table has not had a single row selected by the user yet. The following code runs:
+No row of the table is selected. The following code runs:
 
 ```java
-int row = table.getSelectedRow();
-String name = (String) table.getValueAt(row, 0);
+int row = studentTable.getSelectedRow();
+String nim = (String) studentTable.getValueAt(row, 0);
 ```
 
-What happens? Explain, then state the fix.
+What happens, and how can it be prevented in two ways?
 
 ---
 
 ## Exercise Answer
 
-**`ArrayIndexOutOfBoundsException` is thrown.** `getSelectedRow()` returns `-1` since no row has been selected, then `getValueAt(-1, 0)` tries to access row -1, which never exists. Fix: add a check `if (row < 0) { return; }` (or display a warning dialog) before calling `getValueAt(...)`.
+`getSelectedRow()` returns `-1`, then `getValueAt(-1, 0)` throws an `ArrayIndexOutOfBoundsException`. **Way 1:** check `if (row < 0) { return; }` before using the index. **Way 2:** disable the action button through a `ListSelectionListener` so that this code is never reached without a selected row.
 
 ---
 
 ## Part 2 Summary
 
-- `getSelectedRow()` returns the index of the row highlighted by the user, or `-1` if none is selected.
-- `getValueAt(row, column)` retrieves a specific cell's value; the index must be checked before being used.
-- This pattern applies broadly to nearly every list/table-based interface, not only `JTable` in Java.
+- `JList` and `JTable` display data from a model; changing the model changes the display.
+- Table rows are added with `addRow`, removed with `removeRow`, and cleared with `setRowCount(0)` through `DefaultTableModel`.
+- `getSelectedRow()` is `-1` when nothing is selected; a `ListSelectionListener` enables a button only when a row is selected.
 
-Next: Part 3 applies input validation to Bank Mini's add-account form.
+Next: Part 3 compares two ways of arranging a form: with code and with NetBeans.
 
 ---
 
 <!-- _class: divider -->
 
 # Part 3
-## Applying the Add-Account Dialog to Bank Mini
+## Arranging the Layout: with Code or with NetBeans
 
 Session 3 of 4
 
 ---
 
-## The Add-Account Dialog
+## Why Does This Matter?
 
-![h:280 An Add Account dialog with an automatically generated account number](../assets/illustrations/bank-mini-add-account-dialog.svg)
-
-`BankMiniFrame` now has a separate `JDialog`, `AddAccountDialog`, for adding a new account: account number (generated automatically, not typed), owner name, phone, account type, and initial balance. Before an `Account` object is actually created, every field that CAN still be typed is checked first.
-
----
-
-## `JDialog`: A Modal Window
+Components that are only added without being arranged pile up in one place. Arranging the layout is often the most time-consuming part of building a GUI.
 
 <div class="term-box">
-<code>JFrame</code> fits an application's main window, but is less suited to a single-use form such as "add account": once finished or cancelled, its window should close immediately and return control to the window that opened it. <code>JDialog</code> is designed for this need. A modal dialog (<code>true</code>) BLOCKS interaction with its opening window while the dialog is still open, exactly like <code>JOptionPane.showMessageDialog(...)</code> already used since Part 1, only this time with a display designed by hand through Matisse.
+That is why it is important to know two ways of arranging it and the strengths of each: through code, or through NetBeans Matisse. Choosing the right way saves time and reduces layout bugs.
 </div>
 
 ---
 
-## Preventing Duplicates by Design: An Automatic Account Number
+## Who Decides the Position? The Layout Manager
 
-An earlier version let the user type an account number themselves, then CHECKED whether that number was already taken. That approach still leaves room for error: the user could still end up typing a number that collides with an existing one.
+A component does not decide its own position. A panel has a <i>layout manager</i>, an object that decides where each component is placed, like a venue planner who places the tables and chairs.
+
+<div class="term-box">
+The panel calls the layout manager every time its size changes. The choice of layout manager determines the arrangement: in a row, in a grid, or filling the edges. We do not study every kind; it is enough to know that something does the arranging, and that code and Matisse both use it.
+</div>
+
+---
+
+## Arranging with Code
+
+```java
+JPanel form = new JPanel(new GridLayout(2, 2, 6, 6));
+form.add(new JLabel("NIM:"));
+form.add(new JTextField(10));
+form.add(new JLabel("Name:"));
+form.add(new JTextField(10));
+form.setBorder(BorderFactory.createTitledBorder("Student data"));
+frame.add(form);
+frame.pack();
+```
+
+The panel is created with a 2 x 2 grid layout, components are added in order, then `pack()` sizes the window to fit its content.
+
+---
+
+## Arranging with NetBeans Matisse
+
+1. Drag a component from the Palette onto the form.
+2. Snap guides appear when the component is near an edge or another component; release it on a guide.
+3. Drag the component's handles to resize it.
+4. NetBeans writes the `GroupLayout` code in Generated Code:
+
+```java
+layout.setHorizontalGroup(
+    layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+        .addGroup(layout.createSequentialGroup()
+            .addContainerGap()
+            .addComponent(nameLabel)
+            .addComponent(nameField))
+);
+```
+
+---
+
+## Comparison: with Code and with NetBeans
+
+| Aspect | With code | With NetBeans Matisse |
+|---|---|---|
+| How it works | type code, run to see the result | drag in the Design tab, the result is visible immediately |
+| Layout code | written by you, short | generated, long |
+| Changing a position | edit code, run again | drag the component again |
+| Control | full, down to the detail | enough for most forms |
+| What to watch | position and size calculations | do not edit the Generated Code block |
+| Needs NetBeans | no | yes |
+
+---
+
+## When to Choose Which?
+
+<div class="cols">
+<div>
+
+<div class="term-box">
+<b>With code</b> when the layout is simple, the components are created while the program runs (for example the number of buttons depends on data), or you are not using NetBeans.
+</div>
+
+</div>
+<div>
+
+<div class="term-box">
+<b>With Matisse</b> when the form is fixed and has many components, or its appearance changes often.
+</div>
+
+</div>
+</div>
 
 <div class="tip-box">
-A better approach: do not let the user type an account number at all. <code>accountNumberValueLabel</code> on this dialog is a <code>JLabel</code> (not a <code>JTextField</code>), filled automatically from <code>Bank.nextAccountNumber()</code>. The class of error "duplicate account number" is PREVENTED by design, rather than caught after it has already been typed.
+The two can be combined: arrange the skeleton of the form in Matisse, and write anything that depends on data or user actions in code, outside the Generated Code block.
 </div>
 
 ---
 
-## Code Example: Bank.nextAccountNumber()
+## Appearance Properties: Border and Size
 
-```java
-public String nextAccountNumber() {
-    int max = 0;
-    for (Account acc : repository.findAll()) {
-        String number = acc.getAccountNumber();
-        if (number.length() == 4 && number.charAt(0) == 'A') {
-            max = Math.max(max, Integer.parseInt(number.substring(1)));
-        }
-    }
-    return String.format("A%03d", max + 1);
-}
-```
+<div class="cols">
+<div>
 
-The highest existing account number is found first, then the next number is generated from it, e.g. `A001`, `A002` produces `A003`.
+| Property | Change |
+|---|---|
+| border | `setBorder(...)` |
+| preferredSize | `setPreferredSize(...)` |
+| pack | `pack()` |
+| location | `setLocationRelativeTo(null)` |
+| resizable | `setResizable(false)` |
 
----
+</div>
+<div>
 
-## Code Example: Checking a Required Field
+![A panel with a titled border, Student data, holding two label and field pairs](../assets/screenshots/pertemuan-14/p14-titledborder.png)
 
-```java
-String ownerName = ownerField.getText().trim();
-
-if (ownerName.isEmpty()) {
-    JOptionPane.showMessageDialog(this,
-            "Owner name is required.",
-            "Invalid input", JOptionPane.ERROR_MESSAGE);
-    return;
-}
-```
-
-Only `ownerField` needs to be checked for emptiness; `accountNumberValueLabel` is never empty or wrongly formatted, since its content is never typed by the user.
+</div>
+</div>
 
 ---
 
-## Code Example: Parsing the Initial Balance
+## Common Mistake: Arranging with Fixed Coordinates
 
-```java
-double initialBalance;
-try {
-    initialBalance = Double.parseDouble(initialBalanceField.getText().trim());
-} catch (NumberFormatException e) {
-    JOptionPane.showMessageDialog(this,
-            "Initial balance must be a number.",
-            "Invalid input", JOptionPane.ERROR_MESSAGE);
-    return;
-}
-```
+<div class="warn-box">
+<b>Wrong:</b> using <code>setLayout(null)</code> and then fixing every component's position with <code>setBounds(x, y, width, height)</code>.
+</div>
 
-The pattern from Part 1 is used exactly the same way: wrap `Double.parseDouble(...)` in `try`, display a dialog and `return;` in `catch`.
-
----
-
-## Code Example: Creating and Saving an Account
-
-```java
-String accountNumber = accountNumberValueLabel.getText();
-Account account;
-if (accountTypeCombo.getSelectedItem().equals("Savings")) {
-    account = new SavingsAccount(accountNumber, owner, initialBalance, DEFAULT_INTEREST_RATE);
-} else {
-    account = new CheckingAccount(accountNumber, owner, initialBalance, DEFAULT_OVERDRAFT_LIMIT);
-}
-
-bank.addAccount(account);
-dispose();
-```
-
-The account type selected in `accountTypeCombo` decides which `Account` subclass gets created; nothing differs from how these two classes have been used since Meeting 6. `bank.addAccount(...)` no longer needs its return value checked as an older version did, since `nextAccountNumber()` guarantees the number is always new; `dispose()` closes the dialog, and `BankMiniFrame` reloads its table afterward.
+**Result:** the layout looks right on your screen, but is cut off or messy on other screens and font sizes, and the window does not adapt when it is resized. Layout managers (including the `GroupLayout` that Matisse generates) adapt automatically.
 
 ---
 
 ## Exercise
 
-Suppose `AddAccountDialog` were built NOT modal (`super(parent, false)`). A user clicks the **Add Account...** button twice in a row before the first dialog has a chance to close, fills in both, then presses **Save** on both dialogs quickly.
+A student builds a form with `setLayout(null)` and `setBounds(...)`. On a friend's laptop, which has a smaller screen and a larger system font, the Save button is cut off.
 
-What could go wrong? Relate your answer to `Bank.nextAccountNumber()`.
+Why does this happen, and which way of arranging is safer?
 
 ---
 
 ## Exercise Answer
 
-Since it is not modal, `BankMiniFrame` stays responsive while the first dialog is open, so the **Add Account...** button can be clicked again, opening a SECOND dialog. If both dialogs remain open before either one saves, BOTH call `bank.nextAccountNumber()` while the highest account number is still the same, producing the EXACT SAME account number for two different accounts. A modal dialog (`true`) prevents this by blocking interaction with other windows, including clicking the **Add Account...** button again, while the first dialog is still open.
+Coordinates and sizes are written as fixed numbers, so they do not adapt to a different font size or screen. A safer way is to use a layout manager, either written in code (for example `GridLayout`) or arranged in Matisse (`GroupLayout`), because positions and sizes are recalculated according to the conditions while the program runs.
 
 ---
 
 ## Part 3 Summary
 
-- `AddAccountDialog` is a separate modal window; its account number is generated automatically through `Bank.nextAccountNumber()`, not typed by the user, preventing duplicates by design.
-- Required field validation and initial balance parsing use the same pattern as Part 1.
-- A `JDialog`'s modal nature also prevents two add-account dialogs from being open at once, which could break the assumption that account numbers are always unique.
+- A layout manager decides the position of components; code and Matisse both use it.
+- With code: short and fully controllable, but the result only shows when the program runs. With Matisse: visual and quick to change, but the code is long and must not be edited.
+- The two can be combined; avoid fixed coordinates.
 
-Next: Part 4 applies the selected-row pattern to PREVENT the deposit and withdraw buttons from being clicked with no account selected.
+Next: Part 4 completes the form with dialogs and input validation.
 
 ---
 
 <!-- _class: divider -->
 
 # Part 4
-## Applying Deposit and Withdraw to Bank Mini
+## Dialogs and Validation
 
 Session 4 of 4
 
 ---
 
-## Deposit and Withdraw
+## Why Does This Matter?
 
-![h:220 The Deposit and Withdraw buttons become active once a row is selected](../assets/illustrations/bank-mini-window-selected.svg)
-
-The **Deposit...** and **Withdraw...** buttons start out DISABLED (gray). Both only turn active once the user selects a row in the table, then use `getSelectedAccount()` to find the matching `Account` object through `Bank.findAccount()`.
-
-<div class="tip-box">
-Not one of the <code>Account</code>, <code>Bank</code>, or <code>InsufficientBalanceException</code> classes is changed to support this GUI. The GUI simply calls methods already in place since a few meetings ago, through a different route.
-</div>
-
----
-
-## Prevent, Not Just Handle: Disable the Button
-
-A version that only checks `row < 0` and then shows a warning dialog ("Select an account first") still LETS the user click a button that should not be clickable yet, only handling it after the fact.
+Most bugs reported by users of real applications come from unexpected input that was never validated: a field left empty, letters typed into a number, a format that differs from what was expected.
 
 <div class="term-box">
-A better approach: connect the table's selection state directly to its own button's ENABLED/DISABLED state through a <code>ListSelectionListener</code>. The moment no row is selected, the Deposit and Withdraw buttons are disabled (<code>setEnabled(false)</code>); the user is PHYSICALLY unable to click them. The class of error "no account selected" is prevented by interface design, rather than caught through a warning dialog after the button has already been clicked.
+Checking input at its entry point, then telling the user through a readable dialog, prevents the program from crashing and closes security holes that come from trusting data blindly.
 </div>
 
 ---
 
-## Code Example: configureSelectionListener()
+## JOptionPane: A Ready-Made Dialog
+
+<div class="cols">
+<div>
 
 ```java
-private void configureSelectionListener() {
-    accountTable.getSelectionModel().addListSelectionListener(evt -> {
-        boolean rowSelected = accountTable.getSelectedRow() >= 0;
-        depositButton.setEnabled(rowSelected);
-        withdrawButton.setEnabled(rowSelected);
-    });
-}
+JOptionPane.showMessageDialog(this,
+        "Name is required.",
+        "Invalid input",
+        JOptionPane.ERROR_MESSAGE);
 ```
 
-Called once in the constructor, AFTER `loadAccounts()`. This one listener controls BOTH buttons at once, every time the selected row changes.
+One call shows a message dialog. The last parameter sets the icon: `ERROR_MESSAGE`, `WARNING_MESSAGE`, or `INFORMATION_MESSAGE`.
+
+</div>
+<div>
+
+![An error message dialog titled Invalid input](../assets/screenshots/pertemuan-14/p14-dialog-error.png)
+
+</div>
+</div>
 
 ---
 
-## Code Example: getSelectedAccount()
+## Confirmation and Input Dialogs
+
+<div class="cols">
+<div>
+
+![h:150 A confirmation dialog, Save Nadia, with Yes and No buttons](../assets/screenshots/pertemuan-14/p14-dialog-confirm.png)
+
+![h:150 An input dialog, Entry year, with a text field](../assets/screenshots/pertemuan-14/p14-dialog-input.png)
+
+</div>
+<div>
 
 ```java
-private Account getSelectedAccount() {
-    int row = accountTable.getSelectedRow();
-    String accountNumber = (String) accountTable.getValueAt(row, 0);
-    return bank.findAccount(accountNumber);
-}
+int choice = JOptionPane.showConfirmDialog(
+    this, "Save Nadia?", "Confirm",
+    JOptionPane.YES_NO_OPTION);
+
+String input = JOptionPane.showInputDialog(
+    this, "Entry year:");
 ```
 
-Unlike Part 2, this method NO LONGER checks `row < 0`: since `depositButton`/`withdrawButton` can only be clicked once a row is genuinely selected, `getSelectedRow()` here is guaranteed valid by `configureSelectionListener()`.
+`showConfirmDialog` returns the chosen option as a number (`YES_OPTION`), and `showInputDialog` returns the input as a `String`.
+
+</div>
+</div>
 
 ---
 
-## Code Example: depositButtonActionPerformed
+## JDialog: Your Own Dialog Window
 
-```java
-Account account = getSelectedAccount();
-String input = JOptionPane.showInputDialog(this,
-        "Deposit amount for " + account.getAccountNumber()
-                + " (" + account.getOwner().getName() + "):");
-if (input == null) {
-    return;
-}
-```
+<div class="term-box">
+<code>JOptionPane</code> is enough for messages, confirmations, and a single input. For a small one-time form, create a subclass of <code>JDialog</code> through Matisse (<b>New > JDialog Form</b>) with the constructor <code>super(parent, true)</code>. A <b>modal</b> dialog blocks interaction with its parent window until it is closed.
+</div>
 
-`JOptionPane.showInputDialog(...)` displays a dialog containing one text field, returning its contents as a `String`, or `null` if the user presses Cancel.
+Arranging components inside it works the same way as in a `JFrame`: the Palette, the Properties panel, then handlers.
 
 ---
 
-## Common Mistake: Treating Cancel the Same as an Empty Field
+## Validating with try and catch
+
+```java
+int year;
+try {
+    year = Integer.parseInt(yearField.getText().trim());
+} catch (NumberFormatException e) {
+    // show a dialog, then return
+}
+```
+
+`Integer.parseInt(...)` throws a `NumberFormatException` when the input is not a number. This `try`/`catch` pattern is the same as the exception handling in Meeting 10; the difference is that the failure message now appears as a dialog.
+
+---
+
+## Common Mistake: Forgetting return After a Dialog
 
 <div class="warn-box">
-<b>Wrong:</b> calling <code>Double.parseDouble(input.trim())</code> directly with no check for <code>input == null</code> first, assuming Cancel produces the same <code>NumberFormatException</code> as an empty field.
+<b>Wrong:</b> showing an error dialog inside <code>catch</code> but not writing <code>return;</code> afterwards.
 </div>
 
-**Right:** pressing Cancel on `showInputDialog(...)` returns `null`, NOT an empty string `""`. Calling `.trim()` on `null` throws `NullPointerException`, not `NumberFormatException`. The check `if (input == null) return;` must be done BEFORE the `try`/`catch` block for `NumberFormatException`, since the two are different kinds of failure.
+**Right:** a dialog only shows a message; it does not stop the method. Without `return;`, the code below still runs with an invalid value (or does not compile because `year` has not been assigned).
 
 ---
 
-## Code Example: withdrawButtonActionPerformed
+## Cancel Returns null
+
+<div class="warn-box">
+<b>Wrong:</b> calling <code>input.trim()</code> directly on the result of <code>showInputDialog(...)</code>.
+</div>
+
+**Right:** when the user presses Cancel, `showInputDialog` returns `null`, not an empty string. Calling `trim()` on `null` throws a `NullPointerException`, not a `NumberFormatException`. Check `if (input == null) { return; }` first.
+
+---
+
+## Code Example: Saving to the Table
 
 ```java
-try {
-    account.withdraw(amount);
-    loadAccounts();
-} catch (InsufficientBalanceException e) {
-    JOptionPane.showMessageDialog(this,
-            e.getMessage(),
-            "Withdrawal failed", JOptionPane.ERROR_MESSAGE);
-}
+String program = (String) programCombo.getSelectedItem();
+String gender = maleRadio.isSelected() ? "Male" : "Female";
+DefaultTableModel model = (DefaultTableModel) studentTable.getModel();
+model.addRow(new Object[]{nim, name, year, program, gender});
 ```
 
-Exactly the Meeting 10 pattern: `withdraw()` throws `InsufficientBalanceException`, this time its message is displayed through a dialog instead of printed to the console.
+After every input passes validation and the user answers **Yes**, the data is read from the choice components and added to the table model.
+
+---
+
+## The Complete Registration Form
+
+<div class="cols wide">
+<div>
+
+![The complete registration form: three input fields, a program combo box, gender radio buttons, three hobby check boxes, Save and Remove buttons, and a table](../assets/screenshots/pertemuan-14/p14-registration-v2-rows.png)
+
+</div>
+<div>
+
+Components used: `JTextField` x3, `JComboBox`, `JRadioButton` x2 with a `ButtonGroup`, `JCheckBox` x3, `JButton` x2, `JTable`, `JOptionPane`.
+
+</div>
+</div>
+
+---
+
+## Trace It: Pressing Save
+
+1. Name is empty: the dialog **Name is required.** appears and the method stops (`return`).
+2. Entry year is filled with `20x5`: `parseInt` throws a `NumberFormatException`, the dialog **Entry year must be a number.** appears, and the method stops.
+3. Every input is correct: the confirmation dialog **Save Nadia?** appears.
+4. The user answers **No**: the method stops. The user answers **Yes**: a new row is added to the table.
 
 ---
 
 ## Exercise
 
-A `SavingsAccount` with a balance of Rp 100,000 is selected in the table, then the user clicks **Withdraw...**, types `500000` into the input dialog, and presses OK.
+```java
+try {
+    year = Integer.parseInt(yearField.getText().trim());
+} catch (NumberFormatException e) {
+    JOptionPane.showMessageDialog(this, "Year must be a number.");
+}
+model.addRow(new Object[]{nim, name, year});
+```
 
-What happens to the input dialog and to the table? Explain the flow line by line.
+This code does not write `return;` inside `catch`. What can go wrong, and how is it fixed?
 
 ---
 
 ## Exercise Answer
 
-The input dialog ALWAYS closes once OK is pressed, since `showInputDialog` is not a text field that stays put in the main window. `input` contains `"500000"`, and `Double.parseDouble(...)` succeeds. `account.withdraw(500000)` is called, throwing `InsufficientBalanceException` since a balance of Rp 100,000 is not enough to leave `SavingsAccount`'s `MINIMUM_BALANCE`. The line `loadAccounts()` is NEVER reached (skipped by the exception), the "Withdrawal failed" error dialog appears displaying its message, and the table still shows the OLD balance, since no change was successfully saved.
+Without `return;`, `addRow` still runs even though `year` is not valid: the compiler rejects it because `year` may not have been assigned, or, if `year` already has an initial value, a row with the wrong year is saved. Add `return;` as the last line inside `catch`.
 
 ---
 
 ## Part 4 Summary
 
-- `configureSelectionListener()` connects the selected row to `depositButton`/`withdrawButton`'s enabled state, preventing a click with no account selected through design, not a warning dialog.
-- `JOptionPane.showInputDialog(...)` returns `null` (not an empty string) if Cancel is pressed; this MUST be checked before `Double.parseDouble(...)`.
-- `withdrawButtonActionPerformed` uses the same `try`/`catch` pattern since Meeting 10 for `InsufficientBalanceException`.
+- `JOptionPane` provides ready-made message, confirmation, and input dialogs; `JDialog` is for small forms of your own.
+- Validation uses `try`/`catch` (`NumberFormatException`) and must end with `return;`; the result of `showInputDialog` can be `null` when Cancel is pressed.
+- The complete form combines text, choice, table components, and dialogs.
 
 ---
 
 ## Meeting 14 Summary
 
-- User input is validated at its entry point through `try`/`catch`, with its failure displayed through `JOptionPane`, not the console.
-- The selected row on a `JTable` is used to PREVENT an invalid action through `ListSelectionListener` and `setEnabled(...)`, rather than merely catching it after a button has already been clicked.
-- Bank Mini applies both: an add-account dialog with an automatic number, and deposit/withdraw buttons disabled until an account is selected.
+- Choice components (`JCheckBox`, `JRadioButton` + `ButtonGroup`, `JComboBox`) limit input to valid answers and are read through `isSelected()` or `getSelectedItem()`.
+- `JList` and `JTable` display data from a model; the selected row is read through `getSelectedRow()` and used to disable buttons until something is selected.
+- The layout can be arranged with code or with Matisse; dialogs and validation protect the program from unexpected input.
 
 ---
 
@@ -608,14 +822,31 @@ The input dialog ALWAYS closes once OK is pressed, since `showInputDialog` is no
 
 # References
 
-Deitel, *Java How to Program*, chapter on GUI Components, Exception Handling
+Deitel, *Java How to Program*, the GUI Components and Exception Handling chapters
 
-Oracle Java Tutorials: ["How to Use Tables"](https://docs.oracle.com/javase/tutorial/uiswing/components/table.html), "Validating Input"
+Oracle Java Tutorials: ["How to Use Tables"](https://docs.oracle.com/javase/tutorial/uiswing/components/table.html), ["How to Make Dialogs"](https://docs.oracle.com/javase/tutorial/uiswing/components/dialog.html), ["How to Use Combo Boxes"](https://docs.oracle.com/javase/tutorial/uiswing/components/combobox.html)
 
-Programming exercises for this material are available in the Practicum: Object-Oriented Programming jobsheet (RTI253008), Meeting 14
+Hands-on practice for this material is available in the Practicum: Object-Oriented Programming (RTI253008) jobsheet, Meeting 14
 
 ---
 
-## Discussion
+## Stage 2 (Meeting 14): Choices, a Table, and Validation
 
-`configureSelectionListener()` sets the enabled state of BOTH buttons (`depositButton` and `withdrawButton`) at once from ONE listener, rather than two separate listeners on each button. Explain in your own words why this approach is better than checking `getSelectedRow()` separately inside each of `depositButtonActionPerformed`/`withdrawButtonActionPerformed` (relate your answer to the Single Responsibility Principle from Meeting 11).
+1. Each member adds at least one choice component to their screen: a `JCheckBox`, a `JRadioButton` with a `ButtonGroup`, or a `JComboBox`.
+2. At least one group screen shows data in a `JTable`, and its action button is enabled only when a row is selected.
+3. Every screen validates its input (`try`/`catch` or an empty check), shows a message through `JOptionPane`, and ends with `return;`.
+4. For each screen, decide whether its layout was arranged in Matisse or in code, and write one sentence of reasoning.
+
+---
+
+## Submission and Assessment Criteria
+
+Submit one NetBeans project (zip), one screenshot per screen, and a list of who owns each screen. The group leader combines the screen classes into one project by copying the files. Each group demonstrates its prototype for about five minutes.
+
+Assessment criteria:
+
+- Fit of the screens with the PBL product
+- Choosing the right components
+- Properties set through the panel and through code
+- Input validation and dialog messages
+- Consistency across screens and a fair split of the screens

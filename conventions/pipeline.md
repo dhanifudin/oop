@@ -88,6 +88,11 @@
   langsung dari jobsheet aktif mana pun.
 - `assets/uml/src/*.puml`: sumber PlantUML (satu sumber kebenaran untuk
   semua diagram kelas; `_common.iuml` berisi skinparam bersama).
+- `assets/swing-src/`: sumber render komponen Swing untuk slide Pertemuan
+  13-14 (`ComponentShots.java`) dan dua versi `RegistrationFrame` yang
+  dikompilasi untuk memastikan cuplikan slide valid. `scripts/render-swing.sh`
+  (`make swing-shots`) mengompilasi keduanya lalu menulis PNG ke
+  `assets/screenshots/pertemuan-13|14/`; PNG di-commit, tidak dipanggil CI.
 - `assets/screenshots/pertemuan-NN/*.png`: screenshot GUI asli (bukan hasil
   render dari sumber lain, lihat catatan verifikasi GUI di [[bank-mini]]),
   disalin ke `slides/assets/screenshots/` dan `jobsheets/assets/screenshots/`

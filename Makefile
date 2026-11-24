@@ -6,6 +6,7 @@
 #   make slides     just rebuild slide decks (PDF + navigable web/HTML)
 #   make jobsheets  just rebuild jobsheet PDFs
 #   make diagrams   just re-render UML diagrams + SVG illustrations
+#   make swing-shots  repaint the Swing component pictures for Meetings 13-14 (needs java)
 #   make images     just regenerate jobsheet code-snippet images
 #   make checkpoints  regenerate code/bank-mini/pertemuan-NN/ snapshots
 #   make zips       zip each checkpoint's PREVIOUS meeting as a starter into
@@ -15,7 +16,7 @@
 #
 # See CLAUDE.md for the full asset pipeline and conventions.
 
-.PHONY: all pdf slides jobsheets diagrams images checkpoints zips setup clean
+.PHONY: all pdf slides jobsheets diagrams swing-shots images checkpoints zips setup clean
 
 all: pdf
 
@@ -32,6 +33,9 @@ diagrams:
 	./scripts/render-uml.sh
 	./scripts/render-illustrations.sh
 	./scripts/render-screenshots.sh
+
+swing-shots:
+	./scripts/render-swing.sh
 
 images: diagrams
 	./scripts/.venv/bin/python scripts/gen-manifest.py
