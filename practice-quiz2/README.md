@@ -12,6 +12,7 @@ Panduan untuk Dosen. Folder ini **bukan** repositori mahasiswa. Dari sini dihasi
 | `generate.py` | Membuat repositori mahasiswa di `../oop-quiz2-<versi>/` (menjalankan `git init`, tanpa commit). |
 | `verify.py` | Menjalankan tes Maven sungguhan terhadap stub, solusi acuan, solusi alternatif, mutan, dan profil kemajuan. |
 | `solutions/` | Solusi acuan dan mutan. **Diabaikan git** dan tidak boleh di-commit (repo publik). |
+| `rubric/` | Rubrik penilaian satu untuk kedua versi (nomor absen ganjil = laundry, genap = ride): `rubrik.md`, panduan penguji (diabaikan git, berisi kunci), dan lembar nilai xlsx. Bangun dengan `rubric/build.sh`. |
 
 ## Versi yang ada
 
