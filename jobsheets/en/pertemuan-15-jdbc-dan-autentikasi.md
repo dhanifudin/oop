@@ -19,6 +19,7 @@ After completing this jobsheet, students will be able to:
 
 - **Tools**: JDK 17 or newer, NetBeans.
 - **Project**: this meeting continues the Maven `bank-mini` project from the GUI with NetBeans Matisse (Part 2) topic. Add TWO dependencies to `pom.xml` (right-click the project > **Properties > Libraries > Add Dependency**): SQLite JDBC Driver (`org.xerial:sqlite-jdbc:3.45.1.0`) and Apache Commons DbUtils (`commons-dbutils:commons-dbutils:1.8.1`), which simplify writing JDBC code in Steps 1 and 2.
+- **Bank Mini not finished yet?** Download the Meeting 15 starter from the course materials site, then open it through **File > Open Project** before adding the dependencies.
 
 > **Without NetBeans?** Add both dependencies below manually to `pom.xml`, inside the `<dependencies>` element:
 > ```xml

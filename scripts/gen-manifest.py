@@ -229,6 +229,13 @@ def rows_p13():
         (None, None, p13("langkah-02"), "ui/BankMiniFrame.java", "p13-02-bankminiframe-handler",
          [(1, 3), (95, 97)]),
         (p13("langkah-01"), "Main.java", p13("langkah-02"), "Main.java", "p13-02-main"),
+        # Short examples shown next to the "your turn" tasks (not checkpoint code).
+        (None, None, p13("tugas-contoh"), "ui/CustomerPracticeExample.java", "p13-contoh-window",
+         [(11, 18)]),
+        (None, None, p13("tugas-contoh"), "ui/CustomerPracticeExample.java", "p13-contoh-inputs",
+         [(20, 27)]),
+        (None, None, p13("tugas-contoh"), "ui/CustomerPracticeExample.java", "p13-contoh-save",
+         [(29, 39)]),
     ]
 
 
@@ -262,6 +269,17 @@ def rows_p14():
          [(1, 3), (173, 193)]),
         (None, None, p14("langkah-02"), "ui/BankMiniFrame.java", "p14-02-withdrawhandler-call",
          [(1, 3), (195, 199)]),
+        # Short examples shown next to the "your turn" tasks (not checkpoint code).
+        (None, None, p14("tugas-contoh"), "ui/ChoiceAndTableExample.java", "p14-contoh-choices",
+         [(15, 26)]),
+        (None, None, p14("tugas-contoh"), "ui/ChoiceAndTableExample.java", "p14-contoh-list",
+         [(28, 33)]),
+        (None, None, p14("tugas-contoh"), "ui/ChoiceAndTableExample.java", "p14-contoh-selection",
+         [(35, 40)]),
+        (None, None, p14("tugas-contoh"), "ui/ChoiceAndTableExample.java", "p14-contoh-validation",
+         [(42, 51)]),
+        (None, None, p14("tugas-contoh"), "ui/LayoutByCodeExample.java", "p14-contoh-layout",
+         [(12, 25)]),
     ]
 
 

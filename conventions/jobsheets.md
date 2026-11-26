@@ -21,7 +21,27 @@ diubah atas permintaan pengguna).
 
 **Jobsheet sepenuhnya Bank-Mini-only**, tidak mengetik toy generik apa pun
 ke dalam proyek; lihat [[bank-mini]] untuk pola "konsep dulu, baru studi
-kasus" dan cakupan kelas.
+kasus" dan cakupan kelas. Pengecualian: Pertemuan 13 dan 14 (di bawah).
+
+## Pengecualian Pertemuan 13 dan 14: contoh Bank Mini lalu studi kasus sendiri
+
+Atas permintaan pengguna ("the goals not to student that could create the
+bankmini but create their UI based on their case study", lalu "keep Bank
+Mini, but encourage them to be able create their own"), kedua jobsheet GUI
+memakai pola **contoh terpandu Bank Mini, lalu "Giliranmu"** pada studi kasus
+mahasiswa sendiri (disarankan layar miliknya pada produk PBL, sama dengan
+tugas kelompok di slide). Struktur wajib: Kartu Studi Kasus di bagian B,
+tabel pemetaan langkah ke Bagian slide di awal C, lalu per langkah: "Konsep
+dari slide", "Contoh terpandu", "Giliranmu", dan "Daftar periksa" (kotak
+centang yang bisa diverifikasi untuk domain apa pun). Kriteria penilaian
+**25% contoh Bank Mini, 60% layar studi kasus sendiri, 15% penjelasan
+singkat** (bukan 40/35/25). Kode `code-src` dan checkpoint Bank Mini tidak
+berubah supaya Pertemuan 15 aman; Pertemuan 14 dan 15 mengarahkan mahasiswa
+yang tertinggal ke starter zip di situs materi. Cuplikan contoh untuk bagian
+"Giliranmu" berada di `code-src/pertemuan-13|14/tugas-contoh/` (diabaikan
+checkpoint karena awalan `tugas-`) dan tetap dirender sebagai gambar.
+Sub-judul di dalam langkah ditulis sebagai baris tebal, bukan `####`, sebab
+`####` tercetak menyambung dengan paragraf berikutnya.
 
 ## Aturan urutan: konsep vs praktikum tidak selalu selaras minggu
 

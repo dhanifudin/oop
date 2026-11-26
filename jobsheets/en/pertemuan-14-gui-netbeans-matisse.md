@@ -5,82 +5,84 @@
 |---|---|
 | **Course** | Practicum: Object-Oriented Programming (RTI253008) |
 | **Meeting** | 14 (Week 14) |
-| **Duration** | 1 &times; 4 &times; 50' practicum session; 1 &times; 1 &times; 50' independent assignment/report |
+| **Duration** | 1 &times; 4 &times; 50' practicum; 1 &times; 1 &times; 50' independent assignment/report |
 
 ## A. Practicum Outcomes
 
 After completing this jobsheet, students will be able to:
 
-1. Build an input dialog (`JDialog`) using Matisse to add a new account, with the account number generated automatically by the application (not typed by the user), then validate the other fields before use.
-2. Connect GUI buttons to `Account`/`Bank` methods already built since previous meetings, including displaying an exception as a dialog instead of printing it to the console.
-3. Read the currently selected row on a `JTable`, then use it to PREVENT an invalid action (disabling a button) instead of merely showing a warning after the action has already been clicked.
-4. Set component properties (`model`, `text`, `enabled`) through the Properties panel and through code, and compare arranging a layout in Matisse with arranging it in code.
+1. Complete the screens of their own case study with choice components, a table or list, and dialogs.
+2. Add `JCheckBox`, `JRadioButton` with a `ButtonGroup`, `JComboBox`, `JTable`, `JList`, and `JDialog`, then read the user's choices from code.
+3. Enable an action button only when a row is selected, and validate input with `JOptionPane` before using it.
+4. Compare arranging a layout in NetBeans Matisse with arranging it in code.
 
 ## B. Preparation and Prerequisites
 
 - **Tools**: JDK 17 or newer, NetBeans.
-- **Project**: this meeting continues the Maven `bank-mini` project and the `BankMiniFrame` file from the GUI with NetBeans Matisse (Part 1) topic.
+- **Projects**: continue the two projects from Meeting 13: `bank-mini` (the guided example, with `BankMiniFrame` and `CustomerPracticeForm`) and your case study project.
+- **Bank Mini not finished yet?** Download the Meeting 14 starter from the course materials site, then open it through **File > Open Project**.
+- **Case study card**: add the following rows to the card from Meeting 13.
 
-> **Without NetBeans?** The form and dialog design steps (using the GUI Builder) require NetBeans. Students without NetBeans may use the finished `BankMiniFrame.java` and `AddAccountDialog.java` files from the checkpoint directly (complete, with no `.form`), then run `mvn -q compile exec:java`; the checkpoint and resulting GUI display remain exactly the same.
+| Item | Example (Bank Mini) | Your case study |
+|-----------------------|-----------------------------|---------------------------------|
+| Limited choices | account type, SMS notification | |
+| Many records | account list, history | |
+| Actions on the selected record | deposit, withdraw | |
+| Inputs that must be validated | owner, initial balance | |
+
+> **Without NetBeans?** The form and dialog design steps (using the GUI Builder) require NetBeans. Use a laboratory computer if NetBeans is not installed. The Bank Mini guided example can also be run from the finished `BankMiniFrame.java` and `AddAccountDialog.java` files with `mvn -q compile exec:java`.
 
 ## C. Work Steps
 
-### Step 1: Add-Account Dialog
+Each step contains a **guided example** on Bank Mini, then **your turn** on your own case study. The guided example only needs to run; spend most of the time on your own screens.
 
-So far, the two sample accounts have only ever been added through code (`seedSampleAccounts()`); there is still no way to add a new account through the GUI.
+| Step | Meeting 14 slide material | Main components | Time |
+|---|---|---|---|
+| 1. Choices and dialog | Part 1 | `JComboBox`, `JCheckBox`, `JRadioButton`, `JDialog` | 70' |
+| 2. Tables and lists | Part 2 | `JTable`, `JList`, the selected row | 70' |
+| 3. Layout | Part 3 | Matisse and layout in code | 25' |
+| 4. Dialogs and validation | Part 4 | `JOptionPane`, `try`/`catch` | 35' |
 
-> **Concept Brief: `JDialog`, a Modal Window.** `JFrame` fits an application's main window, but is less suited to a single-use form such as "add account": once that form is finished or cancelled, its window should close immediately and return control to the window that opened it. `JDialog` is designed for this need. A dialog built as modal (`true`) BLOCKS interaction with its opening window while the dialog is still open, forcing the user to finish or cancel that dialog before returning to the main window, exactly like `JOptionPane.showMessageDialog(...)` already used since Meeting 14 (Part 1) but this time with a hand-built display.
+### Step 1: Choice Components and the Add-Account Dialog
 
-Build the dialog in NetBeans:
+**Concept from the slides:** Meeting 14, Part 1 (choice components) and Part 4 (`JDialog`).
 
-1. Right-click package `id.ac.polinema.ui` > **New > Other... > Swing GUI Forms > JDialog Form**. Name the class `AddAccountDialog`.
-2. NetBeans creates the constructor `AddAccountDialog(java.awt.Frame parent, boolean modal)`. In the **Source** tab, change it to accept `Bank` directly and always be modal, the same way `BankMiniFrame`'s constructor will later be changed the same way (sometime later, in the Persistence with JDBC and an Authentication Mechanism topic) to accept a `username`:
+**Purpose of this step:** offer the user valid choices and read those choices from code.
 
-   ```java
-   public AddAccountDialog(java.awt.Frame parent, Bank bank) {
-       super(parent, true);
-       initComponents();
-       this.bank = bank;
-       accountNumberValueLabel.setText(bank.nextAccountNumber());
-   }
-   ```
+> **Concept Brief: `JDialog`, a Modal Window.** A `JFrame` suits a main window but not a one-time form such as "add account": once it is finished or cancelled, the window should close and control should return to the calling window. `JDialog` is made for that need. A modal dialog (`true`) blocks interaction with the calling window while it is open.
 
-3. Return to the **Design** tab. From the **Swing Containers** palette, drag a **Panel** component onto the form. Name it `formPanel`, **Set Layout > Grid Layout** with **rows** = 5, **columns** = 2, **hgap** and **vgap** = 6.
-4. Drag into `formPanel`, in order: a Label "Account Number:", a Label (NOT a Text Field, since its value is generated automatically and must not be typed by the user) named `accountNumberValueLabel`; a Label "Owner:", a Text Field (`ownerField`); a Label "Phone:", a Text Field (`phoneField`); a Label "Type:", a Combo Box (`accountTypeCombo`); a Label "Initial Balance:", a Text Field (`initialBalanceField`).
-5. Right-click `accountTypeCombo` > **Properties** > property **model**, open the editor, and fill in two values: `Savings` and `Checking`.
-6. Drag a second **Panel** below `formPanel`, name it `buttonsPanel`, **Set Layout > Grid Layout** with rows = 1, columns = 2. Drag into it a Button "Save" (`saveButton`) and a Button "Cancel" (`cancelButton`).
-7. Double-click **Save** and **Cancel** in turn to create methods `saveButtonActionPerformed` and `cancelButtonActionPerformed`.
+**Guided example A: the add-account dialog**
 
-Properties set in this step:
+1. Right-click package `id.ac.polinema.ui` > **New > Other... > Swing GUI Forms > JDialog Form**. Name it `AddAccountDialog`.
+2. From **Swing Containers**, drag a **Panel** onto the form, name it `formPanel`, then **Set Layout > Grid Layout** with rows = 5, columns = 2, hgap and vgap = 6.
+3. Drag into `formPanel` in order: Label "Account Number:" and Label `accountNumberValueLabel` (not a Text Field, since its value is generated automatically); Label "Owner:" and Text Field `ownerField`; Label "Phone:" and Text Field `phoneField`; Label "Type:" and Combo Box `accountTypeCombo`; Label "Initial Balance:" and Text Field `initialBalanceField`.
+4. In the **Properties** of `accountTypeCombo`, open the **model** property editor and fill in two values: `Savings` and `Checking`.
+5. Drag a second **Panel** below it, name it `buttonsPanel`, Grid Layout rows = 1, columns = 2, containing the **Save** (`saveButton`) and **Cancel** (`cancelButton`) buttons.
+6. Double-click **Save** and **Cancel** to create their handlers.
 
 | Component | Property | Value |
 |---|---|---|
 | accountNumberValueLabel | text | `A001` (initial value, replaced through code) |
 | accountTypeCombo | model | `Savings`, `Checking` |
 | saveButton, cancelButton | text | `Save`, `Cancel` |
-| formPanel, buttonsPanel | layout | Grid Layout |
 
-> **Concept Brief: Layout in Matisse or in Code.** Steps 3 and 6 arrange the layout through Matisse (**Set Layout > Grid Layout**) and NetBeans writes the code. The same result can be written by hand: `formPanel.setLayout(new GridLayout(5, 2, 6, 6));` followed by one `formPanel.add(...)` for each component. With Matisse the result is visible immediately in the Design tab and is easy to change by dragging components. In code, the layout is shorter and fully controllable, but only visible after the program runs. For a fixed form like this one Matisse is faster; code is better when components are created while the program runs.
+> ✅ **Checkpoint (design):** the **Design** tab shows five label and input pairs, then the Save and Cancel buttons below.
 
-> ✅ **Checkpoint (design):** the **Design** tab shows five label-input pairs, with the first row being two Labels (not a Label and a Text Field), then the Save and Cancel buttons below.
-
-Fill in the handlers in the **Source** tab:
+In the **Source** tab, change the constructor so it accepts `Bank` and is always modal, then fill in the handlers:
 
 ![AddAccountDialog.java, constructor](../assets/code/pertemuan-14/p14-01-addaccountdialog-constructor.png){width=68%}
 
-![AddAccountDialog.java, saveButtonActionPerformed validating the fields](../assets/code/pertemuan-14/p14-01-addaccountdialog-validate.png){width=72%}
+![AddAccountDialog.java, saveButtonActionPerformed validating input](../assets/code/pertemuan-14/p14-01-addaccountdialog-validate.png){width=72%}
 
-![AddAccountDialog.java, saveButtonActionPerformed creating and saving the Account](../assets/code/pertemuan-14/p14-01-addaccountdialog-build.png){width=72%}
+![AddAccountDialog.java, saveButtonActionPerformed creating and saving an Account](../assets/code/pertemuan-14/p14-01-addaccountdialog-build.png){width=72%}
 
-Note: `accountNumberValueLabel` is a `JLabel` (not a `JTextField`), so the account number CANNOT be edited by the user. With the number always coming from `Bank.nextAccountNumber()`, there is no way for the user to type a number that collides with another account; the class of error "duplicate account number" is prevented by design, rather than checked and rejected after it has already been typed.
+The account number always comes from `Bank.nextAccountNumber()` and is shown in a `JLabel`, so the user cannot type a clashing number: the error is prevented by design.
 
-Now update `BankMiniFrame` so the **Add Account...** button opens this dialog, instead of filling in a form in the main window:
+Connect the dialog to `BankMiniFrame`:
 
-1. Open `BankMiniFrame` in **Design** mode. Delete the `formPanel` component that may have been built in a previous exercise (if any), keeping `accountScrollPane` and the button panel.
-2. Drag a **Panel** below `accountScrollPane`, name it `buttonsPanel`, **Set Layout > Grid Layout** with rows = 1, columns = 2. Drag into it a Button "Add Account..." (`addAccountButton`) and a Button "Refresh" (`refreshButton`).
-3. Double-click **Add Account...** to create the method `addAccountButtonActionPerformed`.
-
-Fill in the supporting methods in the **Source** tab:
+1. In the **Design** tab of `BankMiniFrame`, drag a **Panel** below `accountScrollPane`, name it `buttonsPanel`, Grid Layout rows = 1, columns = 2.
+2. Fill the panel with a new **Add Account...** button (`addAccountButton`) and move the **Refresh** button into it.
+3. Double-click **Add Account...**, then fill in the methods in the **Source** tab:
 
 ![BankMiniFrame.java, field bank and constructor](../assets/code/pertemuan-14/p14-01-bankminiframe-constructor.png){width=60%}
 
@@ -88,34 +90,55 @@ Fill in the supporting methods in the **Source** tab:
 
 ![BankMiniFrame.java, addAccountButtonActionPerformed](../assets/code/pertemuan-14/p14-01-bankminiframe-addaccounthandler.png){width=60%}
 
-<!-- TODO(screenshot): mock-up SVG, not a genuine screenshot (the writing sandbox has no X server/Xvfb). Replace with a genuine AddAccountDialog screenshot once display access is available; see conventions/bank-mini.md, section "Verifikasi visual GUI tanpa NetBeans/X server". -->
+<!-- TODO(screenshot): mock-up SVG, bukan tangkapan layar asli (sandbox penulisan tidak punya X server/Xvfb). Ganti dengan screenshot AddAccountDialog sungguhan begitu ada akses ke display; lihat conventions/bank-mini.md bagian "Verifikasi visual GUI tanpa NetBeans/X server". -->
 ![Mock-up of the Add Account dialog with account number A003 filled in automatically](../assets/uml/p14-add-account-dialog.png){width=55%}
 
-> ✅ **Checkpoint:** run **Run Project** (F6), click **Add Account...**. The dialog opens with an account number (e.g. `A003`) already filled in automatically and not retypeable. Fill in the owner name and initial balance, pick the account type, then click **Save**. The dialog closes and a new row appears in the main window's table.
+> ✅ **Checkpoint:** **Run Project** (F6), click **Add Account...**. The dialog opens with the account number already filled in. Enter the owner and initial balance, choose the account type, click **Save**: the dialog closes and a new row appears in the table.
 
-> ⚠️ **If it fails:** if an "Invalid input" dialog appears even though the fields look correct, check whether **Initial Balance** contains only digits (no thousands separator or currency symbol), since `Double.parseDouble()` cannot parse that kind of format. If the dialog opens but the account number is empty or always `A001`, check whether `accountNumberValueLabel.setText(bank.nextAccountNumber())` is genuinely called in the constructor AFTER `initComponents()`.
+> ⚠️ **If it fails:** an "Invalid input" dialog although the input looks correct means the initial balance contains thousand separators or a currency symbol. An empty account number means `accountNumberValueLabel.setText(...)` is not called after `initComponents()`.
 
-### Step 2: Deposit and Withdraw
+**Guided example B: check boxes and radio buttons**
 
-> **Concept Brief: The Selected Row on a JTable.** `JTable` provides `getSelectedRow()`, returning the index of the row currently highlighted by the user (or `-1` if none is selected). The value at a specific cell in that row can be fetched through `getValueAt(row, column)`. Instead of checking for `-1` inside every action button and then showing a warning, this selected index can also be watched through a `ListSelectionListener` to ENABLE or DISABLE the action buttons themselves; the user is physically unable to click a button that should not be clickable yet, an error prevented by design, rather than caught after it happens.
+Open `CustomerPracticeForm` from Meeting 13 (or create a new JFrame Form). Drag two **Radio Buttons** (`savingsRadio` with text `Savings`, `checkingRadio` with text `Checking`), one **Button Group** (name it `typeGroup`), one **Check Box** `smsCheck` with text `SMS notification`, and one **Button** `showButton` with text `Show`. Fill in the constructor and the handler:
 
-Add two action buttons, following steps similar to Step 1:
+![Example ButtonGroup, JRadioButton, and JCheckBox with their handler](../assets/code/pertemuan-14/p14-contoh-choices.png){width=76%}
 
-1. Open `BankMiniFrame` Design. Change `buttonsPanel` to rows = 1, columns = 4.
-2. Drag two new Buttons BETWEEN "Add Account..." and "Refresh": "Deposit..." (`depositButton`) and "Withdraw..." (`withdrawButton`).
-3. In both buttons' **Properties** panel, change the **enabled** property to `false`, so both appear gray (disabled) until a row is selected.
-4. Double-click each button to create methods `depositButtonActionPerformed` and `withdrawButtonActionPerformed`.
+> ✅ **Checkpoint:** run the form (Shift+F6). **Savings** is selected from the start. Choose **Checking**, tick **SMS notification**, click **Show**: the dialog shows `Checking, SMS: true`. Selecting one radio button releases the other.
+
+**Your turn**
+
+1. Pick the data on your card whose answers are limited, then add the matching choice components to your screen: at least one `JComboBox`, and one `JRadioButton` (in a `ButtonGroup`) or `JCheckBox`.
+2. Fill the choice list through the **model** property, and set an initial choice.
+3. Read every choice in a button handler, then display the result.
+4. If your screen has an "add data" form, build it as a modal `JDialog`.
+
+**Checklist:**
+
+- [ ] Each choice component matches the kind of data (one choice or many).
+- [ ] Radio buttons are in one `ButtonGroup`.
+- [ ] There is a sensible initial choice.
+- [ ] The choices are read and displayed after the button is pressed.
+
+### Step 2: Tables, Lists, and the Selected Row
+
+**Concept from the slides:** Meeting 14, Part 2 (lists and tables).
+
+**Purpose of this step:** display many records and run an action only on the selected one.
+
+> **Concept Brief: The Selected Row on a `JTable`.** `getSelectedRow()` returns the index of the highlighted row, or `-1` if nothing is selected, and `getValueAt(row, column)` reads a cell. Instead of checking for `-1` in every button and showing a warning, the selection is watched through a `ListSelectionListener` to enable or disable the buttons, so that error is prevented by design.
+
+**Guided example A: deposit and withdraw**
+
+1. In `BankMiniFrame` (Design), change `buttonsPanel` to rows = 1, columns = 4.
+2. Drag two new buttons between **Add Account...** and **Refresh**: **Deposit...** (`depositButton`) and **Withdraw...** (`withdrawButton`).
+3. In the **Properties** of both buttons, clear the **enabled** checkbox, then double-click each to create its handler.
 
 | Component | Property | Value |
 |---|---|---|
 | depositButton, withdrawButton | text | `Deposit...`, `Withdraw...` |
-| depositButton, withdrawButton | enabled | `false` (unchecked) |
+| depositButton, withdrawButton | enabled | unchecked |
 
-**See the code:** the Generated Code block now contains `depositButton.setEnabled(false);` and `withdrawButton.setEnabled(false);`. This initial value is set through the panel because it is certain at design time. A value that changes with the user's selection is written in code, as `setEnabled(rowSelected)` inside `configureSelectionListener()` in the next step: both are the same setter call.
-
-> ✅ **Checkpoint (design):** the Deposit... and Withdraw... buttons appear gray (disabled) in the **Design** tab.
-
-Fill in both methods, plus one helper method to read the currently selected account, and one method connecting row selection to button state:
+**See the code:** the Generated Code block contains `depositButton.setEnabled(false);`. This initial value is set through the panel because it is certain at design time, while the change that follows the user's selection is written in code in `configureSelectionListener()`.
 
 ![BankMiniFrame.java, configureSelectionListener](../assets/code/pertemuan-14/p14-02-selectionlistener.png){width=62%}
 
@@ -123,41 +146,131 @@ Fill in both methods, plus one helper method to read the currently selected acco
 
 ![BankMiniFrame.java, depositButtonActionPerformed](../assets/code/pertemuan-14/p14-02-deposithandler.png){width=72%}
 
-![BankMiniFrame.java, withdrawButtonActionPerformed validating the input](../assets/code/pertemuan-14/p14-02-withdrawhandler-validate.png){width=72%}
+![BankMiniFrame.java, withdrawButtonActionPerformed validating input](../assets/code/pertemuan-14/p14-02-withdrawhandler-validate.png){width=72%}
 
 ![BankMiniFrame.java, withdrawButtonActionPerformed calling withdraw](../assets/code/pertemuan-14/p14-02-withdrawhandler-call.png){width=60%}
 
-Call `configureSelectionListener()` in the constructor, AFTER `loadAccounts()`, so its listener is installed before the user has any chance to select a row.
+Call `configureSelectionListener()` in the constructor, after `loadAccounts()`.
 
-<!-- TODO(screenshot): mock-up SVG, not a genuine screenshot. Replace with a genuine BankMiniFrame screenshot once display access is available; see conventions/bank-mini.md, section "Verifikasi visual GUI tanpa NetBeans/X server". -->
-![Mock-up of the BankMiniFrame window with one row selected, Deposit and Withdraw buttons active](../assets/uml/p14-window-selected.png){width=62%}
+<!-- TODO(screenshot): mock-up SVG, bukan tangkapan layar asli. Ganti dengan screenshot BankMiniFrame sungguhan begitu ada akses ke display; lihat conventions/bank-mini.md bagian "Verifikasi visual GUI tanpa NetBeans/X server". -->
+![Mock-up of the BankMiniFrame window with one row selected and the Deposit and Withdraw buttons enabled](../assets/uml/p14-window-selected.png){width=62%}
 
-> ✅ **Checkpoint:** run **Run Project** (F6). The **Deposit...** and **Withdraw...** buttons appear gray until an account row is clicked. Select one row, both buttons turn active; click **Deposit...**, an input dialog appears reading "Deposit amount for A001 (Nadia):"; type a number, that row's balance increases. Also try **Withdraw...** with an amount exceeding that account's limit (see the Inheritance and Overriding/Overloading topics for each account kind's rule): an error dialog appears displaying the `InsufficientBalanceException` message, not the program halting forcibly.
+> ✅ **Checkpoint:** **Run Project** (F6). **Deposit...** and **Withdraw...** stay disabled until a row is selected. **Deposit...** increases the balance, and a **Withdraw...** beyond the limit shows an error dialog.
 
-> ⚠️ **If it fails:** if the Deposit/Withdraw buttons can still be clicked even with no row selected, check whether both buttons' **enabled** property is set to `false` in Matisse, and whether `configureSelectionListener()` is genuinely called in the constructor. If clicking Cancel on the amount input dialog instead displays an "Amount must be a number" dialog, check whether the method checks `input == null` (Cancel) BEFORE trying to parse its contents.
+> ⚠️ **If it fails:** buttons that stay enabled without a selection mean the **enabled** property was not cleared or `configureSelectionListener()` is not called.
+
+**Guided example B: `JList`**
+
+On the practice form, drag a **List** (NetBeans wraps it in a Scroll Pane), name it `historyList`, and call the following method in the constructor after `initComponents()`:
+
+![Example of filling a JList through DefaultListModel](../assets/code/pertemuan-14/p14-contoh-list.png){width=62%}
+
+> ✅ **Checkpoint:** the list shows two items, `DEPOSIT 100000` and `WITHDRAW 50000`, and one item can be selected.
+
+**Your turn**
+
+1. Add a screen that displays the many records from your card with a `JTable` (or a `JList` if the data has one column).
+2. Set the columns through **Table Contents**, then fill the rows through `DefaultTableModel` in code.
+3. Add a button that works on the selected record (for example Remove or Detail), disabled at first and enabled only when a row is selected:
+
+![Example of enabling a button only when a row is selected](../assets/code/pertemuan-14/p14-contoh-selection.png){width=72%}
+
+**Checklist:**
+
+- [ ] The table or list is inside a Scroll Pane with suitable column titles.
+- [ ] Data is added through the model, not typed in Design.
+- [ ] The action button is disabled without a selection and enabled after one.
+- [ ] The action works on the correct row.
+
+### Step 3: Layout, Matisse or Code
+
+**Concept from the slides:** Meeting 14, Part 3.
+
+**Purpose of this step:** feel the difference between arranging a layout in Matisse and in code on the same display.
+
+**Guided example: a panel in code**
+
+`formPanel` in Step 1 was arranged in Matisse. Now build a similar display in code: **New > Java Class** (not a JFrame Form) named `LayoutByCodeExample`, declare `public class LayoutByCodeExample extends JFrame`, add the following constructor and `main`, then add the imports with **Ctrl+Shift+I**:
+
+![Example of arranging a panel with GridLayout in code](../assets/code/pertemuan-14/p14-contoh-layout.png){width=76%}
+
+> ✅ **Checkpoint:** run it with **Run File** (Shift+F6). The window shows a panel titled `Customer` with two label and field pairs.
+
+| Aspect | Matisse | Code |
+|---|---|---|
+| Seeing the result | immediately in the Design tab | after the program runs |
+| Changing the arrangement | drag components | edit lines of code |
+
+**Your turn**
+
+1. Arrange one small panel of your case study in code (a new class like the example).
+2. Arrange the same panel in Matisse.
+3. Write one sentence: which way you choose for that screen, and why.
+
+**Checklist:**
+
+- [ ] Both versions of the panel run.
+- [ ] The reason for your choice is written.
+
+### Step 4: Dialogs and Validation
+
+**Concept from the slides:** Meeting 14, Part 4.
+
+**Purpose of this step:** make sure wrong data is rejected with a clear message.
+
+**Guided example: validation in Bank Mini**
+
+Run `BankMiniFrame`, trigger each condition below, and observe the result:
+
+| Condition | Result |
+|---|---|
+| Owner left empty in the add dialog | dialog "Owner name is required." |
+| Letters typed as the initial balance | dialog "Initial balance must be a number." |
+| The amount dialog closed with Cancel | nothing happens (`input == null`) |
+| Letters typed as the deposit amount | dialog "Amount must be a number." |
+| A withdrawal beyond the limit | dialog "Withdrawal failed" |
+
+**Why does it work this way?** Every failed check ends with `return`, so the lines below it never run with invalid data.
+
+**Your turn**
+
+1. Write at least three validation rules on your card (required field, number, value range).
+2. Apply them in the handler: show a message with `JOptionPane` and end with `return`. An example number check, which catches `NumberFormatException`:
+
+![Example number validation with try, catch, a dialog, and return](../assets/code/pertemuan-14/p14-contoh-validation.png){width=76%}
+
+3. Add a confirmation dialog (`showConfirmDialog`) before deleting or saving important data.
+
+**Checklist:**
+
+- [ ] Three validation rules are applied, each with a message that explains how to fix it.
+- [ ] The program never crashes on wrong input or a cancelled dialog.
+- [ ] There is at least one confirmation dialog.
 
 ## D. Assignment and Deliverables
 
 Submit the following according to the format requested by the instructor:
 
-- Screenshot of the `BankMiniFrame` window after Step 2, including one failed Withdraw attempt (error dialog shown).
-- **Independent assignment:**
-  1. Add a **Process Month End** button (extend `buttonsPanel` to rows = 1, columns = 5), calling `bank.processMonthEnd()` (from the Polymorphism and Exception Handling topic) then displaying a confirmation dialog "Month-end processing complete." The diagram below is only a sketch of the method to add, NOT finished code; its body is entirely up to you:
+- Screenshots of the guided examples: `BankMiniFrame` (including one failed Withdraw), `CustomerPracticeForm`, and `LayoutByCodeExample`.
+- Your case study project (zip), with a screenshot of every screen and one screenshot of a validation dialog.
+- The completed Case Study Card and all checklists ticked.
+- **Short explanation** (2 to 3 sentences per question):
+  1. Why did you choose those choice components and that table or list?
+  2. Which properties did you set through the panel and which through code (for example `enabled`), and why?
+  3. Name one of your validation rules and what happens when it is broken.
 
-     ![Sketch of BankMiniFrame.processMonthEndButtonActionPerformed, calling Bank.processMonthEnd](../assets/uml/p14-tugas-processmonthend.png){width=55%}
+The result of this jobsheet can be used directly as your screens in the group assignment, the Swing prototype for the PBL product.
 
-  2. Property practice: set the `toolTipText` of the **Deposit...** and **Withdraw...** buttons through the Properties panel ("Add money to the selected account" and "Take money from the selected account"), then set `setMnemonic('D')` on **Deposit...** through code in the constructor, outside the Generated Code block.
-  3. Answer briefly (2 to 3 sentences for each question):
-     - (a) why is `NumberFormatException` validation still needed in the GUI, even though the amount input dialog "should" only ever be filled with a number?
-     - (b) Why is `enabled = false` set through the panel at the start, while its change after the user selects a row is written in code? Also compare arranging the form in Matisse with arranging it in code: which part would you choose for the add-account dialog, and why?
-     - (c) Compare how `InsufficientBalanceException` was handled in the Polymorphism and Exception Handling topic (printed to the console) with how it is handled in this jobsheet (displayed as a dialog). What changed, and what stayed the same?
+**Extra challenge (not graded):** add a **Process Month End** button to `BankMiniFrame` (columns = 5) that calls `bank.processMonthEnd()` and then shows the dialog "Month-end processing complete.". The following diagram is only a sketch:
 
-Note one thing deliberately left undiscussed so far: anyone running `BankMiniFrame` gets full access to every account, with no login at all. A real banking application is never released like this. The Persistence with JDBC and an Authentication Mechanism topic closes this gap by adding a genuine authentication mechanism, and along with it, the first concrete reason Bank Mini needs a database: login credentials must be stored and checked against stored data, not values written directly in the Java code.
+![Sketch of BankMiniFrame.processMonthEndButtonActionPerformed, calling Bank.processMonthEnd](../assets/uml/p14-tugas-processmonthend.png){width=55%}
+
+Note that `BankMiniFrame` can still be opened without a login. The Persistence with JDBC and Authentication Mechanism topic adds a login and database storage.
 
 ## E. Grading Criteria
 
-| Component | Weight | Full Criteria (100%) | Minimum Criteria |
+| Component | Weight | Full Marks (100%) | Minimum Criteria |
 |---|---:|---|---|
-| Work steps completed | 40% | All steps carried out and functioning | Most steps completed, final result runs |
-| Checkpoints verified | 35% | All checkpoints reached and demonstrated (screenshot) | Some checkpoints demonstrated |
-| Independent assignment | 25% | Process Month End button correct and conceptual answers accurate | Some of the assignment completed even though answers are incomplete |
+| Bank Mini guided example | 25% | All example checkpoints are met | The add dialog and a deposit or withdraw button work |
+| Your own case study screens | 60% | All checklists of Steps 1 to 4 are met | The screen runs, some checklist items are met |
+| Short explanation | 15% | All three answers are accurate and about your own screens | Answers exist even if incomplete |

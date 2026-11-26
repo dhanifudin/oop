@@ -181,8 +181,9 @@ component, how to manipulate the properties ... don't include the Bank Mini
 case into the learning materials"). Dek ini generik tanpa Bagian Bank Mini;
 studi kasusnya form pendaftaran mahasiswa (`RegistrationFrame`, kode sumber
 terverifikasi di `assets/swing-src/registration-v1` dan `registration-v2`).
-Jobsheet 13 dan 14 TETAP Bank-Mini-only (kode `code-src` dan checkpoint tidak
-berubah, supaya Pertemuan 15 aman), hanya teksnya disusun mengikuti resep dek.
+Jobsheet 13 dan 14 memakai Bank Mini sebagai contoh terpandu lalu meminta
+mahasiswa membangun layar studi kasusnya sendiri (lihat [[jobsheets]]); kode
+`code-src` dan checkpoint tidak berubah, supaya Pertemuan 15 aman.
 **Resep per komponen** (dipakai berulang untuk setiap komponen, jangan
 dihapus saat revisi): kenali, tambahkan dari Palette, atur properti lewat
 panel Properties, lihat baris yang ditulis NetBeans, tulis sendiri lewat kode

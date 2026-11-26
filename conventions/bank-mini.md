@@ -232,11 +232,13 @@ kolom, hgap, vgap)` untuk sub-panel form Matisse (ukuran preferensinya
 independen dari lebar container), jauh lebih stabil untuk form berisi
 banyak label/field/tombol sekaligus.
 
-**Catatan slide Pertemuan 13-14**: slide kedua pertemuan ini generik (form
-pendaftaran mahasiswa, lihat [[slides]]) dan tidak menyebut Bank Mini; kelas
-`BankMiniFrame`, `AddAccountDialog`, dan reorganisasi paket hanya ada di
-jobsheet. Reorganisasi paket tidak lagi dibahas di slide, jadi jobsheet 13
-membukanya dengan kotak "Konsep Singkat: Paket".
+**Catatan slide dan jobsheet Pertemuan 13-14**: slide kedua pertemuan ini
+generik (form pendaftaran mahasiswa, lihat [[slides]]) dan tidak menyebut Bank
+Mini; kelas `BankMiniFrame`, `AddAccountDialog`, dan reorganisasi paket hanya
+ada di jobsheet, sebagai contoh terpandu sebelum mahasiswa membangun layar
+studi kasusnya sendiri (lihat [[jobsheets]]). Reorganisasi paket tidak lagi
+dibahas di slide, jadi jobsheet 13 membukanya dengan kotak "Konsep Singkat:
+Paket".
 
 ## Verifikasi visual GUI tanpa NetBeans/X server
 
