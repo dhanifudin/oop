@@ -1,0 +1,28 @@
+% Page-layout rules for the jobsheet PDFs only (included after header.tex by
+% jobsheets/build.sh). Kept separate because header.tex is also used by other
+% documents whose layout should not change.
+
+% Body text is set ragged right. Long monospace identifiers
+% (InMemoryAccountRepository, method calls) cannot be hyphenated: in
+% justified text TeX either lets them run into the margin (or off the page)
+% or stretches the word spaces of a line very wide. Ragged right moves them to
+% the next line with normal spacing. scripts/check-pdf-layout.py verifies that
+% nothing leaves the margins or overlaps.
+\AtBeginDocument{\raggedright}
+
+% Plain code blocks (``` without a language, e.g. "Output yang diharapkan")
+% use LaTeX's verbatim, which never wraps. Route them through fvextra so long
+% output lines wrap inside the margin like highlighted code does.
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true, breakanywhere=false}
+
+% A short table that starts at the bottom of a page can break so that the next
+% page shows only the repeated header and no rows. Require room for a few
+% lines before any table starts, so short tables move to the next page whole.
+\usepackage{needspace}
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{longtable}{\par\needspace{8\baselineskip}}
+
+% Keep a section heading (## in Markdown) with what follows it, so it is not
+% left alone at the bottom of a page while its table starts on the next one.
+\pretocmd{\subsection}{\par\needspace{12\baselineskip}}{}{\errmessage{could not patch subsection}}
+\pretocmd{\subsubsection}{\par\needspace{8\baselineskip}}{}{\errmessage{could not patch subsubsection}}

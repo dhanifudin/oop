@@ -98,6 +98,29 @@ alat itu untuk PERTAMA KALINYA: Pertemuan 1 (JDK) dan Pertemuan 13 (Maven).
 Jobsheet lanjutan yang memakai alat yang sama tidak mengulang bullet ini,
 supaya section B tidak terasa berulang tiap minggu.
 
+## Tidak boleh ada konten bertumpuk atau keluar margin
+
+`jobsheets/build.sh` menjalankan `scripts/check-pdf-layout.py` setelah build
+dan **gagal** bila ada teks atau gambar yang keluar margin, teks menimpa teks,
+teks menimpa gambar, atau gambar menimpa gambar (permintaan eksplisit
+pengguna: "ensure no overlap content when generate the PDF jobsheets").
+Butuh `pymupdf` (`scripts/setup.sh`; tanpa itu dipakai `uv`, dan di CI
+ketiadaannya dianggap error). Aturan tata letak khusus jobsheet ada di
+`jobsheets/assets/layout.tex`, bukan `header.tex` (header dipakai juga oleh
+dokumen lain):
+
+- **Teks isi rata kiri** (`\raggedright`). Identifier monospace panjang
+  seperti `InMemoryAccountRepository` tidak bisa dipenggal: pada teks rata
+  kanan-kiri ia menembus margin kanan bahkan keluar halaman (12 kasus nyata
+  di 7 jobsheet), dan `\emergencystretch` besar menghilangkan tumpahan tetapi
+  meregangkan jarak antarkata sampai sangat lebar. Jangan kembalikan ke rata
+  kanan-kiri.
+- **Blok kode tanpa bahasa** (mis. "Output yang diharapkan") dibungkus lewat
+  `Verbatim` fvextra; `verbatim` bawaan tidak pernah memotong baris.
+- **Tabel pendek tidak dipecah** di dasar halaman (`needspace` sebelum
+  `longtable`); tanpa ini halaman berikutnya hanya menampilkan ulang judul
+  kolom tanpa baris.
+
 ## Gambar tetap di tempatnya (tidak melayang)
 
 `jobsheets/assets/header.tex` memuat `\usepackage{float}` dan

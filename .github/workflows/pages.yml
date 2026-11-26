@@ -43,7 +43,7 @@ jobs:
       - name: Set up the Python venv used by the rendering scripts
         run: |
           python3 -m venv scripts/.venv
-          scripts/.venv/bin/pip install --quiet --upgrade pip pygments pillow
+          scripts/.venv/bin/pip install --quiet --upgrade pip pygments pillow pymupdf
 
       - name: Build all slide and jobsheet PDFs
         run: ./scripts/render-all.sh

@@ -98,7 +98,7 @@
   disalin ke `slides/assets/screenshots/` dan `jobsheets/assets/screenshots/`
   oleh `scripts/render-screenshots.sh`. Dipakai mulai Pertemuan 13 (fase GUI).
 - `scripts/`:
-  - `setup.sh` (venv + pygments/pillow)
+  - `setup.sh` (venv + pygments/pillow/pymupdf)
   - `render-code.py` + `gen-manifest.py` (cuplikan kode -> gambar, dengan
     highlight baris baru/berubah, satu fungsi `rows_pNN()` per pertemuan)
   - `render-uml.sh` (PlantUML -> PNG, disalin ke `slides/assets/uml/` dan
@@ -115,6 +115,9 @@
     tidak perlu venv; secara sengaja mengecualikan `target/` dan metadata
     IDE seperti `.classpath`/`.project`/`.settings` andai direktori
     checkpoint pernah ikut ter-compile manual saat pengujian lokal)
+  - `check-pdf-layout.py` (ukur setiap halaman PDF jobsheet: konten keluar
+    margin atau bertumpuk menggagalkan build; dipanggil `jobsheets/build.sh`,
+    lihat [[jobsheets]])
   - `pom-template.xml` (kerangka `pom.xml` untuk checkpoint Maven)
   - `gen-pages-index.py` (susun `docs-site/` berisi seluruh PDF slide/
     jobsheet, dek web (`docs-site/slides-html/{id,en}/` plus satu salinan
