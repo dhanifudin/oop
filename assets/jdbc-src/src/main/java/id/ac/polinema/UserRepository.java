@@ -22,7 +22,8 @@ public class UserRepository {
 
     private void createTable() throws SQLException {
         String sql = "CREATE TABLE IF NOT EXISTS users ("
-                + "username TEXT PRIMARY KEY, password_hash TEXT NOT NULL)";
+                + "username VARCHAR(50) PRIMARY KEY, "
+                + "password_hash VARCHAR(64) NOT NULL)";
         try (Connection conn = connect();
                 Statement stmt = conn.createStatement()) {
             stmt.execute(sql);

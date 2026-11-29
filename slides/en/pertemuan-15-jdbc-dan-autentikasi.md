@@ -129,6 +129,7 @@ Saving the registration form's data to a database, then protecting it with a log
 - Basic SQL commands and how to run them from Java through JDBC
 - Saving, reading, updating, and deleting data with `PreparedStatement` and `ResultSet`
 - Showing database data in a `JTable`, and shortening the code with Apache Commons DbUtils
+- Connecting the same code to server databases: MySQL and PostgreSQL
 - A simple login with a hashed password
 
 <div class="tip-box">
@@ -194,15 +195,15 @@ The <code>nim</code> column is the <i>primary key</i>: its value must be unique,
 
 ```sql
 CREATE TABLE IF NOT EXISTS students (
-    nim     TEXT PRIMARY KEY,
-    name    TEXT NOT NULL,
+    nim     VARCHAR(20) PRIMARY KEY,
+    name    VARCHAR(100) NOT NULL,
     year    INTEGER,
-    program TEXT,
-    gender  TEXT
+    program VARCHAR(100),
+    gender  VARCHAR(10)
 )
 ```
 
-`IF NOT EXISTS` makes this command safe to run again and again: the table is created only if it does not exist yet.
+`IF NOT EXISTS` makes this command safe to run again and again. The `VARCHAR` types let the same command work on MySQL and PostgreSQL too.
 
 ---
 
@@ -584,6 +585,95 @@ Calling `run.query(sql, studentList)` runs the `SELECT`; the handler turns the r
 
 ---
 
+## Other Database Engines: MySQL and PostgreSQL
+
+| Item | SQLite | MySQL (and MariaDB) | PostgreSQL |
+|---|---|---|---|
+| Form | one file | a server | a server |
+| Default port | none | `3306` | `5432` |
+| Login | none | user and password | user and password |
+| Commonly used for | practice, single-computer apps | multi-user web applications | multi-user web applications |
+
+<div class="term-box">
+JDBC works the same way: what changes is the driver, the URL, the login, and a small part of the SQL.
+</div>
+
+---
+
+## Dependencies for MySQL and PostgreSQL
+
+| Engine | groupId | artifactId | version |
+|---|---|---|---|
+| SQLite | `org.xerial` | `sqlite-jdbc` | `3.45.1.0` |
+| MySQL, MariaDB | `com.mysql` | `mysql-connector-j` | `26.10.0` |
+| PostgreSQL | `org.postgresql` | `postgresql` | `42.7.15` |
+
+Put the three values into a `<dependency>` as for SQLite. Add the one driver that matches your server. In this test the MySQL driver also connected to MariaDB, the engine shipped with XAMPP.
+
+---
+
+## JDBC URL and Login
+
+| Engine | URL |
+|---|---|
+| SQLite | `jdbc:sqlite:students.db` |
+| MySQL, MariaDB | `jdbc:mysql://localhost:3306/campus` |
+| PostgreSQL | `jdbc:postgresql://localhost:5432/campus` |
+
+Parts of the URL: engine type, server address, port, then database name. For a server, create the database first (`CREATE DATABASE campus;`), and open the connection with `DriverManager.getConnection(url, user, password)`.
+
+---
+
+## Code Example: Same Repository, Different Server
+
+```java
+String url = "jdbc:postgresql://localhost:5432/campus";
+String password = System.getenv("DB_PASSWORD");
+StudentRepository repository =
+        new JdbcStudentRepository(url, "app", password);
+```
+
+`JdbcStudentRepository` has a second constructor for a URL, user, and password. The `insert`, `findAll`, `update`, and `delete` methods do not change: they were tried on MySQL 8.4 and PostgreSQL 17.
+
+---
+
+## SQL That Differs
+
+| Need | SQLite | MySQL, MariaDB | PostgreSQL |
+|---|---|---|---|
+| A `TEXT` primary key | allowed | rejected, use `VARCHAR(20)` | allowed |
+| Save or overwrite | `INSERT OR REPLACE` | `ON DUPLICATE KEY UPDATE` or `REPLACE INTO` | `ON CONFLICT (...) DO UPDATE` |
+
+<div class="warn-box">
+The <code>INSERT OR REPLACE</code> used to save users in Part 4 works only in SQLite. On a server, use that engine's own form.
+</div>
+
+---
+
+## If the Connection Fails
+
+| Cause | MySQL message | PostgreSQL message |
+|---|---|---|
+| server stopped or wrong port | `Communications link failure` | `Connection ... refused` |
+| wrong database name | `Access denied ... to database` | `database "..." does not exist` |
+| wrong password | `Access denied for user` | `password authentication failed` |
+
+<div class="tip-box">
+The message <code>No suitable driver found</code> means the driver dependency was not added or the URL prefix is wrong.
+</div>
+
+---
+
+## Common Mistake: Writing the Password in the Code
+
+<div class="warn-box">
+<b>Wrong:</b> <code>new JdbcStudentRepository(url, "app", "secret")</code>. The password spreads with the code and with the zip file you submit.
+</div>
+
+**Right:** read the password from an environment variable, for example `System.getenv("DB_PASSWORD")`, or from a configuration file that is not shared. Give the application its own database user, not `root` or `postgres`.
+
+---
+
 ## Exercise
 
 ```java
@@ -607,6 +697,7 @@ The row is **already deleted from the database**, but the table still shows it, 
 - `UPDATE` and `DELETE` use `WHERE`; `executeUpdate()` returns the number of changed rows.
 - After the data changes, the table is reloaded with `loadStudents()`; an `SQLException` is shown through `JOptionPane`.
 - DbUtils shortens JDBC code through `QueryRunner` and `ResultSetHandler`.
+- For MySQL or PostgreSQL, change the driver, URL, and login; a small part of the SQL differs.
 
 Next: Part 4 makes sure only legitimate users can open the form.
 
@@ -805,7 +896,7 @@ Hands-on practice for this material is available in the Practicum: Object-Orient
 
 Continue your PBL group's Swing prototype from Meetings 13 and 14.
 
-1. Each member connects their own screen to one SQLite table.
+1. Each member connects their own screen to one SQLite table (MySQL or PostgreSQL is allowed if the PBL product uses it).
 2. The screen can add data, show it in a `JTable`, and update or delete one row.
 3. Every value from the user is sent through a `PreparedStatement` (no joined SQL strings).
 4. An `SQLException` is shown through `JOptionPane`.
@@ -818,4 +909,4 @@ The group adds **one login screen** with a hashed password that opens before the
 
 Submit a runnable NetBeans project (zip), the database file or the table creation commands, a screenshot of every screen, and a list of screen owners. Demonstrate: add data, close the application, open it again.
 
-Criteria: data survives a restart, `PreparedStatement` is used, connections are closed, errors are shown, the login works, and screens are split fairly.
+Criteria: data survives a restart, `PreparedStatement` is used, connections are closed, errors are shown, the database password is not written in the code, the login works, and screens are split fairly.

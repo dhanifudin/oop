@@ -129,6 +129,7 @@ Menyimpan data form pendaftaran ke database, lalu melindunginya dengan login
 - Perintah SQL dasar dan cara menjalankannya dari Java lewat JDBC
 - Menyimpan, membaca, mengubah, dan menghapus data dengan `PreparedStatement` dan `ResultSet`
 - Menampilkan data database pada `JTable`, serta menyederhanakan kode dengan Apache Commons DbUtils
+- Menghubungkan kode yang sama ke database server: MySQL dan PostgreSQL
 - Login sederhana dengan password yang di-hash
 
 <div class="tip-box">
@@ -194,15 +195,15 @@ Kolom <code>nim</code> adalah <i>primary key</i>: nilainya harus unik, sehingga 
 
 ```sql
 CREATE TABLE IF NOT EXISTS students (
-    nim     TEXT PRIMARY KEY,
-    name    TEXT NOT NULL,
+    nim     VARCHAR(20) PRIMARY KEY,
+    name    VARCHAR(100) NOT NULL,
     year    INTEGER,
-    program TEXT,
-    gender  TEXT
+    program VARCHAR(100),
+    gender  VARCHAR(10)
 )
 ```
 
-`IF NOT EXISTS` membuat perintah ini aman dijalankan berulang kali: tabel hanya dibuat bila belum ada.
+`IF NOT EXISTS` membuat perintah ini aman dijalankan berulang kali. Tipe `VARCHAR` membuat perintah yang sama juga diterima MySQL dan PostgreSQL.
 
 ---
 
@@ -584,6 +585,95 @@ Pemanggilan `run.query(sql, studentList)` menjalankan `SELECT`; handler mengubah
 
 ---
 
+## Mesin Database Lain: MySQL dan PostgreSQL
+
+| Hal | SQLite | MySQL (dan MariaDB) | PostgreSQL |
+|---|---|---|---|
+| Bentuk | satu berkas | server | server |
+| Port bawaan | tidak ada | `3306` | `5432` |
+| Login | tidak ada | user dan password | user dan password |
+| Umum dipakai | latihan, aplikasi satu komputer | aplikasi web banyak pengguna | aplikasi web banyak pengguna |
+
+<div class="term-box">
+Cara kerja JDBC tetap sama: yang berganti adalah driver, URL, login, dan sebagian kecil SQL.
+</div>
+
+---
+
+## Dependency untuk MySQL dan PostgreSQL
+
+| Mesin | groupId | artifactId | version |
+|---|---|---|---|
+| SQLite | `org.xerial` | `sqlite-jdbc` | `3.45.1.0` |
+| MySQL, MariaDB | `com.mysql` | `mysql-connector-j` | `26.10.0` |
+| PostgreSQL | `org.postgresql` | `postgresql` | `42.7.15` |
+
+Isikan ketiga nilai ke dalam `<dependency>` seperti pada SQLite. Tambahkan satu driver sesuai server yang dipakai. Driver MySQL pada percobaan ini juga tersambung ke MariaDB, mesin yang dibawa XAMPP.
+
+---
+
+## URL JDBC dan Login
+
+| Mesin | URL |
+|---|---|
+| SQLite | `jdbc:sqlite:students.db` |
+| MySQL, MariaDB | `jdbc:mysql://localhost:3306/campus` |
+| PostgreSQL | `jdbc:postgresql://localhost:5432/campus` |
+
+Bagian URL: jenis mesin, alamat server, port, lalu nama database. Untuk server, database dibuat lebih dulu (`CREATE DATABASE campus;`), dan koneksi dibuka dengan `DriverManager.getConnection(url, user, password)`.
+
+---
+
+## Contoh Kode: Repository yang Sama, Server Berbeda
+
+```java
+String url = "jdbc:postgresql://localhost:5432/campus";
+String password = System.getenv("DB_PASSWORD");
+StudentRepository repository =
+        new JdbcStudentRepository(url, "app", password);
+```
+
+`JdbcStudentRepository` punya constructor kedua untuk URL, user, dan password. Method `insert`, `findAll`, `update`, dan `delete` tidak berubah: sudah dicoba pada MySQL 8.4 dan PostgreSQL 17.
+
+---
+
+## SQL yang Berbeda
+
+| Kebutuhan | SQLite | MySQL, MariaDB | PostgreSQL |
+|---|---|---|---|
+| Primary key bertipe `TEXT` | boleh | ditolak, pakai `VARCHAR(20)` | boleh |
+| Simpan atau timpa | `INSERT OR REPLACE` | `ON DUPLICATE KEY UPDATE` atau `REPLACE INTO` | `ON CONFLICT (...) DO UPDATE` |
+
+<div class="warn-box">
+<code>INSERT OR REPLACE</code> pada penyimpanan pengguna di Bagian 4 hanya berlaku di SQLite. Di server, gunakan bentuk milik mesin tersebut.
+</div>
+
+---
+
+## Jika Gagal Terhubung
+
+| Penyebab | Pesan MySQL | Pesan PostgreSQL |
+|---|---|---|
+| server mati atau port salah | `Communications link failure` | `Connection ... refused` |
+| nama database salah | `Access denied ... to database` | `database "..." does not exist` |
+| password salah | `Access denied for user` | `password authentication failed` |
+
+<div class="tip-box">
+Pesan <code>No suitable driver found</code> berarti dependency driver belum ditambahkan atau awalan URL salah.
+</div>
+
+---
+
+## Kesalahan Umum: Menulis Password di Kode
+
+<div class="warn-box">
+<b>Salah:</b> <code>new JdbcStudentRepository(url, "app", "secret")</code>. Password ikut tersebar bersama kode dan berkas zip yang dikumpulkan.
+</div>
+
+**Benar:** baca password dari environment variable, misalnya `System.getenv("DB_PASSWORD")`, atau dari berkas konfigurasi yang tidak ikut dibagikan. Beri aplikasi user database sendiri, bukan `root` atau `postgres`.
+
+---
+
 ## Latihan
 
 ```java
@@ -607,6 +697,7 @@ Baris **sudah terhapus dari database**, tetapi tabel masih menampilkannya, sebab
 - `UPDATE` dan `DELETE` memakai `WHERE`; `executeUpdate()` mengembalikan jumlah baris yang berubah.
 - Setelah data berubah, tabel dimuat ulang dengan `loadStudents()`; `SQLException` ditampilkan lewat `JOptionPane`.
 - DbUtils menyederhanakan kode JDBC lewat `QueryRunner` dan `ResultSetHandler`.
+- Untuk MySQL atau PostgreSQL, ganti driver, URL, dan login; sebagian kecil SQL berbeda.
 
 Selanjutnya: Bagian 4 memastikan hanya pengguna yang sah yang dapat membuka form.
 
@@ -805,7 +896,7 @@ Latihan pemrograman untuk materi ini tersedia di jobsheet Praktikum Pemrograman 
 
 Lanjutkan prototipe Swing kelompok PBL dari Pertemuan 13 dan 14.
 
-1. Setiap anggota menghubungkan layar miliknya ke satu tabel SQLite.
+1. Setiap anggota menghubungkan layar miliknya ke satu tabel SQLite (boleh MySQL atau PostgreSQL bila produk PBL memakainya).
 2. Layar itu dapat menambah data, menampilkannya di `JTable`, dan mengubah atau menghapus satu baris.
 3. Semua nilai dari pengguna dikirim lewat `PreparedStatement` (tanpa menyambung string SQL).
 4. `SQLException` ditampilkan lewat `JOptionPane`.
@@ -818,4 +909,4 @@ Kelompok menambahkan **satu layar login** dengan password yang di-hash sebelum l
 
 Kumpulkan proyek NetBeans yang bisa dijalankan (zip), berkas database atau perintah pembuat tabel, screenshot tiap layar, dan daftar pemilik layar. Demonstrasikan: tambah data, tutup aplikasi, buka lagi.
 
-Kriteria: data bertahan setelah dibuka ulang, `PreparedStatement` dipakai, koneksi ditutup, error ditampilkan, login benar, dan pembagian layar yang adil.
+Kriteria: data bertahan setelah dibuka ulang, `PreparedStatement` dipakai, koneksi ditutup, error ditampilkan, password database tidak ditulis di kode, login benar, dan pembagian layar yang adil.

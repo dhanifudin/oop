@@ -13,20 +13,34 @@ import java.util.List;
 public class JdbcStudentRepository implements StudentRepository {
 
     private final String url;
+    private final String user;
+    private final String password;
 
+    /** SQLite: one database file, no user and no password. */
     public JdbcStudentRepository(String databasePath) throws SQLException {
-        this.url = "jdbc:sqlite:" + databasePath;
+        this("jdbc:sqlite:" + databasePath, null, null);
+    }
+
+    /** Any engine: a full JDBC URL, plus a user and password for a server. */
+    public JdbcStudentRepository(String url, String user, String password)
+            throws SQLException {
+        this.url = url;
+        this.user = user;
+        this.password = password;
         createTable();
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(url);
+        if (user == null) {
+            return DriverManager.getConnection(url);
+        }
+        return DriverManager.getConnection(url, user, password);
     }
 
     private void createTable() throws SQLException {
         String sql = "CREATE TABLE IF NOT EXISTS students ("
-                + "nim TEXT PRIMARY KEY, name TEXT NOT NULL, "
-                + "year INTEGER, program TEXT, gender TEXT)";
+                + "nim VARCHAR(20) PRIMARY KEY, name VARCHAR(100) NOT NULL, "
+                + "year INTEGER, program VARCHAR(100), gender VARCHAR(10))";
         try (Connection conn = connect();
                 Statement stmt = conn.createStatement()) {
             stmt.execute(sql);

@@ -220,7 +220,14 @@ dulu, DbUtils menyusul**; jangan hapus slide JDBC polos demi DbUtils.
 Peringatan SHA-256 hanya untuk latihan (bcrypt/Argon2/PBKDF2) wajib ada.
 Seluruh cuplikan berasal dari proyek Maven teruji `assets/jdbc-src/` (jalankan
 `mvn -q compile exec:java` di sana setelah mengubah kode slide). Penutup:
-tugas kelompok PBL tahap 3 (dua slide), bukan "Diskusi". Dek ini 61 slide.
+tugas kelompok PBL tahap 3 (dua slide), bukan "Diskusi". Atas permintaan
+pengguna ada tujuh slide **mesin database lain (MySQL/MariaDB dan
+PostgreSQL)** di akhir Bagian 3 (dependency, URL, repository yang sama, SQL
+yang berbeda, pesan gagal terhubung, password tidak di kode); karena itu dek
+ini 68 slide. Tipe tabel memakai `VARCHAR` agar SQL yang sama jalan di ketiga
+mesin. Versi driver, perbedaan SQL, dan pesan error sudah diuji lewat
+`id.ac.polinema.EngineDemo` terhadap server sungguhan (container MySQL 8.4,
+PostgreSQL 17, MariaDB 10.11); uji ulang bila versi diganti.
 
 ## Bahaya tersembunyi di kelas `divider`
 
