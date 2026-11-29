@@ -36,7 +36,7 @@ import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Paints real Swing components into PNG files for the Meeting 13 and 14 slides.
+ * Paints real Swing components into PNG files for the Meeting 13 to 15 slides.
  *
  * Works without an X server: it only paints lightweight components
  * (JPanel and friends) into a BufferedImage in headless mode. A JFrame cannot
@@ -45,13 +45,14 @@ import javax.swing.table.DefaultTableModel;
  * registration-v1/ and registration-v2/.
  *
  * Usage: java -Djava.awt.headless=true ComponentShots.java OUT_DIR
- *        (OUT_DIR gets pertemuan-13/ and pertemuan-14/)
+ *        (OUT_DIR gets pertemuan-13/, pertemuan-14/ and pertemuan-15/)
  */
 public class ComponentShots {
 
     private static final int SCALE = 2;
     private static File out13;
     private static File out14;
+    private static File out15;
 
     public static void main(String[] args) throws Exception {
         System.setProperty("java.awt.headless", "true");
@@ -60,11 +61,14 @@ public class ComponentShots {
         out14 = new File(root, "pertemuan-14");
         out13.mkdirs();
         out14.mkdirs();
+        out15 = new File(root, "pertemuan-15");
+        out15.mkdirs();
         SwingUtilities.invokeAndWait(() -> {
             try {
                 UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
                 part13();
                 part14();
+                part15();
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -368,6 +372,44 @@ public class ComponentShots {
         panel.add(new JLabel(label), c);
         c.gridx = 1;
         panel.add(field, c);
+    }
+
+    // ---------------------------------------------------------------- Meeting 15
+
+    private static void part15() throws Exception {
+        JPanel login = new JPanel(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(6, 8, 6, 8);
+        c.anchor = GridBagConstraints.WEST;
+        // trailing spaces: headless font metrics are a pixel or two short
+        addRow(login, c, 0, "Username: ", new JTextField("admin", 14));
+        addRow(login, c, 1, "Password: ", new JPasswordField("secret123", 14));
+        c.gridy = 2;
+        c.gridx = 1;
+        login.add(new JButton("Login"), c);
+        login.setPreferredSize(new Dimension(300, 140));
+        save(framed("Login", login), out15, "p15-reg-login");
+
+        save(errorDialog("Login failed", "Invalid username or password."),
+                out15, "p15-reg-login-failed");
+
+        DefaultTableModel tm = new DefaultTableModel(
+                new Object[]{"NIM", "Name", "Year", "Program", "Gender"}, 0);
+        tm.addRow(new Object[]{"254107020001", "Nadia Putri", 2025, "Informatics Engineering", "Female"});
+        tm.addRow(new Object[]{"254107020002", "Budi", 2025, "Digital Business", "Male"});
+        JScrollPane scroll = scrollTable(new JTable(tm));
+        scroll.setPreferredSize(new Dimension(520, 80));
+        save(framed("Student Registration", scroll), out15, "p15-reg-table");
+
+        save(errorDialog("Database error", "[SQLITE_CONSTRAINT_PRIMARYKEY] A PRIMARY KEY constraint failed"
+                + " (UNIQUE constraint failed: students.nim)"), out15, "p15-reg-db-error");
+    }
+
+    private static JPanel errorDialog(String title, String message) {
+        JLabel text = new JLabel(message);
+        // padding for the headless font metrics, so the last characters are not clipped
+        text.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 24));
+        return dialog(title, new JOptionPane(text, JOptionPane.ERROR_MESSAGE));
     }
 
     // ---------------------------------------------------------------- helpers

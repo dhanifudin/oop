@@ -209,6 +209,19 @@ kriteria. Hasil hanya prototipe NetBeans yang bisa dijalankan plus screenshot
 tanpa menyebut git. Produk PBL TI Semester 3 berbasis web, jadi prototipe
 Swing-nya hanya layar-layar utama tanpa database dan tanpa logika bisnis.
 
+**Pengecualian sengaja di Pertemuan 15**: mengikuti Pertemuan 13 dan 14, dek
+ini generik tanpa Bank Mini (keputusan pengguna): form pendaftaran mahasiswa
+yang sama kini disimpan ke SQLite dan diberi login. Pembagian sesi **tiga
+database, satu login**: (1) persistensi, SQL, koneksi; (2) `PreparedStatement`,
+`ResultSet`, SQL injection, `StudentRepository`; (3) `UPDATE`/`DELETE`,
+`JTable`, `SQLException`, lalu singkat versi Apache Commons DbUtils (dipakai
+jobsheet); (4) hash password dan `LoginFrame`. **JDBC polos diajarkan lebih
+dulu, DbUtils menyusul**; jangan hapus slide JDBC polos demi DbUtils.
+Peringatan SHA-256 hanya untuk latihan (bcrypt/Argon2/PBKDF2) wajib ada.
+Seluruh cuplikan berasal dari proyek Maven teruji `assets/jdbc-src/` (jalankan
+`mvn -q compile exec:java` di sana setelah mengubah kode slide). Penutup:
+tugas kelompok PBL tahap 3 (dua slide), bukan "Diskusi". Dek ini 61 slide.
+
 ## Bahaya tersembunyi di kelas `divider`
 
 Blok CSS `section.divider h1` mengatur warna putih, tapi aturan global

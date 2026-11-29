@@ -93,6 +93,9 @@
   dikompilasi untuk memastikan cuplikan slide valid. `scripts/render-swing.sh`
   (`make swing-shots`) mengompilasi keduanya lalu menulis PNG ke
   `assets/screenshots/pertemuan-13|14/`; PNG di-commit, tidak dipanggil CI.
+- `assets/jdbc-src/`: proyek Maven kecil (dependency sama dengan jobsheet 15)
+  yang menjadi sumber cuplikan kode slide Pertemuan 15; `Demo` mencetak setiap
+  output yang ditelusuri di slide.
 - `assets/screenshots/pertemuan-NN/*.png`: screenshot GUI asli (bukan hasil
   render dari sumber lain, lihat catatan verifikasi GUI di [[bank-mini]]),
   disalin ke `slides/assets/screenshots/` dan `jobsheets/assets/screenshots/`

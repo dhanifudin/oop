@@ -87,6 +87,18 @@ style: |
     max-width: 100%;
     max-height: 460px;
   }
+  .cols.wide > div:first-child {
+    flex: 2;
+  }
+  .cols.wide > div:last-child {
+    flex: 1;
+  }
+  .cols.wide img {
+    max-height: 480px;
+  }
+  .cols.wide .term-box {
+    margin: 0;
+  }
   .footnote {
     font-size: 0.55em;
     color: #64748b;
@@ -107,16 +119,17 @@ style: |
 
 Pertemuan 15: **Persistensi dengan JDBC dan Mekanisme Autentikasi**
 
-Dari data yang menguap saat aplikasi ditutup menjadi data yang benar-benar tersimpan
+Menyimpan data form pendaftaran ke database, lalu melindunginya dengan login
 
 ---
 
 ## Yang Akan Kamu Pelajari
 
-- Mengapa penyimpanan in-memory kehilangan seluruh datanya setiap aplikasi ditutup, dan bagaimana JDBC mengatasinya
-- Cara Dependency Inversion Principle beraksi lagi: mengganti implementasi penyimpanan tanpa mengubah kode yang memakainya
-- Mengapa aplikasi tanpa mekanisme login adalah risiko nyata, dan bagaimana password semestinya disimpan (di-hash, bukan apa adanya)
-- Penerapan pada Bank Mini: `JdbcAccountRepository`, `JdbcUserRepository`, dan `LoginFrame`
+- Mengapa data form hilang saat aplikasi ditutup, dan bagaimana database menyimpannya
+- Perintah SQL dasar dan cara menjalankannya dari Java lewat JDBC
+- Menyimpan, membaca, mengubah, dan menghapus data dengan `PreparedStatement` dan `ResultSet`
+- Menampilkan data database pada `JTable`, serta menyederhanakan kode dengan Apache Commons DbUtils
+- Login sederhana dengan password yang di-hash
 
 <div class="tip-box">
 Latihan pemrograman untuk materi hari ini tersedia di jobsheet Praktikum Pemrograman Berbasis Objek (RTI253008), Pertemuan 15.
@@ -126,63 +139,89 @@ Latihan pemrograman untuk materi hari ini tersedia di jobsheet Praktikum Pemrogr
 
 ## Peta Sesi Hari Ini
 
-- **Sesi 1 (50')**: Persistensi, data yang bertahan
-- **Sesi 2 (50')**: Autentikasi, siapa yang boleh masuk
-- **Sesi 3 (50')**: Menerapkan JDBC ke Bank Mini
-- **Sesi 4 (50')**: Menerapkan autentikasi ke Bank Mini
+- **Sesi 1 (50')**: Persistensi, SQL, dan koneksi
+- **Sesi 2 (50')**: Menyimpan dan membaca data
+- **Sesi 3 (50')**: Mengubah, menghapus, dan menampilkan data
+- **Sesi 4 (50')**: Login dengan password ter-hash
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 1
-## Persistensi: Data yang Bertahan
+## Persistensi, SQL, dan Koneksi
 
 Sesi 1 dari 4
 
 ---
 
-## Aplikasi yang Lupa Segalanya
+## Form yang Lupa Segalanya
 
-Sebuah aplikasi catatan sederhana menyimpan seluruh datanya di variabel, dalam struktur seperti `ArrayList` atau `HashMap`, selama aplikasi berjalan. Begitu aplikasi ditutup, seluruh isi memori (RAM) dibersihkan oleh sistem operasi, termasuk data yang baru saja dimasukkan pengguna.
+Form pendaftaran dari Pertemuan 14 menyimpan baris di model tabel, yaitu di memori (RAM). Seperti papan tulis, isinya hilang begitu ruangan dirapikan.
 
 <div class="warn-box">
-Menutup aplikasi lalu membukanya kembali membuat seluruh data yang sempat dimasukkan pengguna hilang tanpa jejak, seolah tidak pernah ada.
+Menutup aplikasi lalu membukanya lagi membuat seluruh mahasiswa yang sudah didaftarkan hilang tanpa jejak.
 </div>
 
 ---
 
 ## Mengapa Ini Penting?
 
-Hampir semua aplikasi nyata, dari aplikasi kasir kecil sampai sistem perbankan skala besar, harus mengingat datanya lintas sesi: pengguna menutup laptop, me-restart komputer, atau server aplikasi di-deploy ulang, tanpa mengharapkan data pelanggan ikut hilang. Aplikasi yang datanya menguap setiap restart tidak layak dipakai untuk pekerjaan sungguhan, sebesar apa pun kualitas logika bisnisnya.
+![h:360 Penyimpanan di memori hilang saat aplikasi dimulai ulang, sedangkan database tetap utuh](../assets/illustrations/persistence-restart.svg)
 
 <div class="term-box">
-Persistensi (data yang bertahan melewati siklus hidup satu proses aplikasi) adalah salah satu alasan paling mendasar mengapa hampir setiap aplikasi nyata terhubung ke sebuah database, bukan sekadar menyimpan data di variabel.
+Hampir semua aplikasi nyata harus mengingat datanya lintas sesi. Persistensi berarti data bertahan melewati umur program, biasanya dengan menyimpannya di sebuah database pada disk.
 </div>
 
 ---
 
-## RAM Dibersihkan, Disk Tidak
+## Database, Tabel, Baris, dan Kolom
 
-![h:260 Kontras antara penyimpanan in-memory yang hilang saat restart dan penyimpanan database yang bertahan](../assets/illustrations/persistence-restart.svg)
+Database seperti lemari arsip. Tabel adalah satu laci, baris adalah satu formulir, dan kolom adalah satu isian pada formulir.
+
+| nim | name | year | program | gender |
+|---|---|---|---|---|
+| 254107020001 | Nadia | 2025 | Informatics Engineering | Female |
+| 254107020002 | Budi | 2025 | Digital Business | Male |
 
 <div class="term-box">
-JDBC (Java Database Connectivity) adalah API bawaan Java untuk terhubung ke database relasional lewat perintah SQL. SQLite menyimpan seluruh database dalam satu berkas biasa di disk, sehingga tidak butuh server database terpisah, cocok untuk aplikasi kecil sampai menengah.
+Kolom <code>nim</code> adalah <i>primary key</i>: nilainya harus unik, sehingga tiap mahasiswa dapat dikenali.
 </div>
 
 ---
 
-## Mengelola Dependency Lewat Maven
+## Membuat Tabel students
 
-SQLite bukan bagian dari Java bawaan, ia adalah pustaka (library) pihak ketiga. Pertanyaannya: bagaimana `import org.sqlite...` bisa dipakai, padahal tidak pernah diketik ulang isi kodenya sendiri?
+```sql
+CREATE TABLE IF NOT EXISTS students (
+    nim     TEXT PRIMARY KEY,
+    name    TEXT NOT NULL,
+    year    INTEGER,
+    program TEXT,
+    gender  TEXT
+)
+```
 
-<div class="term-box">
-Proyek Maven mendeklarasikan pustaka yang dibutuhkan sebagai <b>dependency</b> di dalam <code>pom.xml</code>, cukup nama dan nomor versinya. Maven mengunduh pustaka itu (dan seluruh pustaka lain yang dibutuhkannya) dari server pusat bernama <i>Maven Central</i>, lalu menaruhnya di classpath proyek secara otomatis. Tidak ada berkas <code>.jar</code> yang perlu diunduh atau disalin manual.
+`IF NOT EXISTS` membuat perintah ini aman dijalankan berulang kali: tabel hanya dibuat bila belum ada.
+
+---
+
+## Empat Perintah SQL Dasar
+
+| Perintah | Kegunaan | Contoh |
+|---|---|---|
+| `INSERT` | menambah baris | `INSERT INTO students VALUES (...)` |
+| `SELECT` | membaca baris | `SELECT * FROM students` |
+| `UPDATE` | mengubah baris | `UPDATE students SET name = ... WHERE nim = ...` |
+| `DELETE` | menghapus baris | `DELETE FROM students WHERE nim = ...` |
+
+<div class="tip-box">
+Perintah <code>WHERE</code> memilih baris yang dikenai perintah.
 </div>
 
 ---
 
-## Contoh: Mendeklarasikan Dependency
+## SQLite dan Dependency Maven
 
 ```xml
 <dependency>
@@ -192,385 +231,559 @@ Proyek Maven mendeklarasikan pustaka yang dibutuhkan sebagai <b>dependency</b> d
 </dependency>
 ```
 
-Tiga koordinat ini (`groupId`, `artifactId`, `version`) sudah cukup bagi Maven untuk menemukan, mengunduh, dan memasang pustaka SQLite JDBC Driver yang dipakai pertemuan ini.
+SQLite menyimpan database dalam satu berkas, tanpa server. Pustaka JDBC-nya bukan bagian dari Java, sehingga ditambahkan lewat Maven (di NetBeans: **Properties > Libraries > Add Dependency**).
 
 ---
 
-## Apache Commons DbUtils: Menyederhanakan JDBC
+## Rantai JDBC
 
-Menulis `Connection`/`Statement`/`ResultSet` secara manual di setiap method itu berulang dan gampang lupa ditutup, seperti dibahas di slide sebelumnya. Maven memudahkan pemakaian pustaka yang sudah memecahkan masalah ini.
+![h:380 Aplikasi Java membuka Connection, menyiapkan PreparedStatement, mengirimnya ke database, lalu menerima ResultSet atau jumlah baris](../assets/illustrations/jdbc-chain.svg)
 
-<div class="term-box">
-<b>Apache Commons DbUtils</b> adalah pustaka pihak ketiga (dependency Maven kedua di pertemuan ini) yang membungkus pola JDBC berulang lewat kelas <code>QueryRunner</code>: satu pemanggilan method menggantikan seluruh blok <code>Connection</code>/<code>PreparedStatement</code>/<code>try</code>-with-resources.
-</div>
+JDBC adalah API bawaan Java untuk berbicara dengan database lewat perintah SQL.
 
 ---
 
-## Contoh Kode: Koneksi JDBC, Mentah vs Lewat DbUtils
+## Contoh Kode: Membuka Koneksi
 
 ```java
-// JDBC mentah
-try (Connection conn = DriverManager.getConnection(url);
-        PreparedStatement stmt = conn.prepareStatement(sql)) {
-    stmt.setString(1, accountNumber);
-    stmt.executeUpdate();
+String url = "jdbc:sqlite:students.db";
+try (Connection conn = DriverManager.getConnection(url)) {
+    System.out.println("Connected: " + !conn.isClosed());
 }
-
-// Lewat QueryRunner (Apache Commons DbUtils)
-run.update(sql, accountNumber);
 ```
 
-Baris kedua melakukan hal yang PERSIS sama seperti blok pertama: membuka koneksi, menyiapkan `PreparedStatement`, mengisi parameter, mengeksekusinya, lalu menutup semuanya, hanya saja dilakukan di dalam `run.update(...)`.
+Telusuri: alamat `url` menunjuk berkas `students.db` (dibuat bila belum ada), koneksi dibuka, tercetak **Connected: true**, lalu koneksi ditutup otomatis di akhir blok.
 
 ---
 
 ## Kesalahan Umum: Lupa Menutup Koneksi
 
 <div class="warn-box">
-<b>Salah:</b> membuka <code>Connection conn = DriverManager.getConnection(url);</code> tanpa <code>try</code>-with-resources maupun <code>conn.close()</code> manual setelahnya.
+<b>Salah:</b> membuka <code>Connection</code> tanpa <code>try</code>-with-resources dan tanpa <code>close()</code>.
 </div>
 
-**Benar:** setiap `Connection`, `Statement`, dan `ResultSet` wajib ditutup setelah dipakai, sebab masing-masing memegang sumber daya sistem (berkas, memori) yang tidak dilepaskan otomatis. Pola `try (Connection conn = ...; PreparedStatement stmt = ...) { ... }` menutup keduanya otomatis begitu blok selesai. `QueryRunner` yang dibuat dari `DataSource` (bukan dari `Connection` langsung) menghilangkan seluruh kelas bug ini: setiap `run.update(...)`/`run.query(...)` mengambil dan menutup koneksinya sendiri.
+**Benar:** koneksi, statement, dan result set memegang sumber daya sistem. Tuliskan ketiganya di dalam kurung `try (...)`, sehingga ditutup otomatis, termasuk saat terjadi error.
 
 ---
 
 ## Latihan
 
-Sebuah method membuka `Connection` di baris pertama, lalu melakukan beberapa query, TANPA `try`-with-resources maupun `close()` di akhir method.
+Sebuah method membuka `Connection`, menjalankan query, lalu selesai tanpa menutupnya. Method itu dipanggil ribuan kali selama aplikasi berjalan.
 
-Apa risikonya bila method ini dipanggil ribuan kali dalam aplikasi yang berjalan lama? Jelaskan.
+Apa risikonya, dan bagaimana memperbaikinya?
 
 ---
 
 ## Jawaban Latihan
 
-**Kebocoran sumber daya (resource leak).** Setiap pemanggilan membuka koneksi baru yang tidak pernah ditutup, sumber daya sistem yang dipegangnya (soket, berkas database) terus menumpuk. Setelah ribuan pemanggilan, aplikasi bisa kehabisan koneksi yang tersedia atau bahkan menyebabkan seluruh aplikasi berhenti merespons. Perbaikan: bungkus `Connection` dalam `try`-with-resources supaya selalu ditutup otomatis, apa pun yang terjadi di dalam bloknya.
+**Kebocoran sumber daya (resource leak).** Koneksi yang tidak ditutup terus menumpuk sampai aplikasi melambat atau tidak bisa membuka koneksi baru. Perbaikannya: buka `Connection` di dalam `try (...)` supaya selalu ditutup otomatis.
 
 ---
 
 ## Rangkuman Bagian 1
 
-- Data yang hanya disimpan di variabel (RAM) hilang setiap aplikasi ditutup; persistensi berarti data bertahan melewati siklus hidup aplikasi.
-- JDBC menghubungkan Java ke database lewat SQL; SQLite menyimpan seluruh database dalam satu berkas di disk.
-- `Connection`, `Statement`, dan `ResultSet` wajib ditutup setelah dipakai, `try`-with-resources melakukannya otomatis.
+- Data di memori hilang saat aplikasi ditutup; database menyimpannya di disk.
+- Tabel berisi baris dan kolom; `nim` menjadi primary key; empat perintah dasarnya `INSERT`, `SELECT`, `UPDATE`, `DELETE`.
+- JDBC membuka `Connection` ke database, dan koneksi ditutup dengan `try`-with-resources.
 
-Selanjutnya: Bagian 2 membahas autentikasi, cara memastikan hanya pengguna yang sah yang bisa mengakses data yang kini tersimpan.
+Selanjutnya: Bagian 2 menyimpan data mahasiswa dari form dan membacanya kembali.
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 2
-## Autentikasi: Siapa yang Boleh Masuk
+## Menyimpan dan Membaca Data
 
 Sesi 2 dari 4
 
 ---
 
-## Pintu Tanpa Kunci
+## PreparedStatement: Perintah dengan Tempat Kosong
 
-Sebuah aplikasi desktop yang langsung menampilkan seluruh data begitu dijalankan, tanpa pernah menanyakan siapa penggunanya, sama seperti kantor yang pintunya dibiarkan terbuka untuk siapa saja. Siapa pun yang bisa menjalankan programnya otomatis mendapat akses penuh ke seluruh data di dalamnya.
-
-<div class="warn-box">
-Tanpa mekanisme login, tidak ada cara membedakan pengguna yang sah dari siapa pun yang kebetulan bisa menjalankan aplikasinya.
-</div>
-
----
-
-## Mengapa Ini Penting?
-
-Aplikasi bisnis sungguhan, dari sistem kasir sampai perbankan, menyimpan data yang tidak boleh diakses sembarang orang: saldo rekening, riwayat transaksi, data pelanggan. Insiden kebocoran data yang berulang kali muncul di berita nyaris selalu melibatkan sistem yang gagal memverifikasi identitas penggunanya sebelum memberi akses. Login bukan fitur tambahan yang bisa ditunda, melainkan syarat dasar sebuah aplikasi layak disebut aman.
+Seperti formulir dengan isian kosong: perintahnya ditulis dulu, nilainya diisi belakangan.
 
 <div class="term-box">
-Autentikasi (memverifikasi siapa penggunanya) berbeda dari otorisasi (menentukan apa yang boleh dilakukan pengguna itu). Jobsheet ini baru membangun autentikasi; otorisasi bertingkat (mis. teller vs. admin) adalah topik lanjutan yang bisa dikembangkan sebagai proyek mandiri di Pertemuan 16.
+Setiap tanda <code>?</code> adalah tempat kosong, bernomor mulai dari 1. Nilai diisi lewat <code>setString</code> atau <code>setInt</code>, bukan disambung ke teks perintah.
 </div>
 
 ---
 
-## Gerbang Sebelum Data
-
-![h:260 Kontras antara aplikasi tanpa login dan aplikasi dengan gerbang login](../assets/illustrations/login-gate.svg)
-
-<div class="term-box">
-Sebuah <b>login gate</b> memeriksa kredensial (username dan password) SEBELUM mengizinkan akses ke data sungguhan. Tanpa gerbang ini, seluruh data sama saja terbuka untuk siapa pun yang menjalankan aplikasinya.
-</div>
-
----
-
-## Hashing: Fungsi Satu Arah
-
-<div class="warn-box">
-Password tidak boleh disimpan apa adanya (plain text). Password di-hash (diubah lewat fungsi satu arah yang tidak bisa dibalik) sebelum disimpan; saat login, password yang diketik di-hash ulang lalu dibandingkan dengan hash tersimpan.
-</div>
-
-<div class="term-box">
-Fungsi hash mengubah input apa pun menjadi deretan karakter tetap panjangnya, dan MUSTAHIL dibalik untuk mendapatkan kembali input aslinya. Bahkan bila database bocor, penyerang hanya mendapat hash-nya, bukan password asli penggunanya.
-</div>
-
----
-
-## Contoh Kode: Meng-hash Password dengan SHA-256
+## Contoh Kode: Menyiapkan INSERT
 
 ```java
-MessageDigest digest = MessageDigest.getInstance("SHA-256");
-byte[] hashBytes = digest.digest(plainPassword.getBytes("UTF-8"));
-StringBuilder hex = new StringBuilder();
-for (byte b : hashBytes) {
-    hex.append(String.format("%02x", b));
+String sql = "INSERT INTO students VALUES (?, ?, ?, ?, ?)";
+try (Connection conn = connect();
+        PreparedStatement stmt = conn.prepareStatement(sql)) {
+    // isi kelima tanda tanya, lalu jalankan
 }
-return hex.toString();
 ```
 
-Password yang sama selalu menghasilkan hash yang sama persis, tetapi hash-nya sendiri tidak bisa dibalik menjadi password aslinya.
+`connect()` adalah method kecil yang memanggil `DriverManager.getConnection(url)`.
 
 ---
 
-## Kesalahan Umum: Membandingkan Password Polos dengan Hash
+## Contoh Kode: Mengisi dan Menjalankan
+
+```java
+stmt.setString(1, s.getNim());
+stmt.setString(2, s.getName());
+stmt.setInt(3, s.getYear());
+stmt.setString(4, s.getProgram());
+stmt.setString(5, s.getGender());
+stmt.executeUpdate();
+```
+
+`s` adalah objek `Student` yang dibuat dari isian form.
+
+---
+
+## Telusuri: Menyimpan Nadia
+
+1. Nomor 1 sampai 5 diisi: `254107020001`, `Nadia`, `2025`, `Informatics Engineering`, `Female`.
+2. `executeUpdate()` menambah satu baris dan mengembalikan `1`.
+3. Menyimpan NIM yang sama lagi gagal: **A PRIMARY KEY constraint failed**, dilempar sebagai `SQLException`.
+
+---
+
+## Kesalahan Umum: Menyambung String SQL
+
+```java
+String sql = "SELECT * FROM students WHERE name = '"
+        + name + "'";
+```
 
 <div class="warn-box">
-<b>Salah:</b> menulis <code>if (user.getPasswordHash().equals(password))</code>, membandingkan hash yang tersimpan langsung dengan password polos yang baru diketik pengguna.
+<b>Salah:</b> input pengguna menjadi bagian dari perintah, sehingga pengguna dapat mengubah arti perintahnya.
 </div>
 
-**Benar:** password yang baru diketik harus DI-HASH DULU dengan algoritma yang sama, baru dibandingkan dengan hash tersimpan: `user.getPasswordHash().equals(PasswordHasher.hash(password))`. Membandingkan hash dengan teks polos hampir selalu bernilai `false`, bahkan untuk password yang sebenarnya benar.
+---
+
+## Mengapa Ini Penting? SQL Injection
+
+Bila `name` diisi `' OR '1'='1`, perintahnya menjadi:
+
+```sql
+SELECT * FROM students WHERE name = '' OR '1'='1'
+```
+
+Pada percobaan dengan dua baris data, perintah ini mengembalikan **dua baris**: seluruh data terbuka. Dengan `PreparedStatement`, input yang sama hanya diperlakukan sebagai nilai biasa.
+
+---
+
+## Contoh Kode: Membaca Hasil dengan ResultSet
+
+```java
+try (ResultSet rs = stmt.executeQuery()) {
+    while (rs.next()) {
+        students.add(toStudent(rs));
+    }
+}
+```
+
+`ResultSet` seperti penunjuk yang bergerak baris demi baris: `rs.next()` pindah ke baris berikutnya dan bernilai `false` bila habis.
+
+---
+
+## Contoh Kode: Satu Baris Menjadi Satu Student
+
+```java
+return new Student(rs.getString("nim"), rs.getString("name"),
+        rs.getInt("year"), rs.getString("program"),
+        rs.getString("gender"));
+```
+
+Setiap kolom dibaca dengan nama kolomnya. Hasil setelah dua kali simpan: `254107020001 - Nadia` lalu `254107020002 - Budi`.
+
+---
+
+## Satu Interface untuk Penyimpanan
+
+<div class="cols wide">
+<div>
+
+![RegistrationFrame memakai interface StudentRepository yang diimplementasikan JdbcStudentRepository dan DbUtilsStudentRepository](../assets/uml/p15-student-repository.png)
+
+</div>
+<div>
+
+Form hanya mengenal `StudentRepository` (Dependency Inversion, Pertemuan 11).
+
+<div class="term-box">
+Cara penyimpanan dapat diganti, misalnya ke DbUtils, tanpa mengubah form.
+</div>
+
+</div>
+</div>
 
 ---
 
 ## Latihan
 
-Tabel `users` menyimpan `passwordHash` untuk `"nadia"` sebagai hasil `PasswordHasher.hash("rahasia123")`.
+Tabel `students` berisi tiga baris, lalu `findAll()` dijalankan.
 
-Pengguna login dengan username `"nadia"` dan password `"rahasia123"`. Jelaskan langkah yang harus dilakukan kode `LoginFrame` untuk memutuskan apakah login ini berhasil.
+Berapa kali isi looping `while (rs.next())` dijalankan? Apa yang dikembalikan `findAll()` bila tabel kosong?
 
 ---
 
 ## Jawaban Latihan
 
-Kode HARUS meng-hash ulang password yang baru diketik (`PasswordHasher.hash("rahasia123")`), baru membandingkan hasilnya dengan `passwordHash` yang tersimpan di database untuk `"nadia"`. Karena fungsi hash menghasilkan output yang sama persis untuk input yang sama, kedua hash ini akan cocok dan login dinyatakan berhasil, TANPA pernah membandingkan password polosnya secara langsung.
+Isi looping dijalankan **tiga kali**, satu kali per baris, dan `findAll()` mengembalikan daftar berisi tiga `Student`. Bila tabel kosong, `rs.next()` langsung bernilai `false`, looping tidak pernah dijalankan, dan hasilnya daftar kosong (bukan `null`).
 
 ---
 
 ## Rangkuman Bagian 2
 
-- Aplikasi tanpa login gate tidak bisa membedakan pengguna sah dari siapa pun yang menjalankan programnya.
-- Password di-hash (fungsi satu arah) sebelum disimpan; password asli tidak pernah tersimpan sama sekali.
-- Verifikasi login membandingkan hash dengan hash, bukan membandingkan hash dengan password polos.
+- `PreparedStatement` mengisi tanda `?` dengan nilai, sehingga input pengguna tidak dapat mengubah perintah.
+- `executeUpdate()` dipakai untuk menambah data; `executeQuery()` menghasilkan `ResultSet` yang dibaca dengan `while (rs.next())`.
+- `StudentRepository` memisahkan form dari cara penyimpanan.
 
-Selanjutnya: Bagian 3 menerapkan JDBC ke penyimpanan data rekening Bank Mini.
+Selanjutnya: Bagian 3 mengubah dan menghapus data, lalu menampilkannya di `JTable`.
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 3
-## Menerapkan JDBC ke Bank Mini
+## Mengubah, Menghapus, dan Menampilkan
 
 Sesi 3 dari 4
 
 ---
 
-## Mengganti Penyimpanan Tanpa Mengubah Pemakainya
+## Mengapa Ini Penting?
 
-![h:300 AccountRepository sekarang diimplementasikan oleh JdbcAccountRepository, menggantikan versi in-memory](../assets/uml/p15-accountrepository-jdbc.png)
+Data pendaftaran tidak berhenti pada penyimpanan pertama: nama yang salah ketik perlu diperbaiki, dan mahasiswa yang batal perlu dihapus. Layar juga harus menampilkan keadaan database yang sebenarnya.
 
-<div class="tip-box">
-Ini adalah Dependency Inversion Principle (Pertemuan 11) beraksi lagi: <code>Bank</code> hanya bergantung pada interface <code>AccountRepository</code>, sehingga penyimpanan in-memory bisa diganti penyimpanan database hanya dengan menulis implementasi baru, tanpa menyentuh <code>Bank</code> sama sekali.
+<div class="term-box">
+Tabel di layar yang berbeda dari isi database membuat pengguna mengambil keputusan dari data yang sudah usang.
 </div>
 
 ---
 
-## Contoh Kode: JdbcAccountRepository.save()
+## Contoh Kode: Mengubah Data
 
 ```java
-public JdbcAccountRepository(String databasePath) {
-    SQLiteDataSource dataSource = new SQLiteDataSource();
-    dataSource.setUrl("jdbc:sqlite:" + databasePath);
-    this.run = new QueryRunner(dataSource);
-    createTableIfNotExists();
-}
-
-public void save(Account account) {
-    String sql = "INSERT OR REPLACE INTO accounts "
-            + "(account_number, owner_name, balance) VALUES (?, ?, ?)";
-    run.update(sql, account.getAccountNumber(), account.getOwner().getName(), account.getBalance());
-}
+String sql = "UPDATE students SET name = ?, year = ? WHERE nim = ?";
+// ... prepareStatement(sql), lalu:
+stmt.setString(1, s.getName());
+stmt.setInt(2, s.getYear());
+stmt.setString(3, s.getNim());
+return stmt.executeUpdate();
 ```
 
-`QueryRunner` dibuat sekali di constructor dari `SQLiteDataSource`. `INSERT OR REPLACE` menyimpan baris baru, atau menimpa baris lama bila nomor rekeningnya sudah ada; `run.update(...)` yang mengurus koneksi dan parameter-binding-nya.
+`DELETE FROM students WHERE nim = ?` bekerja dengan cara yang sama, dengan satu tanda `?`.
 
 ---
 
-## Bank.saveAccount(): Menyimpan Ulang Setelah Perubahan
+## executeUpdate Mengembalikan Jumlah Baris
 
-Penyimpanan in-memory "menyimpan" perubahan secara otomatis: objek yang diubah di memori adalah objek yang sama persis dengan yang tersimpan di `HashMap`. Penyimpanan JDBC TIDAK bekerja seperti ini, mengubah objek `Account` di memori tidak pernah otomatis mengubah barisnya di database.
+| Perintah | NIM | Hasil |
+|---|---|---|
+| `UPDATE` | `254107020001` (ada) | `1` |
+| `UPDATE` | `999` (tidak ada) | `0` |
+| `DELETE` | `254107020002` (ada) | `1` |
 
-```java
-public void saveAccount(Account account) {
-    repository.save(account);
-}
-```
-
----
-
-## Contoh Kode: Memanggil saveAccount() Setelah Perubahan
-
-```java
-account.deposit(amount);
-bank.saveAccount(account);
-loadAccounts();
-```
-
-`saveAccount(account)` wajib dipanggil ulang setelah setiap `deposit()`, `withdraw()`, atau `processMonthEnd()`, persis di titik yang sama tempat perubahan saldo terjadi.
+<div class="term-box">
+Nilai <code>0</code> bukan error: tidak ada baris yang cocok. Periksa nilainya bila pengguna perlu diberi tahu.
+</div>
 
 ---
 
-## Kesalahan Umum: Lupa Memanggil saveAccount()
+## Kesalahan Umum: Lupa WHERE
 
 <div class="warn-box">
-<b>Salah:</b> memanggil <code>account.deposit(amount);</code> lalu langsung <code>loadAccounts();</code>, tanpa <code>bank.saveAccount(account);</code> di antaranya.
+<b>Salah:</b> menulis <code>DELETE FROM students</code> atau <code>UPDATE students SET year = 2025</code> tanpa <code>WHERE</code>.
 </div>
 
-**Benar:** tanpa `saveAccount(...)`, perubahan saldo hanya terjadi di objek `Account` dalam memori, TIDAK PERNAH tersimpan ke database. `loadAccounts()` kebetulan tetap menampilkan saldo yang benar (sebab membaca dari objek yang sama di memori), sehingga bug ini mudah lolos tanpa disadari, sampai aplikasi ditutup dan dibuka lagi, saldo kembali ke nilai sebelum setoran.
+**Akibatnya:** perintah mengenai **semua** baris: seluruh data terhapus atau berubah sekaligus. Tuliskan `WHERE nim = ?` sebelum menjalankan `UPDATE` atau `DELETE`.
+
+---
+
+## Menampilkan Data pada JTable
+
+```java
+DefaultTableModel model = (DefaultTableModel) studentTable.getModel();
+model.setRowCount(0);
+for (Student s : repository.findAll()) {
+    model.addRow(new Object[]{s.getNim(), s.getName(),
+        s.getYear(), s.getProgram(), s.getGender()});
+}
+```
+
+![w:880 Tabel pendaftaran menampilkan dua mahasiswa dari database](../assets/screenshots/pertemuan-15/p15-reg-table.png)
+
+`loadStudents()` mengosongkan tabel, lalu mengisinya dari database (Pertemuan 14).
+
+---
+
+## Contoh Kode: Tombol Save
+
+```java
+try {
+    repository.insert(student);
+    loadStudents();
+} catch (SQLException e) {
+    showError(e);
+}
+```
+
+Simpan dulu, lalu muat ulang tabel dari database, sehingga yang tampil selalu isi database yang sebenarnya.
+
+---
+
+## Telusuri: Save, Tutup, Buka Lagi
+
+1. Pengguna mengisi form dan menekan **Save**.
+2. `insert` menambah baris ke `students.db`.
+3. `loadStudents()` menampilkan baris baru di tabel.
+4. Aplikasi ditutup, lalu dibuka lagi: constructor memanggil `loadStudents()`, dan baris itu **masih ada**.
+
+---
+
+## Menampilkan Error Database
+
+```java
+private void showError(SQLException e) {
+    JOptionPane.showMessageDialog(this, e.getMessage(),
+            "Database error", JOptionPane.ERROR_MESSAGE);
+}
+```
+
+![w:1000 Dialog Database error saat NIM yang sama disimpan dua kali](../assets/screenshots/pertemuan-15/p15-reg-db-error.png)
+
+`SQLException` wajib ditangani; tampilkan pesannya agar program tidak berhenti paksa.
+
+---
+
+## Lebih Ringkas dengan DbUtils
+
+```java
+run.update("INSERT INTO students VALUES (?, ?, ?, ?, ?)",
+        s.getNim(), s.getName(), s.getYear(),
+        s.getProgram(), s.getGender());
+```
+
+Apache Commons DbUtils (dependency `commons-dbutils` 1.8.1) membuka koneksi, mengisi `?`, menjalankan, dan menutupnya dalam satu pemanggilan `QueryRunner`.
+
+---
+
+## DbUtils: Membaca Data
+
+```java
+ResultSetHandler<List<Student>> studentList = rs -> {
+    List<Student> students = new ArrayList<>();
+    while (rs.next()) {
+        students.add(JdbcStudentRepository.toStudent(rs));
+    }
+    return students;
+};
+```
+
+Pemanggilan `run.query(sql, studentList)` menjalankan `SELECT`; handler mengubah baris menjadi daftar `Student`.
 
 ---
 
 ## Latihan
 
-Pengguna menyetor Rp 50.000 ke `SavingsAccount` A001, tabel langsung menampilkan saldo baru yang benar. Namun baris `bank.saveAccount(account);` ternyata terlewat ditulis di kode `depositButtonActionPerformed`.
+```java
+int row = studentTable.getSelectedRow();
+String nim = (String) studentTable.getValueAt(row, 0);
+repository.delete(nim);
+```
 
-Apa yang terjadi pada saldo A001 setelah aplikasi ditutup lalu dibuka kembali? Jelaskan.
+Kode tombol **Remove** ini tidak memanggil `loadStudents()`. Apa yang terlihat di tabel, dan apa isi database?
 
 ---
 
 ## Jawaban Latihan
 
-**Saldo kembali ke nilai SEBELUM setoran Rp 50.000.** Setoran hanya mengubah objek `Account` di memori, dan `loadAccounts()` membaca dari objek yang sama sehingga tabel sempat menampilkan saldo yang "benar". Tetapi tanpa `saveAccount(...)`, baris di database tidak pernah diperbarui; begitu aplikasi ditutup, objek di memori hilang, dan saat dibuka kembali data dimuat ulang dari database yang masih menyimpan saldo lama.
+Baris **sudah terhapus dari database**, tetapi tabel masih menampilkannya, sebab tabel tidak membaca ulang database. Tambahkan `loadStudents();` setelah `repository.delete(nim);`. Pastikan juga tombol hanya aktif saat sebuah baris dipilih (Pertemuan 14).
 
 ---
 
 ## Rangkuman Bagian 3
 
-- `AccountRepository` kini diimplementasikan `JdbcAccountRepository`, menyimpan data ke berkas `bankmini.db`, tanpa mengubah `Bank` sama sekali (Dependency Inversion Principle).
-- Penyimpanan JDBC tidak otomatis tersinkron dengan objek di memori; `Bank.saveAccount(...)` wajib dipanggil ulang setelah setiap perubahan.
-- Lupa memanggil `saveAccount(...)` adalah bug yang mudah lolos, sebab tampilannya tetap benar sampai aplikasi benar-benar ditutup dan dibuka kembali.
+- `UPDATE` dan `DELETE` memakai `WHERE`; `executeUpdate()` mengembalikan jumlah baris yang berubah.
+- Setelah data berubah, tabel dimuat ulang dengan `loadStudents()`; `SQLException` ditampilkan lewat `JOptionPane`.
+- DbUtils menyederhanakan kode JDBC lewat `QueryRunner` dan `ResultSetHandler`.
 
-Selanjutnya: Bagian 4 menerapkan pola yang sama untuk autentikasi pengguna.
+Selanjutnya: Bagian 4 memastikan hanya pengguna yang sah yang dapat membuka form.
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 4
-## Menerapkan Autentikasi ke Bank Mini
+## Login dengan Password Ter-hash
 
 Sesi 4 dari 4
 
 ---
 
-## Pola yang Sama, Diterapkan Lagi
+## Mengapa Ini Penting?
 
-![h:300 UserRepository diimplementasikan oleh InMemoryUserRepository dan JdbcUserRepository, persis pola AccountRepository](../assets/uml/p15-userrepository-auth.png)
+![h:360 Tanpa login siapa pun mendapat akses penuh, sedangkan gerbang login memeriksa username dan password lebih dulu](../assets/illustrations/login-gate.svg)
 
 <div class="term-box">
-<code>UserRepository</code> mengikuti bentuk persis sama dengan <code>AccountRepository</code>: satu interface, satu implementasi in-memory sebagai preview, satu implementasi JDBC untuk penyimpanan sungguhan. Begitu sebuah pola desain dikuasai, ia bisa dipakai berulang untuk kebutuhan yang berbeda.
+<b>Autentikasi</b> memastikan siapa penggunanya. <b>Otorisasi</b> menentukan apa yang boleh dilakukannya. Hari ini kita membangun autentikasi.
 </div>
 
 ---
 
-## Contoh Kode: JdbcUserRepository.findByUsername()
+## Hashing: Fungsi Satu Arah
+
+Seperti membuat jus: buah dapat diubah menjadi jus, tetapi jus tidak dapat diubah kembali menjadi buah.
+
+<div class="term-box">
+Password tidak disimpan apa adanya. Yang disimpan adalah <i>hash</i>-nya: deretan karakter hasil fungsi satu arah. Saat login, password yang diketik di-hash lagi lalu dibandingkan.
+</div>
+
+---
+
+## Contoh Kode: PasswordHasher
 
 ```java
-public User findByUsername(String username) {
-    String sql = "SELECT * FROM users WHERE username = ?";
-    return run.query(sql, new UserHandler(), username);
+MessageDigest digest = MessageDigest.getInstance("SHA-256");
+byte[] bytes = digest.digest(password.getBytes(StandardCharsets.UTF_8));
+StringBuilder hex = new StringBuilder();
+for (byte b : bytes) {
+    hex.append(String.format("%02x", b));
+}
+return hex.toString();
+```
+
+<div class="warn-box">
+SHA-256 hanya untuk latihan. Aplikasi sungguhan memakai bcrypt, Argon2, atau PBKDF2 yang lambat dan memakai salt.
+</div>
+
+---
+
+## Telusuri: Menyimpan Pengguna admin
+
+1. `users.save("admin", "secret123")` dipanggil.
+2. `PasswordHasher.hash("secret123")` menghasilkan teks yang diawali `fcf730b6d95236ec`.
+3. Tabel `users` menyimpan `admin` dan hash itu, **bukan** `secret123`.
+4. Password yang sama selalu menghasilkan hash yang sama.
+
+---
+
+## Contoh Kode: Mencari Pengguna
+
+```java
+stmt.setString(1, username);
+try (ResultSet rs = stmt.executeQuery()) {
+    if (rs.next()) {
+        return new User(rs.getString("username"),
+                rs.getString("password_hash"));
+    }
+    return null;
 }
 ```
 
-`QueryRunner` yang sama dari Bagian 3 dipakai lagi di sini; `UserHandler` adalah `ResultSetHandler` kecil yang mengubah satu baris hasil query menjadi objek `User`, pola yang PERSIS sama dengan `AccountHandler` pada `JdbcAccountRepository`.
+Perintahnya `SELECT * FROM users WHERE username = ?`. Bila username tidak ada, hasilnya `null`.
 
 ---
 
-## LoginFrame: Gerbang Sebelum BankMiniFrame
+## LoginFrame
 
-![h:220 Jendela LoginFrame kosong sebelum diisi](../assets/screenshots/pertemuan-15/p15-login-screen.png)
+<div class="cols">
+<div>
 
-`Main.java` kini menjalankan `LoginFrame` lebih dulu, bukan langsung membuka `BankMiniFrame`, memakai pola `dispose()` + `new NamaFrame().setVisible(true)` dari Pertemuan 13. `BankMiniFrame` baru terbuka setelah kredensial yang dimasukkan cocok dengan data yang tersimpan di tabel `users`.
+![Form login dengan username dan password yang tersamarkan](../assets/screenshots/pertemuan-15/p15-reg-login.png)
 
----
+</div>
+<div>
 
-## Contoh Kode: loginButtonActionPerformed
+Password memakai `JPasswordField` (Pertemuan 13), sehingga ketikan tersamar.
 
 ```java
-User user = userRepository.findByUsername(username);
-if (user == null || !user.getPasswordHash().equals(PasswordHasher.hash(password))) {
-    JOptionPane.showMessageDialog(this,
-            "Invalid username or password.",
+String password = new String(
+        passwordField.getPassword());
+```
+
+</div>
+</div>
+
+---
+
+## Contoh Kode: Memeriksa Login
+
+```java
+User user = users.findByUsername(username);
+if (user == null
+        || !user.getPasswordHash().equals(PasswordHasher.hash(password))) {
+    JOptionPane.showMessageDialog(this, "Invalid username or password.",
             "Login failed", JOptionPane.ERROR_MESSAGE);
     passwordField.setText("");
     return;
 }
-dispose();
-new BankMiniFrame().setVisible(true);
 ```
 
+Pengguna tidak ditemukan dan password salah ditangani sama.
+
 ---
 
-## Login Gagal, Password Dikosongkan
+## Contoh Kode: Membuka Form Pendaftaran
 
-![h:200 Dialog galat setelah mencoba login dengan password salah](../assets/screenshots/pertemuan-15/p15-login-failed.png)
+```java
+dispose();
+new RegistrationFrame().setVisible(true);
+```
 
-`user == null` (username tidak ditemukan) dan password yang salah ditangani lewat pengecekan yang SAMA, keduanya menampilkan pesan generik "Invalid username or password.", tidak membocorkan mana yang sebenarnya salah.
+Baris ini hanya tercapai bila pemeriksaan sebelumnya lolos: jendela login ditutup, lalu form pendaftaran dibuka.
 
-<div class="warn-box">
-SHA-256 polos di jobsheet ini murni penyederhanaan untuk latihan. Sistem produksi memakai algoritma yang dirancang khusus untuk password, seperti bcrypt, Argon2, atau PBKDF2.
+<div class="term-box">
+<code>dispose()</code> menutup jendela yang sedang aktif dan melepas sumber dayanya.
 </div>
 
 ---
 
-## Kesalahan Umum: Pesan Galat yang Membocorkan Informasi
+## Kesalahan Umum: Membandingkan Password Polos
 
 <div class="warn-box">
-<b>Salah:</b> menampilkan pesan berbeda untuk "username tidak ditemukan" dan "password salah", mis. <code>"Username not found"</code> vs <code>"Wrong password"</code>.
+<b>Salah:</b> <code>user.getPasswordHash().equals(password)</code> membandingkan hash dengan password yang diketik.
 </div>
 
-**Benar:** kode `LoginFrame` yang sebenarnya sengaja menampilkan pesan generik yang SAMA untuk keduanya, `"Invalid username or password."`. Pesan yang berbeda membocorkan informasi ke penyerang: mereka jadi tahu username mana yang valid, tinggal menebak passwordnya saja.
+**Benar:** hash dulu password yang diketik, baru bandingkan: `user.getPasswordHash().equals(PasswordHasher.hash(password))`. Perbandingan yang salah hampir selalu bernilai `false`, bahkan untuk password yang benar.
 
 ---
 
-## Alur Aplikasi Bank Mini Secara Utuh
+## Alur Aplikasi
 
-![h:340 Main.java menjalankan LoginFrame, kredensial tidak valid menampilkan dialog dan tetap di LoginFrame, kredensial valid membuka BankMiniFrame dengan form dan dialog aksinya](../assets/illustrations/application-flow.svg)
+![h:370 main membuka LoginFrame; bila cocok RegistrationFrame terbuka, bila tidak muncul dialog dan kembali ke login](../assets/illustrations/registration-login-flow.svg)
 
-Inilah bentuk lengkap alur navigasi antar jendela yang dibangun sejak Pertemuan 13: satu jendela aktif pada satu waktu, berpindah lewat `dispose()` + `new NamaFrame().setVisible(true)`, dengan gerbang login sebagai pemeriksaan sebelum jendela utama boleh diakses.
+Pesan error dibuat sama untuk username salah dan password salah, agar tidak membocorkan username mana yang terdaftar.
 
 ---
 
 ## Latihan
 
-Pengguna mencoba login dengan username `"admin"` yang TIDAK ADA di tabel `users`.
+Pengguna `admin` terdaftar dengan password `secret123`. Seseorang mengetik username `admin` dan password `Secret123` (huruf S kapital).
 
-Apa yang dikembalikan `userRepository.findByUsername("admin")`, dan pesan apa yang ditampilkan ke pengguna? Jelaskan mengapa pesannya dibuat seperti itu.
+Apa yang dikembalikan pemeriksaan login, dan pesan apa yang tampil?
 
 ---
 
 ## Jawaban Latihan
 
-`findByUsername("admin")` mengembalikan `null`, sebab tidak ada baris dengan username tersebut. Pengecekan `user == null || ...` bernilai `true` (short-circuit, bagian setelah `||` tidak perlu dievaluasi), sehingga dialog "Invalid username or password." ditampilkan, PERSIS pesan yang sama seandainya usernya ada tetapi passwordnya salah. Pesan generik ini sengaja dipakai supaya penyerang tidak bisa membedakan "username salah" dari "password salah".
+Login **ditolak**. `Secret123` berbeda dari `secret123`, sehingga hash-nya pun berbeda. Dialog **Invalid username or password.** tampil, kolom password dikosongkan, dan jendela login tetap terbuka.
 
 ---
 
 ## Rangkuman Bagian 4
 
-- `UserRepository` mengikuti pola persis `AccountRepository`: satu interface, implementasi in-memory dan JDBC.
-- `LoginFrame` memeriksa kredensial lewat `PasswordHasher.hash(...)` sebelum membuka `BankMiniFrame`.
-- Pesan galat login sengaja dibuat generik, tidak membedakan "username salah" dari "password salah", supaya tidak membocorkan informasi ke penyerang.
+- Login memeriksa identitas sebelum data dapat diakses.
+- Yang disimpan hanya hash; login membandingkan hash dengan hash.
+- Pesan error dibuat umum, dan SHA-256 di sini hanya untuk latihan.
 
 ---
 
 ## Rangkuman Pertemuan 15
 
-- Persistensi berarti data bertahan melewati siklus hidup aplikasi; JDBC menghubungkan Java ke database, `Connection`/`Statement`/`ResultSet` wajib ditutup setelah dipakai.
-- Autentikasi memverifikasi identitas pengguna sebelum memberi akses; password disimpan sebagai hash satu arah, tidak pernah apa adanya.
-- Bank Mini menerapkan keduanya: `JdbcAccountRepository` menggantikan penyimpanan in-memory tanpa mengubah `Bank`, dan `LoginFrame` menjadi gerbang sebelum `BankMiniFrame` terbuka.
+- Data disimpan di database lewat JDBC: `Connection`, `PreparedStatement`, `ResultSet`, ditutup dengan `try`-with-resources.
+- Form memanggil repository untuk simpan, ubah, hapus, dan muat ulang tabel; DbUtils menyingkat kodenya.
+- Login membandingkan hash password, tidak pernah menyimpan password asli.
 
 ---
 
@@ -578,16 +791,31 @@ Apa yang dikembalikan `userRepository.findByUsername("admin")`, dan pesan apa ya
 
 # Referensi
 
-Deitel, *Java How to Program*, bab JDBC, Security
+Deitel, *Java How to Program*, bab JDBC dan Security
 
-Oracle Java Tutorials: ["JDBC Basics"](https://docs.oracle.com/javase/tutorial/jdbc/basics/index.html), ["MessageDigest Class"](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html)
+Oracle Java Tutorials: ["JDBC Basics"](https://docs.oracle.com/javase/tutorial/jdbc/basics/index.html), ["Using Prepared Statements"](https://docs.oracle.com/javase/tutorial/jdbc/basics/prepared.html)
 
-Apache Commons: ["DbUtils: JDBC Utility Component"](https://commons.apache.org/proper/commons-dbutils/)
+Apache Commons: ["DbUtils"](https://commons.apache.org/proper/commons-dbutils/)
 
 Latihan pemrograman untuk materi ini tersedia di jobsheet Praktikum Pemrograman Berbasis Objek (RTI253008), Pertemuan 15
 
 ---
 
-## Diskusi
+## Tugas Kelompok Tahap 3: Layar Terhubung ke Database
 
-`seedSampleAccountsIfEmpty()` dan `seedDefaultUserIfEmpty()` sama-sama memeriksa lebih dulu apakah tabelnya masih kosong sebelum menambahkan data contoh. Jelaskan dengan kata-katamu sendiri: apa yang akan terjadi pada data rekening dan kredensial pengguna apabila pengecekan itu dihapus dan data contoh langsung ditambahkan tanpa syarat setiap aplikasi dijalankan? Kaitkan jawabanmu dengan konsep persistensi yang baru dipelajari.
+Lanjutkan prototipe Swing kelompok PBL dari Pertemuan 13 dan 14.
+
+1. Setiap anggota menghubungkan layar miliknya ke satu tabel SQLite.
+2. Layar itu dapat menambah data, menampilkannya di `JTable`, dan mengubah atau menghapus satu baris.
+3. Semua nilai dari pengguna dikirim lewat `PreparedStatement` (tanpa menyambung string SQL).
+4. `SQLException` ditampilkan lewat `JOptionPane`.
+
+---
+
+## Tugas Tahap 3: Login, Pengumpulan, dan Penilaian
+
+Kelompok menambahkan **satu layar login** dengan password yang di-hash sebelum layar utama terbuka.
+
+Kumpulkan proyek NetBeans yang bisa dijalankan (zip), berkas database atau perintah pembuat tabel, screenshot tiap layar, dan daftar pemilik layar. Demonstrasikan: tambah data, tutup aplikasi, buka lagi.
+
+Kriteria: data bertahan setelah dibuka ulang, `PreparedStatement` dipakai, koneksi ditutup, error ditampilkan, login benar, dan pembagian layar yang adil.

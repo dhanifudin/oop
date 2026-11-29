@@ -240,6 +240,10 @@ studi kasusnya sendiri (lihat [[jobsheets]]). Reorganisasi paket tidak lagi
 dibahas di slide, jadi jobsheet 13 membukanya dengan kotak "Konsep Singkat:
 Paket".
 
+**Slide Pertemuan 15** juga generik (form pendaftaran, lihat [[slides]]);
+`JdbcAccountRepository`, `JdbcUserRepository`, dan `LoginFrame` versi Bank
+Mini hanya ada di jobsheet 15, yang tidak berubah.
+
 ## Verifikasi visual GUI tanpa NetBeans/X server
 
 Teknik ditemukan dan terbukti bekerja di lingkungan ini:

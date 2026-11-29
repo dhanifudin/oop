@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" font-family="'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1d4ed8" flood-opacity="0.16"/>
+    </filter>
+    <marker id="arrowBlue8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrowGreen8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <g filter="url(#softShadow)">
+    <rect x="20" y="110" width="170" height="110" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect x="250" y="110" width="170" height="110" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect x="480" y="110" width="230" height="110" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <rect x="770" y="90" width="170" height="150" rx="12" fill="#f1f5f9" stroke="#334155" stroke-width="2.2"/>
+  </g>
+  <text x="105" y="160" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Java app</text>
+  <text x="105" y="190" text-anchor="middle" font-size="16" fill="#64748b">your class</text>
+
+  <text x="335" y="160" text-anchor="middle" font-size="22" font-weight="700" fill="#1d4ed8">Connection</text>
+  <text x="335" y="190" text-anchor="middle" font-size="16" fill="#64748b">the open line</text>
+
+  <text x="595" y="160" text-anchor="middle" font-size="22" font-weight="700" fill="#1d4ed8">PreparedStatement</text>
+  <text x="595" y="190" text-anchor="middle" font-size="16" fill="#64748b">the SQL command with ?</text>
+
+  <text x="855" y="140" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Database</text>
+  <text x="855" y="170" text-anchor="middle" font-size="16" fill="#64748b">students.db</text>
+  <text x="855" y="205" text-anchor="middle" font-size="16" fill="#64748b">one file on disk</text>
+
+  <path d="M195,165 L243,165" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue8)"/>
+  <path d="M425,165 L473,165" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue8)"/>
+  <path d="M715,165 L763,165" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrowBlue8)"/>
+  <text x="480" y="75" text-anchor="middle" font-size="17" fill="#1d4ed8">1 connect      2 prepare      3 execute</text>
+
+  <path d="M855,246 L855,300 L105,300 L105,228" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#arrowGreen8)"/>
+  <text x="480" y="332" text-anchor="middle" font-size="17" fill="#166534">4 ResultSet (SELECT) or number of changed rows (INSERT, UPDATE, DELETE)</text>
+</svg>

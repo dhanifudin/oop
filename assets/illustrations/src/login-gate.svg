@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" font-family="'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 362" font-family="'Helvetica Neue', Arial, sans-serif">
   <defs>
     <marker id="arrowRedGate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
@@ -19,7 +19,7 @@
   <text x="245" y="132" font-size="14.8" fill="#dc2626">no check</text>
 
   <rect x="90" y="155" width="220" height="90" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
-  <text x="200" y="185" text-anchor="middle" font-size="18.2" fill="#dc2626" font-weight="700">Full Account Access</text>
+  <text x="200" y="185" text-anchor="middle" font-size="18.2" fill="#dc2626" font-weight="700">Full Data Access</text>
   <text x="200" y="212" text-anchor="middle" font-size="15.8" fill="#dc2626">no identity checked</text>
   <text x="200" y="232" text-anchor="middle" font-size="15.8" fill="#dc2626">before reaching it</text>
 
@@ -40,8 +40,8 @@
   <text x="640" y="222" font-size="14.8" fill="#16a34a">only if valid</text>
 
   <rect x="480" y="240" width="240" height="75" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
-  <text x="600" y="266" text-anchor="middle" font-size="18.2" fill="#16a34a" font-weight="700">Full Account Access</text>
+  <text x="600" y="266" text-anchor="middle" font-size="18.2" fill="#16a34a" font-weight="700">Full Data Access</text>
   <text x="600" y="292" text-anchor="middle" font-size="15.8" fill="#16a34a">granted only after login</text>
 
-  <text x="400" y="330" text-anchor="middle" font-size="18.9" fill="#64748b" font-weight="600">a login gate makes sure only verified users reach real data</text>
+  <text x="400" y="350" text-anchor="middle" font-size="18.9" fill="#64748b" font-weight="600">a login gate makes sure only verified users reach real data</text>
 </svg>

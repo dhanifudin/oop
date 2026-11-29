@@ -1,0 +1,24 @@
+@startuml p15-student-repository
+scale 2
+!include _common.iuml
+hide circle
+hide empty members
+
+class RegistrationFrame {
+  - repository : StudentRepository
+}
+
+interface StudentRepository <<interface>> {
+  + insert(student : Student)
+  + findAll() : List<Student>
+  + update(student : Student) : int
+  + delete(nim : String) : int
+}
+
+class JdbcStudentRepository
+class DbUtilsStudentRepository
+
+RegistrationFrame --> StudentRepository : uses
+StudentRepository <|.. JdbcStudentRepository
+StudentRepository <|.. DbUtilsStudentRepository
+@enduml

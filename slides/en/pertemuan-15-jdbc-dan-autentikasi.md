@@ -87,6 +87,18 @@ style: |
     max-width: 100%;
     max-height: 460px;
   }
+  .cols.wide > div:first-child {
+    flex: 2;
+  }
+  .cols.wide > div:last-child {
+    flex: 1;
+  }
+  .cols.wide img {
+    max-height: 480px;
+  }
+  .cols.wide .term-box {
+    margin: 0;
+  }
   .footnote {
     font-size: 0.55em;
     color: #64748b;
@@ -107,16 +119,17 @@ style: |
 
 Meeting 15: **Persistence with JDBC and an Authentication Mechanism**
 
-From data that evaporates when the application closes to data that genuinely stays stored
+Saving the registration form's data to a database, then protecting it with a login
 
 ---
 
 ## What You Will Learn
 
-- Why in-memory storage loses all of its data every time the application closes, and how JDBC solves this
-- How the Dependency Inversion Principle acts again: swapping a storage implementation without changing the code that uses it
-- Why an application with no login mechanism is a genuine risk, and how a password should actually be stored (hashed, not as-is)
-- Application to Bank Mini: `JdbcAccountRepository`, `JdbcUserRepository`, and `LoginFrame`
+- Why the form's data disappears when the application closes, and how a database keeps it
+- Basic SQL commands and how to run them from Java through JDBC
+- Saving, reading, updating, and deleting data with `PreparedStatement` and `ResultSet`
+- Showing database data in a `JTable`, and shortening the code with Apache Commons DbUtils
+- A simple login with a hashed password
 
 <div class="tip-box">
 Programming exercises for today's material are available in the Practicum: Object-Oriented Programming jobsheet (RTI253008), Meeting 15.
@@ -126,63 +139,89 @@ Programming exercises for today's material are available in the Practicum: Objec
 
 ## Today's Session Map
 
-- **Session 1 (50')**: Persistence, data that endures
-- **Session 2 (50')**: Authentication, who is allowed in
-- **Session 3 (50')**: Applying JDBC to Bank Mini
-- **Session 4 (50')**: Applying authentication to Bank Mini
+- **Session 1 (50')**: Persistence, SQL, and connecting
+- **Session 2 (50')**: Saving and reading data
+- **Session 3 (50')**: Updating, deleting, and displaying data
+- **Session 4 (50')**: Login with a hashed password
 
 ---
 
 <!-- _class: divider -->
 
 # Part 1
-## Persistence: Data That Endures
+## Persistence, SQL, and Connecting
 
 Session 1 of 4
 
 ---
 
-## An Application That Forgets Everything
+## A Form That Forgets Everything
 
-A simple note-taking application stores all of its data in variables, in a structure such as `ArrayList` or `HashMap`, while the application runs. The moment the application closes, the entire contents of memory (RAM) are cleared by the operating system, including data the user just entered.
+The registration form from Meeting 14 keeps its rows in the table model, which lives in memory (RAM). Like a whiteboard, its content is gone once the room is cleared.
 
 <div class="warn-box">
-Closing an application and reopening it makes all the data the user entered vanish without a trace, as if it had never existed.
+Closing the application and opening it again makes every registered student disappear without a trace.
 </div>
 
 ---
 
 ## Why Does This Matter?
 
-Nearly every real application, from a small point-of-sale app to a large-scale banking system, must remember its data across sessions: a user closes their laptop, restarts their computer, or an application server gets redeployed, all without expecting customer data to disappear along with it. An application whose data evaporates on every restart is not fit for real work, no matter how good the quality of its business logic.
+![h:360 Storage in memory is lost when the application restarts, while a database stays intact](../assets/illustrations/persistence-restart.svg)
 
 <div class="term-box">
-Persistence (data that endures beyond one application process's lifecycle) is one of the most fundamental reasons nearly every real application is connected to a database, rather than merely storing data in a variable.
+Almost every real application must remember its data across sessions. Persistence means data survives longer than the program, usually by storing it in a database on disk.
 </div>
 
 ---
 
-## RAM Is Cleared, Disk Is Not
+## Database, Table, Row, and Column
 
-![h:260 Contrast between in-memory storage lost on restart and database storage that endures](../assets/illustrations/persistence-restart.svg)
+A database is like a filing cabinet. A table is one drawer, a row is one form, and a column is one field on the form.
+
+| nim | name | year | program | gender |
+|---|---|---|---|---|
+| 254107020001 | Nadia | 2025 | Informatics Engineering | Female |
+| 254107020002 | Budi | 2025 | Digital Business | Male |
 
 <div class="term-box">
-JDBC (Java Database Connectivity) is Java's built-in API for connecting to a relational database through SQL commands. SQLite stores an entire database in a single ordinary file on disk, so it needs no separate database server, fitting a small to medium application.
+The <code>nim</code> column is the <i>primary key</i>: its value must be unique, so each student can be identified.
 </div>
 
 ---
 
-## Managing a Dependency Through Maven
+## Creating the students Table
 
-SQLite is not part of Java itself; it is a third-party library. The question is: how can `import org.sqlite...` be used, when its code was never typed out by hand?
+```sql
+CREATE TABLE IF NOT EXISTS students (
+    nim     TEXT PRIMARY KEY,
+    name    TEXT NOT NULL,
+    year    INTEGER,
+    program TEXT,
+    gender  TEXT
+)
+```
 
-<div class="term-box">
-A Maven project declares the library it needs as a <b>dependency</b> inside <code>pom.xml</code>, just its name and version number. Maven downloads that library (and every other library it needs) from a central server called <i>Maven Central</i>, then places it on the project's classpath automatically. No <code>.jar</code> file needs to be downloaded or copied manually.
+`IF NOT EXISTS` makes this command safe to run again and again: the table is created only if it does not exist yet.
+
+---
+
+## The Four Basic SQL Commands
+
+| Command | Use | Example |
+|---|---|---|
+| `INSERT` | add a row | `INSERT INTO students VALUES (...)` |
+| `SELECT` | read rows | `SELECT * FROM students` |
+| `UPDATE` | change rows | `UPDATE students SET name = ... WHERE nim = ...` |
+| `DELETE` | remove rows | `DELETE FROM students WHERE nim = ...` |
+
+<div class="tip-box">
+The <code>WHERE</code> clause chooses which rows a command affects.
 </div>
 
 ---
 
-## Example: Declaring a Dependency
+## SQLite and the Maven Dependency
 
 ```xml
 <dependency>
@@ -192,385 +231,559 @@ A Maven project declares the library it needs as a <b>dependency</b> inside <cod
 </dependency>
 ```
 
-These three coordinates (`groupId`, `artifactId`, `version`) are already enough for Maven to find, download, and install the SQLite JDBC Driver used this meeting.
+SQLite keeps a database in one file, with no server. Its JDBC library is not part of Java, so it is added through Maven (in NetBeans: **Properties > Libraries > Add Dependency**).
 
 ---
 
-## Apache Commons DbUtils: Simplifying JDBC
+## The JDBC Chain
 
-Writing `Connection`/`Statement`/`ResultSet` manually in every method is repetitive and easy to forget to close, as discussed on the previous slide. Maven makes it easy to use a library that already solves this problem.
+![h:380 A Java application opens a Connection, prepares a PreparedStatement, sends it to the database, then receives a ResultSet or a row count](../assets/illustrations/jdbc-chain.svg)
 
-<div class="term-box">
-<b>Apache Commons DbUtils</b> is a third-party library (this meeting's second Maven dependency) that wraps the repetitive JDBC pattern through the <code>QueryRunner</code> class: one method call replaces an entire <code>Connection</code>/<code>PreparedStatement</code>/<code>try</code>-with-resources block.
-</div>
+JDBC is Java's built-in API for talking to a database through SQL commands.
 
 ---
 
-## Code Example: JDBC Connection, Raw vs Through DbUtils
+## Code Example: Opening a Connection
 
 ```java
-// Raw JDBC
-try (Connection conn = DriverManager.getConnection(url);
-        PreparedStatement stmt = conn.prepareStatement(sql)) {
-    stmt.setString(1, accountNumber);
-    stmt.executeUpdate();
+String url = "jdbc:sqlite:students.db";
+try (Connection conn = DriverManager.getConnection(url)) {
+    System.out.println("Connected: " + !conn.isClosed());
 }
-
-// Through QueryRunner (Apache Commons DbUtils)
-run.update(sql, accountNumber);
 ```
 
-The second line does EXACTLY the same thing as the first block: opening a connection, preparing a `PreparedStatement`, filling in a parameter, executing it, then closing everything, just done inside `run.update(...)`.
+Trace it: the `url` points to the file `students.db` (created if missing), the connection opens, **Connected: true** is printed, then the connection closes automatically at the end of the block.
 
 ---
 
-## Common Mistake: Forgetting to Close a Connection
+## Common Mistake: Forgetting to Close the Connection
 
 <div class="warn-box">
-<b>Wrong:</b> opening <code>Connection conn = DriverManager.getConnection(url);</code> with neither <code>try</code>-with-resources nor a manual <code>conn.close()</code> afterward.
+<b>Wrong:</b> opening a <code>Connection</code> without <code>try</code>-with-resources and without <code>close()</code>.
 </div>
 
-**Right:** every `Connection`, `Statement`, and `ResultSet` must be closed after use, since each one holds a system resource (a file, memory) that is not released automatically. The pattern `try (Connection conn = ...; PreparedStatement stmt = ...) { ... }` closes both automatically once the block finishes. A `QueryRunner` built from a `DataSource` (not directly from a `Connection`) removes this entire class of bug: every `run.update(...)`/`run.query(...)` fetches and closes its own connection.
+**Right:** connections, statements, and result sets hold system resources. Declare all three inside the `try (...)` parentheses so they close automatically, even when an error occurs.
 
 ---
 
 ## Exercise
 
-A method opens a `Connection` on its first line, then runs several queries, with NEITHER `try`-with-resources nor a `close()` at the end of the method.
+A method opens a `Connection`, runs a query, then finishes without closing it. The method is called thousands of times while the application runs.
 
-What is the risk if this method is called thousands of times in a long-running application? Explain.
+What is the risk, and how is it fixed?
 
 ---
 
 ## Exercise Answer
 
-**A resource leak.** Every call opens a new connection that is never closed, and the system resource it holds (a socket, a database file) keeps piling up. After thousands of calls, the application can run out of available connections, or even cause the whole application to stop responding. Fix: wrap the `Connection` in `try`-with-resources so it always closes automatically, whatever happens inside the block.
+**A resource leak.** Connections that are never closed pile up until the application slows down or cannot open new connections. The fix: open the `Connection` inside `try (...)` so it is always closed automatically.
 
 ---
 
 ## Part 1 Summary
 
-- Data stored only in a variable (RAM) is lost every time the application closes; persistence means data endures beyond the application's lifecycle.
-- JDBC connects Java to a database through SQL; SQLite stores an entire database in a single file on disk.
-- `Connection`, `Statement`, and `ResultSet` must be closed after use; `try`-with-resources does this automatically.
+- Data in memory is lost when the application closes; a database keeps it on disk.
+- A table has rows and columns; `nim` is the primary key; the four basic commands are `INSERT`, `SELECT`, `UPDATE`, `DELETE`.
+- JDBC opens a `Connection` to the database, and `try`-with-resources closes it.
 
-Next: Part 2 covers authentication, how to ensure only a legitimate user can access data that is now genuinely stored.
+Next: Part 2 saves the student data from the form and reads it back.
 
 ---
 
 <!-- _class: divider -->
 
 # Part 2
-## Authentication: Who Is Allowed In
+## Saving and Reading Data
 
 Session 2 of 4
 
 ---
 
-## A Door With No Lock
+## PreparedStatement: A Command with Blanks
 
-A desktop application that immediately displays all of its data the moment it runs, never asking who its user is, is like an office whose door is left open for anyone. Whoever can run the program automatically gets full access to all the data inside it.
-
-<div class="warn-box">
-Without a login mechanism, there is no way to tell a legitimate user apart from anyone who merely happens to be able to run the application.
-</div>
-
----
-
-## Why Does This Matter?
-
-A real business application, from a point-of-sale system to banking, stores data that should not be accessible to just anyone: account balances, transaction history, customer data. A data breach incident that repeatedly makes the news nearly always involves a system that failed to verify its user's identity before granting access. A login is not an optional feature that can be postponed, but a basic requirement for an application to be called secure at all.
+Like a form with blank fields: the command is written first and the values are filled in later.
 
 <div class="term-box">
-Authentication (verifying who a user is) differs from authorization (deciding what that user is allowed to do). This jobsheet only builds authentication; tiered authorization (e.g. teller vs. admin) is a follow-on topic that can be developed as an independent project in Meeting 16.
+Each <code>?</code> is a blank, numbered from 1. Values are filled in through <code>setString</code> or <code>setInt</code>, never joined into the command text.
 </div>
 
 ---
 
-## A Gate Before the Data
-
-![h:260 Contrast between an application with no login and an application with a login gate](../assets/illustrations/login-gate.svg)
-
-<div class="term-box">
-A <b>login gate</b> checks credentials (username and password) BEFORE allowing access to the real data. Without this gate, all the data is equally open to whoever runs the application.
-</div>
-
----
-
-## Hashing: A One-Way Function
-
-<div class="warn-box">
-A password must never be stored as-is (plain text). A password is hashed (transformed through a one-way function that cannot be reversed) before being stored; at login, the typed password is hashed again and compared with the stored hash.
-</div>
-
-<div class="term-box">
-A hash function turns any input into a fixed-length string of characters, and it is IMPOSSIBLE to reverse to recover the original input. Even if the database leaks, an attacker only gets the hash, not the user's actual password.
-</div>
-
----
-
-## Code Example: Hashing a Password with SHA-256
+## Code Example: Preparing an INSERT
 
 ```java
-MessageDigest digest = MessageDigest.getInstance("SHA-256");
-byte[] hashBytes = digest.digest(plainPassword.getBytes("UTF-8"));
-StringBuilder hex = new StringBuilder();
-for (byte b : hashBytes) {
-    hex.append(String.format("%02x", b));
+String sql = "INSERT INTO students VALUES (?, ?, ?, ?, ?)";
+try (Connection conn = connect();
+        PreparedStatement stmt = conn.prepareStatement(sql)) {
+    // fill the five question marks, then execute
 }
-return hex.toString();
 ```
 
-The same password always produces the exact same hash, but the hash itself cannot be reversed back into the original password.
+`connect()` is a small method that calls `DriverManager.getConnection(url)`.
 
 ---
 
-## Common Mistake: Comparing a Plain Password to a Hash
+## Code Example: Filling and Executing
+
+```java
+stmt.setString(1, s.getNim());
+stmt.setString(2, s.getName());
+stmt.setInt(3, s.getYear());
+stmt.setString(4, s.getProgram());
+stmt.setString(5, s.getGender());
+stmt.executeUpdate();
+```
+
+`s` is a `Student` object built from the form's input.
+
+---
+
+## Trace It: Saving Nadia
+
+1. Numbers 1 to 5 are filled with: `254107020001`, `Nadia`, `2025`, `Informatics Engineering`, `Female`.
+2. `executeUpdate()` adds one row and returns `1`.
+3. Saving the same NIM again fails: **A PRIMARY KEY constraint failed**, thrown as an `SQLException`.
+
+---
+
+## Common Mistake: Joining SQL Strings
+
+```java
+String sql = "SELECT * FROM students WHERE name = '"
+        + name + "'";
+```
 
 <div class="warn-box">
-<b>Wrong:</b> writing <code>if (user.getPasswordHash().equals(password))</code>, comparing a stored hash directly with the plain password the user just typed.
+<b>Wrong:</b> the user's input becomes part of the command, so the user can change what the command means.
 </div>
 
-**Right:** the newly typed password must be HASHED FIRST with the same algorithm, then compared with the stored hash: `user.getPasswordHash().equals(PasswordHasher.hash(password))`. Comparing a hash with plain text is almost always `false`, even for a genuinely correct password.
+---
+
+## Why Does This Matter? SQL Injection
+
+If `name` is filled with `' OR '1'='1`, the command becomes:
+
+```sql
+SELECT * FROM students WHERE name = '' OR '1'='1'
+```
+
+In a test with two rows, this command returns **two rows**: all the data is exposed. With a `PreparedStatement`, the same input is treated as an ordinary value.
+
+---
+
+## Code Example: Reading Results with ResultSet
+
+```java
+try (ResultSet rs = stmt.executeQuery()) {
+    while (rs.next()) {
+        students.add(toStudent(rs));
+    }
+}
+```
+
+A `ResultSet` is like a pointer that moves row by row: `rs.next()` moves to the next row and is `false` when there are no more.
+
+---
+
+## Code Example: One Row Becomes One Student
+
+```java
+return new Student(rs.getString("nim"), rs.getString("name"),
+        rs.getInt("year"), rs.getString("program"),
+        rs.getString("gender"));
+```
+
+Each column is read by its name. The result after two saves: `254107020001 - Nadia`, then `254107020002 - Budi`.
+
+---
+
+## One Interface for Storage
+
+<div class="cols wide">
+<div>
+
+![RegistrationFrame uses the StudentRepository interface implemented by JdbcStudentRepository and DbUtilsStudentRepository](../assets/uml/p15-student-repository.png)
+
+</div>
+<div>
+
+The form only knows `StudentRepository` (Dependency Inversion, Meeting 11).
+
+<div class="term-box">
+The way data is stored can be replaced, for example with DbUtils, without changing the form.
+</div>
+
+</div>
+</div>
 
 ---
 
 ## Exercise
 
-The `users` table stores `passwordHash` for `"nadia"` as the result of `PasswordHasher.hash("rahasia123")`.
+The `students` table has three rows, then `findAll()` runs.
 
-A user logs in with username `"nadia"` and password `"rahasia123"`. Explain the steps the `LoginFrame` code must take to decide whether this login succeeds.
+How many times does the body of the `while (rs.next())` loop run? What does `findAll()` return if the table is empty?
 
 ---
 
 ## Exercise Answer
 
-The code MUST hash the newly typed password again (`PasswordHasher.hash("rahasia123")`), then compare the result with the `passwordHash` stored in the database for `"nadia"`. Since a hash function produces the exact same output for the same input, these two hashes will match and the login is declared successful, WITHOUT ever comparing the plain passwords directly.
+The loop body runs **three times**, once per row, and `findAll()` returns a list of three `Student` objects. If the table is empty, `rs.next()` is `false` at once, the loop never runs, and the result is an empty list (not `null`).
 
 ---
 
 ## Part 2 Summary
 
-- An application with no login gate cannot tell a legitimate user apart from anyone who runs the program.
-- A password is hashed (a one-way function) before being stored; the original password is never stored at all.
-- Login verification compares hash with hash, not hash with plain password.
+- `PreparedStatement` fills the `?` marks with values, so user input cannot change the command.
+- `executeUpdate()` is used to add data; `executeQuery()` produces a `ResultSet` read with `while (rs.next())`.
+- `StudentRepository` separates the form from the way data is stored.
 
-Next: Part 3 applies JDBC to Bank Mini's account data storage.
+Next: Part 3 updates and deletes data, then displays it in a `JTable`.
 
 ---
 
 <!-- _class: divider -->
 
 # Part 3
-## Applying JDBC to Bank Mini
+## Updating, Deleting, and Displaying
 
 Session 3 of 4
 
 ---
 
-## Swapping Storage Without Changing Its User
+## Why Does This Matter?
 
-![h:300 AccountRepository now implemented by JdbcAccountRepository, replacing the in-memory version](../assets/uml/p15-accountrepository-jdbc.png)
+Registration data does not stop at the first save: a mistyped name must be corrected, and a student who withdraws must be removed. The screen must also show the real state of the database.
 
-<div class="tip-box">
-This is the Dependency Inversion Principle (Meeting 11) acting again: <code>Bank</code> only depends on the <code>AccountRepository</code> interface, so in-memory storage can be replaced with database storage just by writing a new implementation, without touching <code>Bank</code> at all.
+<div class="term-box">
+A table on screen that differs from the database makes users decide on data that is already out of date.
 </div>
 
 ---
 
-## Code Example: JdbcAccountRepository.save()
+## Code Example: Updating Data
 
 ```java
-public JdbcAccountRepository(String databasePath) {
-    SQLiteDataSource dataSource = new SQLiteDataSource();
-    dataSource.setUrl("jdbc:sqlite:" + databasePath);
-    this.run = new QueryRunner(dataSource);
-    createTableIfNotExists();
-}
-
-public void save(Account account) {
-    String sql = "INSERT OR REPLACE INTO accounts "
-            + "(account_number, owner_name, balance) VALUES (?, ?, ?)";
-    run.update(sql, account.getAccountNumber(), account.getOwner().getName(), account.getBalance());
-}
+String sql = "UPDATE students SET name = ?, year = ? WHERE nim = ?";
+// ... prepareStatement(sql), then:
+stmt.setString(1, s.getName());
+stmt.setInt(2, s.getYear());
+stmt.setString(3, s.getNim());
+return stmt.executeUpdate();
 ```
 
-`QueryRunner` is built once in the constructor from `SQLiteDataSource`. `INSERT OR REPLACE` saves a new row, or overwrites an old row if that account number already exists; `run.update(...)` handles the connection and parameter binding.
+`DELETE FROM students WHERE nim = ?` works the same way, with one `?`.
 
 ---
 
-## Bank.saveAccount(): Saving Again After a Change
+## executeUpdate Returns the Number of Rows
 
-In-memory storage "saves" a change automatically: the object changed in memory is the exact same object stored in the `HashMap`. JDBC storage does NOT work this way; changing an `Account` object in memory never automatically changes its row in the database.
+| Command | NIM | Result |
+|---|---|---|
+| `UPDATE` | `254107020001` (exists) | `1` |
+| `UPDATE` | `999` (does not exist) | `0` |
+| `DELETE` | `254107020002` (exists) | `1` |
 
-```java
-public void saveAccount(Account account) {
-    repository.save(account);
-}
-```
-
----
-
-## Code Example: Calling saveAccount() After a Change
-
-```java
-account.deposit(amount);
-bank.saveAccount(account);
-loadAccounts();
-```
-
-`saveAccount(account)` must be called again after every `deposit()`, `withdraw()`, or `processMonthEnd()`, at the exact same point where the balance change happens.
+<div class="term-box">
+A <code>0</code> is not an error: no row matched. Check the value if the user needs to be told.
+</div>
 
 ---
 
-## Common Mistake: Forgetting to Call saveAccount()
+## Common Mistake: Forgetting WHERE
 
 <div class="warn-box">
-<b>Wrong:</b> calling <code>account.deposit(amount);</code> then immediately <code>loadAccounts();</code>, with no <code>bank.saveAccount(account);</code> in between.
+<b>Wrong:</b> writing <code>DELETE FROM students</code> or <code>UPDATE students SET year = 2025</code> without <code>WHERE</code>.
 </div>
 
-**Right:** without `saveAccount(...)`, the balance change only happens to the `Account` object in memory, and is NEVER saved to the database. `loadAccounts()` happens to still display the correct balance (since it reads from that same object in memory), so this bug easily slips by unnoticed, until the application closes and reopens, and the balance reverts to its value before the deposit.
+**Result:** the command affects **every** row: all data is deleted or changed at once. Write `WHERE nim = ?` before running an `UPDATE` or a `DELETE`.
+
+---
+
+## Showing Data in a JTable
+
+```java
+DefaultTableModel model = (DefaultTableModel) studentTable.getModel();
+model.setRowCount(0);
+for (Student s : repository.findAll()) {
+    model.addRow(new Object[]{s.getNim(), s.getName(),
+        s.getYear(), s.getProgram(), s.getGender()});
+}
+```
+
+![w:880 The registration table showing two students from the database](../assets/screenshots/pertemuan-15/p15-reg-table.png)
+
+`loadStudents()` empties the table, then fills it from the database (Meeting 14).
+
+---
+
+## Code Example: The Save Button
+
+```java
+try {
+    repository.insert(student);
+    loadStudents();
+} catch (SQLException e) {
+    showError(e);
+}
+```
+
+Save first, then reload the table from the database, so the screen always shows what the database really holds.
+
+---
+
+## Trace It: Save, Close, Open Again
+
+1. The user fills in the form and presses **Save**.
+2. `insert` adds a row to `students.db`.
+3. `loadStudents()` shows the new row in the table.
+4. The application is closed and opened again: the constructor calls `loadStudents()`, and the row is **still there**.
+
+---
+
+## Showing a Database Error
+
+```java
+private void showError(SQLException e) {
+    JOptionPane.showMessageDialog(this, e.getMessage(),
+            "Database error", JOptionPane.ERROR_MESSAGE);
+}
+```
+
+![w:1000 A Database error dialog when the same NIM is saved twice](../assets/screenshots/pertemuan-15/p15-reg-db-error.png)
+
+An `SQLException` must be handled; show its message so the program does not crash.
+
+---
+
+## Shorter with DbUtils
+
+```java
+run.update("INSERT INTO students VALUES (?, ?, ?, ?, ?)",
+        s.getNim(), s.getName(), s.getYear(),
+        s.getProgram(), s.getGender());
+```
+
+Apache Commons DbUtils (dependency `commons-dbutils` 1.8.1) opens a connection, fills the `?` marks, executes, and closes it all in a single `QueryRunner` call.
+
+---
+
+## DbUtils: Reading Data
+
+```java
+ResultSetHandler<List<Student>> studentList = rs -> {
+    List<Student> students = new ArrayList<>();
+    while (rs.next()) {
+        students.add(JdbcStudentRepository.toStudent(rs));
+    }
+    return students;
+};
+```
+
+Calling `run.query(sql, studentList)` runs the `SELECT`; the handler turns the rows into a list of `Student` objects.
 
 ---
 
 ## Exercise
 
-A user deposits Rp 50,000 into `SavingsAccount` A001, and the table immediately shows the correct new balance. However, the line `bank.saveAccount(account);` turns out to have been left out of the `depositButtonActionPerformed` code.
+```java
+int row = studentTable.getSelectedRow();
+String nim = (String) studentTable.getValueAt(row, 0);
+repository.delete(nim);
+```
 
-What happens to A001's balance after the application is closed and reopened? Explain.
+This **Remove** button code does not call `loadStudents()`. What does the table show, and what does the database hold?
 
 ---
 
 ## Exercise Answer
 
-**The balance reverts to its value BEFORE the Rp 50,000 deposit.** The deposit only changes the `Account` object in memory, and `loadAccounts()` reads from that same object, so the table briefly shows the "correct" balance. But without `saveAccount(...)`, the database row is never updated; once the application closes, the object in memory is lost, and when reopened, the data is reloaded from the database, which still holds the old balance.
+The row is **already deleted from the database**, but the table still shows it, because the table does not read the database again. Add `loadStudents();` after `repository.delete(nim);`. Also make sure the button is enabled only when a row is selected (Meeting 14).
 
 ---
 
 ## Part 3 Summary
 
-- `AccountRepository` is now implemented by `JdbcAccountRepository`, saving data to the file `bankmini.db`, with no change to `Bank` at all (Dependency Inversion Principle).
-- JDBC storage is not automatically synced with the object in memory; `Bank.saveAccount(...)` must be called again after every change.
-- Forgetting to call `saveAccount(...)` is a bug that easily slips by, since the display stays correct until the application is genuinely closed and reopened.
+- `UPDATE` and `DELETE` use `WHERE`; `executeUpdate()` returns the number of changed rows.
+- After the data changes, the table is reloaded with `loadStudents()`; an `SQLException` is shown through `JOptionPane`.
+- DbUtils shortens JDBC code through `QueryRunner` and `ResultSetHandler`.
 
-Next: Part 4 applies the same pattern to user authentication.
+Next: Part 4 makes sure only legitimate users can open the form.
 
 ---
 
 <!-- _class: divider -->
 
 # Part 4
-## Applying Authentication to Bank Mini
+## Login with a Hashed Password
 
 Session 4 of 4
 
 ---
 
-## The Same Pattern, Applied Again
+## Why Does This Matter?
 
-![h:300 UserRepository implemented by InMemoryUserRepository and JdbcUserRepository, exactly the AccountRepository pattern](../assets/uml/p15-userrepository-auth.png)
+![h:360 Without a login anyone gets full access, while a login gate checks the username and password first](../assets/illustrations/login-gate.svg)
 
 <div class="term-box">
-<code>UserRepository</code> follows the exact same shape as <code>AccountRepository</code>: one interface, one in-memory implementation as a preview, one JDBC implementation for real storage. Once a design pattern is mastered, it can be reused for a different need.
+<b>Authentication</b> confirms who the user is. <b>Authorization</b> decides what the user may do. Today we build authentication.
 </div>
 
 ---
 
-## Code Example: JdbcUserRepository.findByUsername()
+## Hashing: A One-Way Function
+
+Like making juice: fruit can be turned into juice, but juice cannot be turned back into fruit.
+
+<div class="term-box">
+A password is not stored as it is. What is stored is its <i>hash</i>: a string produced by a one-way function. At login, the typed password is hashed again and compared.
+</div>
+
+---
+
+## Code Example: PasswordHasher
 
 ```java
-public User findByUsername(String username) {
-    String sql = "SELECT * FROM users WHERE username = ?";
-    return run.query(sql, new UserHandler(), username);
+MessageDigest digest = MessageDigest.getInstance("SHA-256");
+byte[] bytes = digest.digest(password.getBytes(StandardCharsets.UTF_8));
+StringBuilder hex = new StringBuilder();
+for (byte b : bytes) {
+    hex.append(String.format("%02x", b));
+}
+return hex.toString();
+```
+
+<div class="warn-box">
+SHA-256 is for practice only. Real applications use bcrypt, Argon2, or PBKDF2, which are slow and use a salt.
+</div>
+
+---
+
+## Trace It: Saving the admin User
+
+1. `users.save("admin", "secret123")` is called.
+2. `PasswordHasher.hash("secret123")` produces text that starts with `fcf730b6d95236ec`.
+3. The `users` table stores `admin` and that hash, **not** `secret123`.
+4. The same password always produces the same hash.
+
+---
+
+## Code Example: Finding a User
+
+```java
+stmt.setString(1, username);
+try (ResultSet rs = stmt.executeQuery()) {
+    if (rs.next()) {
+        return new User(rs.getString("username"),
+                rs.getString("password_hash"));
+    }
+    return null;
 }
 ```
 
-The same `QueryRunner` from Part 3 is used again here; `UserHandler` is a small `ResultSetHandler` that turns one query result row into a `User` object, EXACTLY the same pattern as `AccountHandler` in `JdbcAccountRepository`.
+The command is `SELECT * FROM users WHERE username = ?`. If the username does not exist, the result is `null`.
 
 ---
 
-## LoginFrame: A Gate Before BankMiniFrame
+## LoginFrame
 
-![h:220 An empty LoginFrame window before being filled in](../assets/screenshots/pertemuan-15/p15-login-screen.png)
+<div class="cols">
+<div>
 
-`Main.java` now runs `LoginFrame` first, instead of opening `BankMiniFrame` directly, using the `dispose()` + `new SomeFrame().setVisible(true)` pattern from Meeting 13. `BankMiniFrame` only opens once the entered credentials match data stored in the `users` table.
+![A login form with a username and a masked password](../assets/screenshots/pertemuan-15/p15-reg-login.png)
 
----
+</div>
+<div>
 
-## Code Example: loginButtonActionPerformed
+The password uses a `JPasswordField` (Meeting 13), so typing is masked.
 
 ```java
-User user = userRepository.findByUsername(username);
-if (user == null || !user.getPasswordHash().equals(PasswordHasher.hash(password))) {
-    JOptionPane.showMessageDialog(this,
-            "Invalid username or password.",
+String password = new String(
+        passwordField.getPassword());
+```
+
+</div>
+</div>
+
+---
+
+## Code Example: Checking the Login
+
+```java
+User user = users.findByUsername(username);
+if (user == null
+        || !user.getPasswordHash().equals(PasswordHasher.hash(password))) {
+    JOptionPane.showMessageDialog(this, "Invalid username or password.",
             "Login failed", JOptionPane.ERROR_MESSAGE);
     passwordField.setText("");
     return;
 }
-dispose();
-new BankMiniFrame().setVisible(true);
 ```
 
+A user that is not found and a wrong password are handled the same way.
+
 ---
 
-## Login Fails, Password Cleared
+## Code Example: Opening the Registration Form
 
-![h:200 An error dialog after attempting a login with the wrong password](../assets/screenshots/pertemuan-15/p15-login-failed.png)
+```java
+dispose();
+new RegistrationFrame().setVisible(true);
+```
 
-`user == null` (username not found) and a wrong password are handled through the SAME check, both displaying the generic message "Invalid username or password.", never revealing which one was actually wrong.
+These lines are reached only when the check before them passes: the login window closes, then the registration form opens.
 
-<div class="warn-box">
-Plain SHA-256 in this jobsheet is purely a simplification for practice. A production system uses an algorithm specifically designed for passwords, such as bcrypt, Argon2, or PBKDF2.
+<div class="term-box">
+<code>dispose()</code> closes the active window and releases its resources.
 </div>
 
 ---
 
-## Common Mistake: An Error Message That Leaks Information
+## Common Mistake: Comparing the Plain Password
 
 <div class="warn-box">
-<b>Wrong:</b> displaying a different message for "username not found" and "wrong password", e.g. <code>"Username not found"</code> vs <code>"Wrong password"</code>.
+<b>Wrong:</b> <code>user.getPasswordHash().equals(password)</code> compares a hash with the typed password.
 </div>
 
-**Right:** the actual `LoginFrame` code deliberately displays the SAME generic message for both, `"Invalid username or password."`. A different message leaks information to an attacker: they would then know which username is valid, needing only to guess the password.
+**Right:** hash the typed password first, then compare: `user.getPasswordHash().equals(PasswordHasher.hash(password))`. The wrong comparison is almost always `false`, even for the correct password.
 
 ---
 
-## The Complete Bank Mini Application Flow
+## The Application Flow
 
-![h:340 Main.java runs LoginFrame, invalid credentials show a dialog and stay on LoginFrame, valid credentials open BankMiniFrame with its forms and action dialogs](../assets/illustrations/application-flow.svg)
+![h:370 main opens LoginFrame; a match opens RegistrationFrame, otherwise a dialog appears and returns to the login](../assets/illustrations/registration-login-flow.svg)
 
-This is the complete shape of the window navigation flow built since Meeting 13: one active window at a time, switching through `dispose()` + `new SomeFrame().setVisible(true)`, with a login gate as the check before the main window may be accessed.
+The error message is the same for a wrong username and a wrong password, so it does not reveal which usernames are registered.
 
 ---
 
 ## Exercise
 
-A user tries to log in with username `"admin"`, which does NOT EXIST in the `users` table.
+The user `admin` is registered with the password `secret123`. Someone types the username `admin` and the password `Secret123` (capital S).
 
-What does `userRepository.findByUsername("admin")` return, and what message is displayed to the user? Explain why the message is designed that way.
+What does the login check return, and which message appears?
 
 ---
 
 ## Exercise Answer
 
-`findByUsername("admin")` returns `null`, since there is no row with that username. The check `user == null || ...` evaluates to `true` (short-circuit, the part after `||` does not need to be evaluated), so the "Invalid username or password." dialog is displayed, the EXACT SAME message as if the username existed but the password were wrong. This generic message is deliberately used so an attacker cannot tell "wrong username" apart from "wrong password".
+The login is **rejected**. `Secret123` differs from `secret123`, so the hashes differ too. The dialog **Invalid username or password.** appears, the password field is cleared, and the login window stays open.
 
 ---
 
 ## Part 4 Summary
 
-- `UserRepository` follows the exact `AccountRepository` pattern: one interface, an in-memory and a JDBC implementation.
-- `LoginFrame` checks credentials through `PasswordHasher.hash(...)` before opening `BankMiniFrame`.
-- The login error message is deliberately made generic, not distinguishing "wrong username" from "wrong password", so no information leaks to an attacker.
+- A login checks identity before data can be accessed.
+- Only hashes are stored; the login compares a hash with a hash.
+- The error message is generic, and SHA-256 here is for practice only.
 
 ---
 
 ## Meeting 15 Summary
 
-- Persistence means data endures beyond the application's lifecycle; JDBC connects Java to a database, and `Connection`/`Statement`/`ResultSet` must be closed after use.
-- Authentication verifies a user's identity before granting access; a password is stored as a one-way hash, never as-is.
-- Bank Mini applies both: `JdbcAccountRepository` replaces in-memory storage with no change to `Bank`, and `LoginFrame` becomes the gate before `BankMiniFrame` opens.
+- Data is stored in a database through JDBC: `Connection`, `PreparedStatement`, `ResultSet`, closed with `try`-with-resources.
+- The form calls a repository to save, update, delete, and reload the table; DbUtils shortens the code.
+- The login compares password hashes and never stores the real password.
 
 ---
 
@@ -578,16 +791,31 @@ What does `userRepository.findByUsername("admin")` return, and what message is d
 
 # References
 
-Deitel, *Java How to Program*, chapter on JDBC, Security
+Deitel, *Java How to Program*, the JDBC and Security chapters
 
-Oracle Java Tutorials: ["JDBC Basics"](https://docs.oracle.com/javase/tutorial/jdbc/basics/index.html), ["MessageDigest Class"](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html)
+Oracle Java Tutorials: ["JDBC Basics"](https://docs.oracle.com/javase/tutorial/jdbc/basics/index.html), ["Using Prepared Statements"](https://docs.oracle.com/javase/tutorial/jdbc/basics/prepared.html)
 
-Apache Commons: ["DbUtils: JDBC Utility Component"](https://commons.apache.org/proper/commons-dbutils/)
+Apache Commons: ["DbUtils"](https://commons.apache.org/proper/commons-dbutils/)
 
-Programming exercises for this material are available in the Practicum: Object-Oriented Programming jobsheet (RTI253008), Meeting 15
+Hands-on practice for this material is available in the Practicum: Object-Oriented Programming (RTI253008) jobsheet, Meeting 15
 
 ---
 
-## Discussion
+## Group Assignment Stage 3: Screens Connected to a Database
 
-`seedSampleAccountsIfEmpty()` and `seedDefaultUserIfEmpty()` both check first whether their table is still empty before adding sample data. Explain in your own words: what would happen to account data and user credentials if that check were removed and sample data were added unconditionally every time the application runs? Relate your answer to the concept of persistence just learned.
+Continue your PBL group's Swing prototype from Meetings 13 and 14.
+
+1. Each member connects their own screen to one SQLite table.
+2. The screen can add data, show it in a `JTable`, and update or delete one row.
+3. Every value from the user is sent through a `PreparedStatement` (no joined SQL strings).
+4. An `SQLException` is shown through `JOptionPane`.
+
+---
+
+## Stage 3: Login, Submission, and Assessment
+
+The group adds **one login screen** with a hashed password that opens before the main screen.
+
+Submit a runnable NetBeans project (zip), the database file or the table creation commands, a screenshot of every screen, and a list of screen owners. Demonstrate: add data, close the application, open it again.
+
+Criteria: data survives a restart, `PreparedStatement` is used, connections are closed, errors are shown, the login works, and screens are split fairly.
