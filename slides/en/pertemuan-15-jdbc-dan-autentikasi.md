@@ -127,7 +127,7 @@ Saving the registration form's data to a database, then protecting it with a log
 
 - Why the form's data disappears when the application closes, and how a database keeps it
 - Basic SQL commands and how to run them from Java through JDBC
-- Saving, reading, updating, and deleting data with `PreparedStatement` and `ResultSet`
+- Saving, reading, updating, and deactivating data with `PreparedStatement` and `ResultSet`
 - Showing database data in a `JTable`, and shortening the code with Apache Commons DbUtils
 - Connecting the same code to server databases: MySQL and PostgreSQL
 - A simple login with a hashed password
@@ -142,7 +142,7 @@ Programming exercises for today's material are available in the Practicum: Objec
 
 - **Session 1 (50')**: Persistence, SQL, and connecting
 - **Session 2 (50')**: Saving and reading data
-- **Session 3 (50')**: Updating, deleting, and displaying data
+- **Session 3 (50')**: Updating, deactivating, and displaying data
 - **Session 4 (50')**: Login with a hashed password
 
 ---
@@ -180,10 +180,10 @@ Almost every application must still have its data after it is closed. Persistenc
 
 A database is like a filing cabinet. A table is one drawer, a row is one form, and a column is one field on the form.
 
-| nim | name | year | program | gender |
-|---|---|---|---|---|
-| 254107020001 | Nadia | 2025 | Informatics Engineering | Female |
-| 254107020002 | Budi | 2025 | Digital Business | Male |
+| nim | name | year | program | gender | status |
+|---|---|---|---|---|---|
+| 254107020001 | Nadia | 2025 | Informatics Engineering | Female | Active |
+| 254107020002 | Budi | 2025 | Digital Business | Male | Active |
 
 <div class="term-box">
 The <code>nim</code> column is the <i>primary key</i>: its value must be unique, so each student can be identified.
@@ -199,7 +199,8 @@ CREATE TABLE IF NOT EXISTS students (
     name    VARCHAR(100) NOT NULL,
     year    INTEGER,
     program VARCHAR(100),
-    gender  VARCHAR(10)
+    gender  VARCHAR(10),
+    status  VARCHAR(10) DEFAULT 'Active'
 )
 ```
 
@@ -214,10 +215,10 @@ Thanks to `IF NOT EXISTS`, this command is safe to run repeatedly. Because it us
 | `INSERT` | add a row | `INSERT INTO students VALUES (...)` |
 | `SELECT` | read rows | `SELECT * FROM students` |
 | `UPDATE` | change rows | `UPDATE students SET name = ... WHERE nim = ...` |
-| `DELETE` | remove rows | `DELETE FROM students WHERE nim = ...` |
+| `DELETE` | remove rows | `DELETE FROM drafts WHERE id = ...` |
 
 <div class="tip-box">
-The <code>WHERE</code> clause chooses which rows a command affects.
+The <code>WHERE</code> clause chooses which rows a command affects. Student data is never deleted, so the <code>students</code> table does not use <code>DELETE</code>.
 </div>
 
 ---
@@ -313,7 +314,8 @@ Each <code>?</code> is one blank, numbered from 1. Fill in the values with <code
 ## Code Example: Preparing an INSERT
 
 ```java
-String sql = "INSERT INTO students VALUES (?, ?, ?, ?, ?)";
+String sql = "INSERT INTO students (nim, name, year, program, gender) "
+        + "VALUES (?, ?, ?, ?, ?)";
 try (Connection conn = connect();
         PreparedStatement stmt = conn.prepareStatement(sql)) {
     // fill the five question marks, then execute
@@ -335,7 +337,7 @@ stmt.setString(5, s.getGender());
 stmt.executeUpdate();
 ```
 
-`s` is a `Student` object built from the form's input.
+`s` is a `Student` object built from the form's input. The `status` column is filled with `Active` automatically.
 
 ---
 
@@ -391,7 +393,7 @@ A `ResultSet` works like a pointer that moves row by row. `rs.next()` moves to t
 ```java
 return new Student(rs.getString("nim"), rs.getString("name"),
         rs.getInt("year"), rs.getString("program"),
-        rs.getString("gender"));
+        rs.getString("gender"), rs.getString("status"));
 ```
 
 Each column is read by its name. After two saves, the result is `254107020001 - Nadia`, then `254107020002 - Budi`.
@@ -412,6 +414,10 @@ The form only knows `StudentRepository` (Dependency Inversion, Meeting 11).
 
 <div class="term-box">
 The way data is stored can be replaced, for example with DbUtils, without changing the form's code.
+</div>
+
+<div class="tip-box">
+There is no delete method: student data is never deleted, only deactivated.
 </div>
 
 </div>
@@ -439,14 +445,14 @@ The loop body runs **three times**, once for each row, and `findAll()` returns a
 - `executeUpdate()` is used to add data; `executeQuery()` produces a `ResultSet` read with `while (rs.next())`.
 - `StudentRepository` separates the form from the way data is stored.
 
-Next: Part 3 updates and deletes data, then displays it in a `JTable`.
+Next: Part 3 updates and deactivates data, then displays it in a `JTable`.
 
 ---
 
 <!-- _class: divider -->
 
 # Part 3
-## Updating, Deleting, and Displaying
+## Updating, Deactivating, and Displaying
 
 Session 3 of 4
 
@@ -454,7 +460,7 @@ Session 3 of 4
 
 ## Why Does This Matter?
 
-Registration data can still change after it is saved. A mistyped name must be corrected, a student who withdraws must be removed, and the screen has to follow those changes.
+Registration data can still change after it is saved. A mistyped name must be corrected, a student who leaves must be deactivated, and the screen has to follow those changes.
 
 <div class="term-box">
 If the table on screen differs from the database, users make decisions based on old data.
@@ -473,17 +479,32 @@ stmt.setString(3, s.getNim());
 return stmt.executeUpdate();
 ```
 
-`DELETE FROM students WHERE nim = ?` works the same way, with one `?`.
+`executeUpdate()` changes the rows that match `WHERE`. The NIM is not changed because it identifies the row.
+
+---
+
+## Deactivate, Do Not Delete
+
+```java
+String sql = "UPDATE students SET status = 'Inactive' WHERE nim = ?";
+try (Connection conn = connect();
+        PreparedStatement stmt = conn.prepareStatement(sql)) {
+    stmt.setString(1, nim);
+    return stmt.executeUpdate();
+}
+```
+
+Like an academic archive, student data is kept. Only the status changes to `Inactive`, so the history is not lost (*soft delete*).
 
 ---
 
 ## executeUpdate Returns the Number of Rows
 
-| Command | NIM | Result |
+| Method | NIM | Result |
 |---|---|---|
-| `UPDATE` | `254107020001` (exists) | `1` |
-| `UPDATE` | `999` (does not exist) | `0` |
-| `DELETE` | `254107020002` (exists) | `1` |
+| `update` | `254107020001` (exists) | `1` |
+| `update` | `999` (does not exist) | `0` |
+| `deactivate` | `254107020002` (exists) | `1` |
 
 <div class="term-box">
 A <code>0</code> means that no row matched, and Java does not treat it as an error. Check this value if the user needs to be told.
@@ -494,10 +515,10 @@ A <code>0</code> means that no row matched, and Java does not treat it as an err
 ## Common Mistake: Forgetting WHERE
 
 <div class="warn-box">
-<b>Wrong:</b> writing <code>DELETE FROM students</code> or <code>UPDATE students SET year = 2025</code> without <code>WHERE</code>.
+<b>Wrong:</b> writing <code>UPDATE students SET status = 'Inactive'</code> without <code>WHERE</code>.
 </div>
 
-Without `WHERE`, the command affects every row, so all the data is deleted or changed at once. Make sure `WHERE nim = ?` is written before running an `UPDATE` or a `DELETE`.
+Without `WHERE`, the command affects every row, so every student becomes `Inactive` at once. Make sure `WHERE nim = ?` is written before running an `UPDATE`.
 
 ---
 
@@ -508,13 +529,13 @@ DefaultTableModel model = (DefaultTableModel) studentTable.getModel();
 model.setRowCount(0);
 for (Student s : repository.findAll()) {
     model.addRow(new Object[]{s.getNim(), s.getName(),
-        s.getYear(), s.getProgram(), s.getGender()});
+        s.getYear(), s.getProgram(), s.getGender(), s.getStatus()});
 }
 ```
 
 ![w:880 The registration table showing two students from the database](../assets/screenshots/pertemuan-15/p15-reg-table.png)
 
-`loadStudents()` empties the table, then fills it from the database (Meeting 14).
+`loadStudents()` empties the table, then fills it from the database (Meeting 14). The table model gains a **Status** column.
 
 ---
 
@@ -560,8 +581,9 @@ An `SQLException` must be handled. Show its message so the user knows what faile
 ## Shorter with DbUtils
 
 ```java
-run.update("INSERT INTO students VALUES (?, ?, ?, ?, ?)",
-        s.getNim(), s.getName(), s.getYear(),
+String sql = "INSERT INTO students (nim, name, year, program, gender) "
+        + "VALUES (?, ?, ?, ?, ?)";
+run.update(sql, s.getNim(), s.getName(), s.getYear(),
         s.getProgram(), s.getGender());
 ```
 
@@ -633,7 +655,7 @@ StudentRepository repository =
         new JdbcStudentRepository(url, "app", password);
 ```
 
-`JdbcStudentRepository` has a second constructor for a URL, user, and password. The `insert`, `findAll`, `update`, and `delete` methods stay the same, and were tried on MySQL 8.4 and PostgreSQL 17.
+`JdbcStudentRepository` has a second constructor for a URL, user, and password. The `insert`, `findAll`, `update`, and `deactivate` methods stay the same, and were tried on MySQL 8.4 and PostgreSQL 17.
 
 ---
 
@@ -679,25 +701,24 @@ The message <code>No suitable driver found</code> means the driver dependency wa
 ```java
 int row = studentTable.getSelectedRow();
 String nim = (String) studentTable.getValueAt(row, 0);
-repository.delete(nim);
+repository.deactivate(nim);
 ```
 
-This **Remove** button code does not call `loadStudents()`. What does the table show, and what does the database hold?
+The **Remove** button from Meeting 14 is now named **Deactivate**. Its code does not call `loadStudents()`. What does the table show, and what does the database hold?
 
 ---
 
 ## Exercise Answer
 
-The row is **already deleted from the database**, but it still appears because the table has not read the database again. Add `loadStudents();` after `repository.delete(nim);`. Also make sure the button is enabled only when a row is selected (Meeting 14).
+In the database the row status is **already `Inactive`**, but the table still shows `Active` because it has not read the database again. Add `loadStudents();` after `repository.deactivate(nim);`. Also make sure the button is enabled only when a row is selected (Meeting 14).
 
 ---
 
 ## Part 3 Summary
 
-- `UPDATE` and `DELETE` use `WHERE`; `executeUpdate()` returns the number of changed rows.
+- `UPDATE` uses `WHERE`; student data is not deleted, only deactivated.
 - After the data changes, the table is reloaded with `loadStudents()`; an `SQLException` is shown through `JOptionPane`.
-- DbUtils shortens JDBC code through `QueryRunner` and `ResultSetHandler`.
-- For MySQL or PostgreSQL, change the driver, URL, and login; a small part of the SQL differs.
+- DbUtils shortens JDBC code; for MySQL or PostgreSQL, change the driver, URL, and login.
 
 Next: Part 4 limits the form to legitimate users.
 
@@ -873,7 +894,7 @@ The login is **rejected**. `Secret123` differs from `secret123`, so the hashes d
 ## Meeting 15 Summary
 
 - JDBC saves data to a database through `Connection`, `PreparedStatement`, and `ResultSet`, which are closed with `try`-with-resources.
-- The form calls a repository to save, update, delete, and reload the table; DbUtils shortens the code.
+- The form calls a repository to save, update, deactivate, and reload the table; DbUtils shortens the code.
 - The login compares password hashes, so the real password does not need to be stored.
 
 ---
@@ -897,7 +918,7 @@ Hands-on practice for this material is available in the Practicum: Object-Orient
 Continue your PBL group's Swing prototype from Meetings 13 and 14.
 
 1. Each member connects their own screen to one SQLite table (MySQL or PostgreSQL is allowed if the PBL product uses it).
-2. The screen can add data, show it in a `JTable`, and update or delete one row.
+2. The screen can add data, show it in a `JTable`, and update or deactivate one row. Build delete only if the application logic needs it.
 3. Every value from the user is sent through a `PreparedStatement` (no joined SQL strings).
 4. An `SQLException` is shown through `JOptionPane`.
 

@@ -28,8 +28,9 @@ public class DbUtilsStudentRepository implements StudentRepository {
 
     @Override
     public void insert(Student s) throws SQLException {
-        run.update("INSERT INTO students VALUES (?, ?, ?, ?, ?)",
-                s.getNim(), s.getName(), s.getYear(),
+        String sql = "INSERT INTO students (nim, name, year, program, gender) "
+                + "VALUES (?, ?, ?, ?, ?)";
+        run.update(sql, s.getNim(), s.getName(), s.getYear(),
                 s.getProgram(), s.getGender());
     }
 
@@ -45,7 +46,8 @@ public class DbUtilsStudentRepository implements StudentRepository {
     }
 
     @Override
-    public int delete(String nim) throws SQLException {
-        return run.update("DELETE FROM students WHERE nim = ?", nim);
+    public int deactivate(String nim) throws SQLException {
+        return run.update("UPDATE students SET status = 'Inactive' WHERE nim = ?",
+                nim);
     }
 }

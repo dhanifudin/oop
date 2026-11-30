@@ -45,17 +45,20 @@ public class EngineDemo {
                 "Informatics Engineering", "Female");
         System.out.println("Update rows: " + repository.update(renamed));
         System.out.println("Read back: " + repository.findAll().get(0));
-        System.out.println("Safe delete for injection input: "
-                + repository.delete("' OR '1'='1"));
+        System.out.println("Safe deactivate for injection input: "
+                + repository.deactivate("' OR '1'='1"));
 
-        String values = "INTO students VALUES ('254107020001', 'Nadia', 2025, 'x', 'Female')";
+        String values = "INTO students (nim, name, year, program, gender) "
+                + "VALUES ('254107020001', 'Nadia', 2025, 'x', 'Female')";
         attempt(url, user, password, "INSERT OR REPLACE", "INSERT OR REPLACE " + values);
         attempt(url, user, password, "REPLACE INTO", "REPLACE " + values);
         attempt(url, user, password, "ON DUPLICATE KEY UPDATE",
                 "INSERT " + values + " ON DUPLICATE KEY UPDATE name = 'Nadia'");
         attempt(url, user, password, "ON CONFLICT",
                 "INSERT " + values + " ON CONFLICT (nim) DO UPDATE SET name = 'Nadia'");
-        System.out.println("Delete rows: " + repository.delete("254107020001"));
+        System.out.println("Deactivate rows: "
+                + repository.deactivate("254107020001"));
+        System.out.println("Read back: " + repository.findAll().get(0));
     }
 
     /** The server example of the slides, kept here so it is compile-checked. */

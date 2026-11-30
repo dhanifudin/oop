@@ -11,5 +11,6 @@ public interface StudentRepository {
 
     int update(Student student) throws SQLException;
 
-    int delete(String nim) throws SQLException;
+    /** Student data is never deleted: the status becomes Inactive. */
+    int deactivate(String nim) throws SQLException;
 }

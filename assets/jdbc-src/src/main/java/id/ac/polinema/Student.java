@@ -7,13 +7,22 @@ public class Student {
     private final int year;
     private final String program;
     private final String gender;
+    private final String status;
 
+    /** A student from the form is always active. */
     public Student(String nim, String name, int year, String program, String gender) {
+        this(nim, name, year, program, gender, "Active");
+    }
+
+    /** A student read from the database keeps the stored status. */
+    public Student(String nim, String name, int year, String program, String gender,
+            String status) {
         this.nim = nim;
         this.name = name;
         this.year = year;
         this.program = program;
         this.gender = gender;
+        this.status = status;
     }
 
     public String getNim() {
@@ -36,8 +45,13 @@ public class Student {
         return gender;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
     @Override
     public String toString() {
-        return nim + " - " + name + " (" + year + ", " + program + ", " + gender + ")";
+        return nim + " - " + name + " (" + year + ", " + program + ", " + gender
+                + ", " + status + ")";
     }
 }

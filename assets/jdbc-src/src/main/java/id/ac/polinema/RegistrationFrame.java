@@ -33,8 +33,8 @@ public class RegistrationFrame extends JFrame {
         DefaultTableModel model = (DefaultTableModel) studentTable.getModel();
         model.setRowCount(0);
         for (Student s : repository.findAll()) {
-            model.addRow(new Object[]{s.getNim(), s.getName(), s.getYear(),
-                s.getProgram(), s.getGender()});
+            model.addRow(new Object[]{s.getNim(), s.getName(),
+                s.getYear(), s.getProgram(), s.getGender(), s.getStatus()});
         }
     }
 
@@ -52,11 +52,11 @@ public class RegistrationFrame extends JFrame {
         }
     }
 
-    private void removeButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void deactivateButtonActionPerformed(java.awt.event.ActionEvent evt) {
         int row = studentTable.getSelectedRow();
         String nim = (String) studentTable.getValueAt(row, 0);
         try {
-            repository.delete(nim);
+            repository.deactivate(nim);
             loadStudents();
         } catch (SQLException e) {
             showError(e);
@@ -76,9 +76,9 @@ public class RegistrationFrame extends JFrame {
         maleRadio = new JRadioButton("Male");
         studentTable = new JTable();
         JButton saveButton = new JButton("Save");
-        JButton removeButton = new JButton("Remove");
+        JButton deactivateButton = new JButton("Deactivate");
         saveButton.addActionListener(this::saveButtonActionPerformed);
-        removeButton.addActionListener(this::removeButtonActionPerformed);
+        deactivateButton.addActionListener(this::deactivateButtonActionPerformed);
     }
 
     private JTextField nimField;

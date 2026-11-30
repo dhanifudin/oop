@@ -224,10 +224,16 @@ tugas kelompok PBL tahap 3 (dua slide), bukan "Diskusi". Atas permintaan
 pengguna ada tujuh slide **mesin database lain (MySQL/MariaDB dan
 PostgreSQL)** di akhir Bagian 3 (dependency, URL, repository yang sama, SQL
 yang berbeda, pesan gagal terhubung, password tidak di kode); karena itu dek
-ini 68 slide. Tipe tabel memakai `VARCHAR` agar SQL yang sama jalan di ketiga
+ini menjadi 68 slide. Tipe tabel memakai `VARCHAR` agar SQL yang sama jalan di ketiga
 mesin. Versi driver, perbedaan SQL, dan pesan error sudah diuji lewat
 `id.ac.polinema.EngineDemo` terhadap server sungguhan (container MySQL 8.4,
-PostgreSQL 17, MariaDB 10.11); uji ulang bila versi diganti.
+PostgreSQL 17, MariaDB 10.11); uji ulang bila versi diganti. Data
+mahasiswa tidak pernah dihapus: `StudentRepository` memakai
+`deactivate(nim)` yang mengubah column `status` menjadi `Inactive` (soft
+delete, satu slide khusus), button-nya **Deactivate**, dan ilustrasi tidak
+memuat delete. `DELETE` hanya dikenalkan sebagai SQL command dengan table
+lain, dan tugas PBL mewajibkan update atau deactivate, bukan delete. Dek
+ini 69 slide.
 
 ## Bahaya tersembunyi di kelas `divider`
 

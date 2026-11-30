@@ -36,5 +36,5 @@
   <text x="480" y="75" text-anchor="middle" font-size="17" fill="#1d4ed8">1 connect      2 prepare      3 execute</text>
 
   <path d="M855,246 L855,300 L105,300 L105,228" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#arrowGreen8)"/>
-  <text x="480" y="332" text-anchor="middle" font-size="17" fill="#166534">4 ResultSet (SELECT) or number of changed rows (INSERT, UPDATE, DELETE)</text>
+  <text x="480" y="332" text-anchor="middle" font-size="17" fill="#166534">4 ResultSet (SELECT) or number of changed rows (INSERT, UPDATE)</text>
 </svg>

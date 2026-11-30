@@ -40,7 +40,8 @@ public class JdbcStudentRepository implements StudentRepository {
     private void createTable() throws SQLException {
         String sql = "CREATE TABLE IF NOT EXISTS students ("
                 + "nim VARCHAR(20) PRIMARY KEY, name VARCHAR(100) NOT NULL, "
-                + "year INTEGER, program VARCHAR(100), gender VARCHAR(10))";
+                + "year INTEGER, program VARCHAR(100), gender VARCHAR(10), "
+                + "status VARCHAR(10) DEFAULT 'Active')";
         try (Connection conn = connect();
                 Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
@@ -49,7 +50,8 @@ public class JdbcStudentRepository implements StudentRepository {
 
     @Override
     public void insert(Student s) throws SQLException {
-        String sql = "INSERT INTO students VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO students (nim, name, year, program, gender) "
+                + "VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = connect();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, s.getNim());
@@ -78,7 +80,7 @@ public class JdbcStudentRepository implements StudentRepository {
     static Student toStudent(ResultSet rs) throws SQLException {
         return new Student(rs.getString("nim"), rs.getString("name"),
                 rs.getInt("year"), rs.getString("program"),
-                rs.getString("gender"));
+                rs.getString("gender"), rs.getString("status"));
     }
 
     @Override
@@ -94,8 +96,8 @@ public class JdbcStudentRepository implements StudentRepository {
     }
 
     @Override
-    public int delete(String nim) throws SQLException {
-        String sql = "DELETE FROM students WHERE nim = ?";
+    public int deactivate(String nim) throws SQLException {
+        String sql = "UPDATE students SET status = 'Inactive' WHERE nim = ?";
         try (Connection conn = connect();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, nim);

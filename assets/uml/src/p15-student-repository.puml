@@ -12,7 +12,7 @@ interface StudentRepository <<interface>> {
   + insert(student : Student)
   + findAll() : List<Student>
   + update(student : Student) : int
-  + delete(nim : String) : int
+  + deactivate(nim : String) : int
 }
 
 class JdbcStudentRepository

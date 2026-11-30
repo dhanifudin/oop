@@ -394,11 +394,12 @@ public class ComponentShots {
                 out15, "p15-reg-login-failed");
 
         DefaultTableModel tm = new DefaultTableModel(
-                new Object[]{"NIM", "Name", "Year", "Program", "Gender"}, 0);
-        tm.addRow(new Object[]{"254107020001", "Nadia Putri", 2025, "Informatics Engineering", "Female"});
-        tm.addRow(new Object[]{"254107020002", "Budi", 2025, "Digital Business", "Male"});
+                new Object[]{"NIM", "Name", "Year", "Program", "Gender", "Status"}, 0);
+        tm.addRow(new Object[]{"254107020001", "Nadia Putri", 2025, "Informatics Engineering", "Female",
+            "Active"});
+        tm.addRow(new Object[]{"254107020002", "Budi", 2025, "Digital Business", "Male", "Inactive"});
         JScrollPane scroll = scrollTable(new JTable(tm));
-        scroll.setPreferredSize(new Dimension(520, 80));
+        scroll.setPreferredSize(new Dimension(680, 80));
         save(framed("Student Registration", scroll), out15, "p15-reg-table");
 
         save(errorDialog("Database error", "[SQLITE_CONSTRAINT_PRIMARYKEY] A PRIMARY KEY constraint failed"

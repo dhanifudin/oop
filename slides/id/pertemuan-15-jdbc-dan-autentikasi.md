@@ -127,7 +127,7 @@ Menyimpan data form pendaftaran ke database, lalu melindunginya dengan login
 
 - Mengapa data form hilang saat aplikasi ditutup, dan bagaimana database menyimpannya
 - SQL command dasar dan cara menjalankannya dari Java lewat JDBC
-- Menyimpan, membaca, mengubah, dan menghapus data dengan `PreparedStatement` dan `ResultSet`
+- Menyimpan, membaca, mengubah, dan menonaktifkan data dengan `PreparedStatement` dan `ResultSet`
 - Menampilkan data database pada `JTable`, serta menyederhanakan kode dengan Apache Commons DbUtils
 - Menghubungkan kode yang sama ke database server: MySQL dan PostgreSQL
 - Login sederhana dengan password yang di-hash
@@ -142,7 +142,7 @@ Latihan pemrograman untuk materi hari ini tersedia di jobsheet Praktikum Pemrogr
 
 - **Sesi 1 (50')**: Persistence, SQL, dan connection
 - **Sesi 2 (50')**: Menyimpan dan membaca data
-- **Sesi 3 (50')**: Mengubah, menghapus, dan menampilkan data
+- **Sesi 3 (50')**: Mengubah, menonaktifkan, dan menampilkan data
 - **Sesi 4 (50')**: Login dengan password ter-hash
 
 ---
@@ -180,10 +180,10 @@ Hampir semua aplikasi harus tetap memiliki datanya setelah ditutup. Persistence 
 
 Database seperti lemari arsip. Table adalah satu laci, row adalah satu formulir, dan column adalah satu isian pada formulir.
 
-| nim | name | year | program | gender |
-|---|---|---|---|---|
-| 254107020001 | Nadia | 2025 | Informatics Engineering | Female |
-| 254107020002 | Budi | 2025 | Digital Business | Male |
+| nim | name | year | program | gender | status |
+|---|---|---|---|---|---|
+| 254107020001 | Nadia | 2025 | Informatics Engineering | Female | Active |
+| 254107020002 | Budi | 2025 | Digital Business | Male | Active |
 
 <div class="term-box">
 Column <code>nim</code> adalah <i>primary key</i>: value-nya harus unik, sehingga tiap mahasiswa dapat dikenali.
@@ -199,7 +199,8 @@ CREATE TABLE IF NOT EXISTS students (
     name    VARCHAR(100) NOT NULL,
     year    INTEGER,
     program VARCHAR(100),
-    gender  VARCHAR(10)
+    gender  VARCHAR(10),
+    status  VARCHAR(10) DEFAULT 'Active'
 )
 ```
 
@@ -214,10 +215,10 @@ Berkat `IF NOT EXISTS`, command ini aman dijalankan berulang kali. Karena memaka
 | `INSERT` | menambah row | `INSERT INTO students VALUES (...)` |
 | `SELECT` | membaca row | `SELECT * FROM students` |
 | `UPDATE` | mengubah row | `UPDATE students SET name = ... WHERE nim = ...` |
-| `DELETE` | menghapus row | `DELETE FROM students WHERE nim = ...` |
+| `DELETE` | menghapus row | `DELETE FROM drafts WHERE id = ...` |
 
 <div class="tip-box">
-Clause <code>WHERE</code> menentukan row mana yang dikenai command.
+Clause <code>WHERE</code> menentukan row mana yang dikenai command. Data mahasiswa tidak pernah dihapus, jadi table <code>students</code> tidak memakai <code>DELETE</code>.
 </div>
 
 ---
@@ -313,7 +314,8 @@ Setiap tanda <code>?</code> adalah satu placeholder, dinomori mulai dari 1. Isi 
 ## Contoh Kode: Menyiapkan INSERT
 
 ```java
-String sql = "INSERT INTO students VALUES (?, ?, ?, ?, ?)";
+String sql = "INSERT INTO students (nim, name, year, program, gender) "
+        + "VALUES (?, ?, ?, ?, ?)";
 try (Connection conn = connect();
         PreparedStatement stmt = conn.prepareStatement(sql)) {
     // isi kelima tanda tanya, lalu jalankan
@@ -335,7 +337,7 @@ stmt.setString(5, s.getGender());
 stmt.executeUpdate();
 ```
 
-`s` adalah object `Student` yang dibuat dari input form.
+`s` adalah object `Student` yang dibuat dari input form. Column `status` otomatis berisi `Active`.
 
 ---
 
@@ -391,7 +393,7 @@ try (ResultSet rs = stmt.executeQuery()) {
 ```java
 return new Student(rs.getString("nim"), rs.getString("name"),
         rs.getInt("year"), rs.getString("program"),
-        rs.getString("gender"));
+        rs.getString("gender"), rs.getString("status"));
 ```
 
 Setiap column dibaca berdasarkan namanya. Setelah dua kali simpan, hasilnya `254107020001 - Nadia` lalu `254107020002 - Budi`.
@@ -412,6 +414,10 @@ Form hanya mengenal `StudentRepository` (Dependency Inversion, Pertemuan 11).
 
 <div class="term-box">
 Implementasi storage bisa diganti, misalnya dengan DbUtils, tanpa mengubah kode form.
+</div>
+
+<div class="tip-box">
+Tidak ada method delete: data mahasiswa tidak pernah dihapus, hanya dinonaktifkan.
 </div>
 
 </div>
@@ -439,14 +445,14 @@ Isi looping dijalankan **tiga kali**, sekali untuk tiap row, dan return value `f
 - `executeUpdate()` dipakai untuk menambah data; `executeQuery()` menghasilkan `ResultSet` yang dibaca dengan `while (rs.next())`.
 - `StudentRepository` memisahkan form dari implementasi storage.
 
-Selanjutnya: Bagian 3 mengubah dan menghapus data, lalu menampilkannya di `JTable`.
+Selanjutnya: Bagian 3 mengubah dan menonaktifkan data, lalu menampilkannya di `JTable`.
 
 ---
 
 <!-- _class: divider -->
 
 # Bagian 3
-## Mengubah, Menghapus, dan Menampilkan
+## Mengubah, Menonaktifkan, dan Menampilkan
 
 Sesi 3 dari 4
 
@@ -454,7 +460,7 @@ Sesi 3 dari 4
 
 ## Mengapa Ini Penting?
 
-Data pendaftaran masih bisa berubah setelah disimpan. Nama yang salah ketik perlu diperbaiki, mahasiswa yang batal mendaftar perlu dihapus, dan layar harus mengikuti perubahan itu.
+Data pendaftaran masih bisa berubah setelah disimpan. Nama yang salah ketik perlu diperbaiki, mahasiswa yang berhenti perlu dinonaktifkan, dan layar harus mengikuti perubahan itu.
 
 <div class="term-box">
 Jika table di layar berbeda dari isi database, user mengambil keputusan berdasarkan data lama.
@@ -473,17 +479,32 @@ stmt.setString(3, s.getNim());
 return stmt.executeUpdate();
 ```
 
-`DELETE FROM students WHERE nim = ?` bekerja dengan cara yang sama, dengan satu tanda `?`.
+`executeUpdate()` mengubah row yang cocok dengan `WHERE`. NIM tidak ikut diubah karena menjadi penanda row.
+
+---
+
+## Menonaktifkan, Bukan Menghapus
+
+```java
+String sql = "UPDATE students SET status = 'Inactive' WHERE nim = ?";
+try (Connection conn = connect();
+        PreparedStatement stmt = conn.prepareStatement(sql)) {
+    stmt.setString(1, nim);
+    return stmt.executeUpdate();
+}
+```
+
+Seperti arsip akademik, data mahasiswa tetap disimpan. Hanya status yang berubah menjadi `Inactive`, sehingga riwayatnya tidak hilang (*soft delete*).
 
 ---
 
 ## Return Value executeUpdate: Jumlah Row
 
-| Command | NIM | Hasil |
+| Method | NIM | Hasil |
 |---|---|---|
-| `UPDATE` | `254107020001` (ada) | `1` |
-| `UPDATE` | `999` (tidak ada) | `0` |
-| `DELETE` | `254107020002` (ada) | `1` |
+| `update` | `254107020001` (ada) | `1` |
+| `update` | `999` (tidak ada) | `0` |
+| `deactivate` | `254107020002` (ada) | `1` |
 
 <div class="term-box">
 Value <code>0</code> berarti tidak ada row yang cocok, dan Java tidak menganggapnya error. Periksa value ini jika user perlu diberi tahu.
@@ -494,10 +515,10 @@ Value <code>0</code> berarti tidak ada row yang cocok, dan Java tidak menganggap
 ## Kesalahan Umum: Lupa WHERE
 
 <div class="warn-box">
-<b>Salah:</b> menulis <code>DELETE FROM students</code> atau <code>UPDATE students SET year = 2025</code> tanpa <code>WHERE</code>.
+<b>Salah:</b> menulis <code>UPDATE students SET status = 'Inactive'</code> tanpa <code>WHERE</code>.
 </div>
 
-Tanpa `WHERE`, command mengenai semua row, sehingga seluruh data terhapus atau berubah sekaligus. Pastikan `WHERE nim = ?` sudah ditulis sebelum menjalankan `UPDATE` atau `DELETE`.
+Tanpa `WHERE`, command mengenai semua row, sehingga semua mahasiswa menjadi `Inactive` sekaligus. Pastikan `WHERE nim = ?` sudah ditulis sebelum menjalankan `UPDATE`.
 
 ---
 
@@ -508,13 +529,13 @@ DefaultTableModel model = (DefaultTableModel) studentTable.getModel();
 model.setRowCount(0);
 for (Student s : repository.findAll()) {
     model.addRow(new Object[]{s.getNim(), s.getName(),
-        s.getYear(), s.getProgram(), s.getGender()});
+        s.getYear(), s.getProgram(), s.getGender(), s.getStatus()});
 }
 ```
 
 ![w:880 Table pendaftaran menampilkan dua mahasiswa dari database](../assets/screenshots/pertemuan-15/p15-reg-table.png)
 
-`loadStudents()` mengosongkan table, lalu mengisinya dari database (Pertemuan 14).
+`loadStudents()` mengosongkan table, lalu mengisinya dari database (Pertemuan 14). Table model mendapat column **Status**.
 
 ---
 
@@ -560,8 +581,9 @@ private void showError(SQLException e) {
 ## Lebih Ringkas dengan DbUtils
 
 ```java
-run.update("INSERT INTO students VALUES (?, ?, ?, ?, ?)",
-        s.getNim(), s.getName(), s.getYear(),
+String sql = "INSERT INTO students (nim, name, year, program, gender) "
+        + "VALUES (?, ?, ?, ?, ?)";
+run.update(sql, s.getNim(), s.getName(), s.getYear(),
         s.getProgram(), s.getGender());
 ```
 
@@ -633,7 +655,7 @@ StudentRepository repository =
         new JdbcStudentRepository(url, "app", password);
 ```
 
-`JdbcStudentRepository` memiliki constructor kedua untuk URL, user, dan password. Method `insert`, `findAll`, `update`, dan `delete` tetap sama, dan sudah dicoba pada MySQL 8.4 serta PostgreSQL 17.
+`JdbcStudentRepository` memiliki constructor kedua untuk URL, user, dan password. Method `insert`, `findAll`, `update`, dan `deactivate` tetap sama, dan sudah dicoba pada MySQL 8.4 serta PostgreSQL 17.
 
 ---
 
@@ -679,25 +701,24 @@ Message <code>No suitable driver found</code> berarti dependency driver belum di
 ```java
 int row = studentTable.getSelectedRow();
 String nim = (String) studentTable.getValueAt(row, 0);
-repository.delete(nim);
+repository.deactivate(nim);
 ```
 
-Kode button **Remove** ini tidak memanggil `loadStudents()`. Apa yang terlihat di table, dan apa isi database?
+Button **Remove** dari Pertemuan 14 kini bernama **Deactivate**. Kodenya tidak memanggil `loadStudents()`. Apa yang terlihat di table, dan apa isi database?
 
 ---
 
 ## Jawaban Latihan
 
-Row itu **sudah terhapus dari database**, tetapi masih tampil karena table belum membaca database lagi. Tambahkan `loadStudents();` setelah `repository.delete(nim);`. Pastikan juga button hanya aktif saat ada row yang dipilih (Pertemuan 14).
+Di database, status row itu **sudah `Inactive`**, tetapi table masih menampilkan `Active` karena belum membaca database lagi. Tambahkan `loadStudents();` setelah `repository.deactivate(nim);`. Pastikan juga button hanya aktif saat ada row yang dipilih (Pertemuan 14).
 
 ---
 
 ## Rangkuman Bagian 3
 
-- `UPDATE` dan `DELETE` memakai `WHERE`; return value `executeUpdate()` adalah jumlah row yang berubah.
+- `UPDATE` memakai `WHERE`; data mahasiswa tidak dihapus, hanya dinonaktifkan.
 - Setelah data berubah, table di-reload dengan `loadStudents()`; `SQLException` ditampilkan lewat `JOptionPane`.
-- DbUtils menyederhanakan kode JDBC lewat `QueryRunner` dan `ResultSetHandler`.
-- Untuk MySQL atau PostgreSQL, ganti driver, URL, dan login; sebagian kecil SQL berbeda.
+- DbUtils menyingkat kode JDBC; untuk MySQL atau PostgreSQL, ganti driver, URL, dan login.
 
 Selanjutnya: Bagian 4 membatasi form hanya untuk user yang sah.
 
@@ -873,7 +894,7 @@ Login **ditolak**. `Secret123` berbeda dari `secret123`, sehingga hash-nya pun b
 ## Rangkuman Pertemuan 15
 
 - JDBC menyimpan data ke database lewat `Connection`, `PreparedStatement`, dan `ResultSet`, yang ditutup dengan `try`-with-resources.
-- Form memanggil repository untuk simpan, ubah, hapus, dan reload table; DbUtils menyingkat kodenya.
+- Form memanggil repository untuk simpan, ubah, nonaktifkan, dan reload table; DbUtils menyingkat kodenya.
 - Login membandingkan hash password, sehingga password asli tidak perlu disimpan.
 
 ---
@@ -897,7 +918,7 @@ Latihan pemrograman untuk materi ini tersedia di jobsheet Praktikum Pemrograman 
 Lanjutkan prototipe Swing kelompok PBL dari Pertemuan 13 dan 14.
 
 1. Setiap anggota menghubungkan layar miliknya ke satu table SQLite (boleh MySQL atau PostgreSQL bila produk PBL memakainya).
-2. Layar itu dapat menambah data, menampilkannya di `JTable`, dan mengubah atau menghapus satu row.
+2. Layar itu dapat menambah data, menampilkannya di `JTable`, dan mengubah atau menonaktifkan satu row. Delete dibuat hanya jika logic aplikasinya memerlukan.
 3. Semua value dari user dikirim lewat `PreparedStatement` (tanpa SQL string concatenation).
 4. `SQLException` ditampilkan lewat `JOptionPane`.
 

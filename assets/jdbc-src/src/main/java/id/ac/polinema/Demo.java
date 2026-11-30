@@ -38,19 +38,23 @@ public class Demo {
         System.out.println("Update rows: " + repository.update(renamed));
         Student unknown = new Student("999", "Nobody", 2025, "-", "-");
         System.out.println("Update unknown NIM rows: " + repository.update(unknown));
-        System.out.println("Delete rows: " + repository.delete("254107020002"));
+        System.out.println("Deactivate rows: " + repository.deactivate("254107020002"));
         print("Before restart", repository.findAll());
 
         StudentRepository afterRestart = new JdbcStudentRepository(DATABASE);
         print("After restart", afterRestart.findAll());
 
-        StudentRepository dbUtils = new DbUtilsStudentRepository(DATABASE);
-        dbUtils.insert(budi);
-        print("Through DbUtils", dbUtils.findAll());
-
         String input = "' OR '1'='1";
         System.out.println("Unsafe search rows: " + unsafeSearch(input));
-        System.out.println("Safe delete rows for the same input: " + repository.delete(input));
+        System.out.println("Safe deactivate rows for the same input: "
+                + repository.deactivate(input));
+
+        StudentRepository dbUtils = new DbUtilsStudentRepository(DATABASE);
+        dbUtils.insert(new Student("254107020003", "Sari", 2025,
+                "Informatics Engineering", "Female"));
+        System.out.println("DbUtils deactivate rows: "
+                + dbUtils.deactivate("254107020003"));
+        print("Through DbUtils", dbUtils.findAll());
 
         UserRepository users = new UserRepository(DATABASE);
         users.save("admin", "secret123");
