@@ -1,5 +1,5 @@
 # Jobsheet Praktikum: Pertemuan 15
-## Persistensi dengan JDBC dan Mekanisme Autentikasi
+## Persistence dengan JDBC dan Mekanisme Authentication
 
 | | |
 |---|---|
@@ -11,14 +11,14 @@
 
 Setelah menyelesaikan jobsheet ini, mahasiswa mampu:
 
-1. Mengganti implementasi `AccountRepository` dari penyimpanan in-memory menjadi penyimpanan JDBC/SQLite, tanpa mengubah kode `Bank` atau `BankMiniFrame` yang memakainya.
-2. Menjelaskan mengapa method yang mengubah data (`deposit()`, `withdraw()`, `processMonthEnd()`) harus memanggil ulang penyimpanan secara eksplisit pada penyimpanan berbasis database, berbeda dengan penyimpanan in-memory.
-3. Membangun mekanisme login sederhana (username dan password ter-hash) yang membatasi akses ke `BankMiniFrame` hanya untuk pengguna yang kredensialnya tersimpan di database.
+1. Mengganti implementasi `AccountRepository` dari storage in-memory menjadi storage JDBC/SQLite, tanpa mengubah kode `Bank` atau `BankMiniFrame` yang memakainya.
+2. Menjelaskan mengapa method yang mengubah data (`deposit()`, `withdraw()`, `processMonthEnd()`) harus memanggil ulang storage secara eksplisit pada storage berbasis database, berbeda dengan storage in-memory.
+3. Membangun mekanisme login sederhana (username dan password ter-hash) yang membatasi akses ke `BankMiniFrame` hanya untuk user yang credential-nya tersimpan di database.
 
 ## B. Persiapan dan Prasyarat
 
 - **Alat**: JDK 17 atau lebih baru, NetBeans.
-- **Proyek**: pertemuan ini melanjutkan proyek Maven `bank-mini` dari topik GUI dengan NetBeans Matisse (Bagian 2). Tambahkan DUA dependency pada `pom.xml` (klik kanan proyek > **Properties > Libraries > Add Dependency**): SQLite JDBC Driver (`org.xerial:sqlite-jdbc:3.45.1.0`) dan Apache Commons DbUtils (`commons-dbutils:commons-dbutils:1.8.1`), yang menyederhanakan penulisan kode JDBC pada Langkah 1 dan 2.
+- **Project**: pertemuan ini melanjutkan project Maven `bank-mini` dari topik GUI dengan NetBeans Matisse (Bagian 2). Tambahkan dua dependency pada `pom.xml` (klik kanan project > **Properties > Libraries > Add Dependency**): SQLite JDBC Driver (`org.xerial:sqlite-jdbc:3.45.1.0`) dan Apache Commons DbUtils (`commons-dbutils:commons-dbutils:1.8.1`), yang menyederhanakan penulisan kode JDBC pada Langkah 1 dan 2.
 - **Belum menyelesaikan Bank Mini?** Unduh starter Pertemuan 15 dari situs materi mata kuliah, lalu buka lewat **File > Open Project** sebelum menambah dependency.
 
 > **Tanpa NetBeans?** Tambahkan kedua dependency berikut secara manual ke `pom.xml`, di dalam elemen `<dependencies>`:
@@ -40,11 +40,11 @@ Setelah menyelesaikan jobsheet ini, mahasiswa mampu:
 
 ### Langkah 1: JdbcAccountRepository, Rekening Tersimpan di Database
 
-> **Konsep Singkat: JDBC.** JDBC (Java Database Connectivity) adalah API bawaan Java untuk berkomunikasi dengan database relasional lewat perintah SQL biasa. Tiga elemen utamanya: `Connection` (koneksi ke satu berkas/server database), `Statement`/`PreparedStatement` (pembawa perintah SQL, `PreparedStatement` memakai tanda tanya `?` sebagai placeholder nilai supaya aman dari SQL injection), dan `ResultSet` (baris hasil query, dibaca satu per satu lewat `next()`). SQLite menyimpan seluruh database dalam satu berkas biasa di disk (`bankmini.db`), sehingga tidak butuh server database terpisah, cocok untuk latihan.
+> **Konsep Singkat: JDBC.** JDBC (Java Database Connectivity) adalah built-in API Java untuk berkomunikasi dengan database relasional lewat SQL command biasa. Elemen utamanya ada tiga. `Connection` adalah connection ke satu file atau server database. `Statement`/`PreparedStatement` membawa SQL command; `PreparedStatement` memakai tanda tanya `?` sebagai placeholder value supaya aman dari SQL injection. `ResultSet` berisi row hasil query yang dibaca satu per satu lewat `next()`. SQLite menyimpan seluruh database dalam satu file biasa di disk (`bankmini.db`) dan tidak membutuhkan server database terpisah, sehingga cocok untuk latihan.
 
-> **Konsep Singkat: Apache Commons DbUtils.** Menulis kode `Connection`, `PreparedStatement`, dan `ResultSet` secara manual di setiap method itu berulang dan gampang lupa ditutup. `QueryRunner` dari Apache Commons DbUtils membungkus pola ini: `run.update(sql, params...)` untuk `INSERT`/`UPDATE`/`CREATE TABLE`, `run.query(sql, handler, params...)` untuk `SELECT`, keduanya membuka dan menutup koneksinya sendiri. `QueryRunner` dibuat sekali dari `SQLiteDataSource` (bukan dari `Connection` langsung), sehingga setiap pemanggilan `run.update(...)`/`run.query(...)` otomatis mengambil dan menutup koneksinya sendiri, menghilangkan risiko lupa `close()`.
+> **Konsep Singkat: Apache Commons DbUtils.** Jika kode `Connection`, `PreparedStatement`, dan `ResultSet` ditulis manual di setiap method, kodenya berulang dan mudah lupa ditutup. `QueryRunner` dari Apache Commons DbUtils membungkus pattern ini: `run.update(sql, params...)` untuk `INSERT`/`UPDATE`/`CREATE TABLE`, `run.query(sql, handler, params...)` untuk `SELECT`. `QueryRunner` dibuat sekali dari `SQLiteDataSource` (bukan langsung dari `Connection`), sehingga setiap pemanggilan `run.update(...)`/`run.query(...)` mengambil dan menutup connection-nya sendiri. Risiko lupa memanggil `close()` pun hilang.
 
-Sejak topik SOLID Principle dan Collections, `Bank` sudah bergantung pada interface `AccountRepository`, bukan pada implementasi konkretnya secara langsung (Dependency Inversion Principle). Berkat itu, penyimpanan in-memory bisa diganti penyimpanan JDBC hanya dengan menulis implementasi baru, tanpa menyentuh `Bank` sama sekali:
+Sejak topik SOLID Principle dan Collections, `Bank` sudah bergantung pada interface `AccountRepository`, bukan pada implementasi konkretnya secara langsung (Dependency Inversion Principle). Karena itu, storage in-memory bisa diganti dengan storage JDBC cukup dengan menulis implementasi baru, tanpa menyentuh `Bank` sama sekali:
 
 ![JdbcAccountRepository.java, field dan constructor](../assets/code/pertemuan-15/p15-01-jdbcaccountrepository-construct.png){width=72%}
 
@@ -56,9 +56,9 @@ Sejak topik SOLID Principle dan Collections, `Bank` sudah bergantung pada interf
 
 ![JdbcAccountRepository.java, mapRow](../assets/code/pertemuan-15/p15-01-jdbcaccountrepository-maprow.png){width=72%}
 
-![JdbcAccountRepository.java, ResultSetHandler untuk satu baris dan banyak baris](../assets/code/pertemuan-15/p15-01-jdbcaccountrepository-handlers.png){width=72%}
+![JdbcAccountRepository.java, ResultSetHandler untuk satu row dan banyak row](../assets/code/pertemuan-15/p15-01-jdbcaccountrepository-handlers.png){width=72%}
 
-`createTableIfNotExists()` dipanggil di constructor, membuat tabel `accounts` otomatis pada kontak pertama ke database, sehingga checkpoint ini tidak membutuhkan langkah setup database terpisah. Kolom `account_type` menyimpan `"SAVINGS"` atau `"CHECKING"` supaya `mapRow()` tahu subclass `Account` mana yang harus dibuat ulang saat membaca baris.
+Constructor memanggil `createTableIfNotExists()`, yang membuat table `accounts` otomatis saat database pertama kali diakses. Jadi, checkpoint ini tidak membutuhkan langkah setup database terpisah. Column `account_type` menyimpan `"SAVINGS"` atau `"CHECKING"` supaya `mapRow()` tahu subclass `Account` mana yang harus dibuat ulang saat membaca row.
 
 Perbarui `BankMiniFrame` supaya memakai `JdbcAccountRepository`, bukan lagi `InMemoryAccountRepository`:
 
@@ -66,9 +66,9 @@ Perbarui `BankMiniFrame` supaya memakai `JdbcAccountRepository`, bukan lagi `InM
 
 ![BankMiniFrame.java, seedSampleAccountsIfEmpty](../assets/code/pertemuan-15/p15-01-bankminiframe-seedifempty.png){width=72%}
 
-Perhatikan `seedSampleAccountsIfEmpty()`: dua rekening contoh hanya ditambahkan apabila tabel `accounts` masih kosong. Tanpa pengecekan ini, kedua rekening contoh akan ditulis ulang dengan saldo awalnya setiap kali aplikasi dijalankan, menimpa perubahan saldo yang sudah tersimpan dari sesi sebelumnya, persis kebalikan dari tujuan persistensi.
+Method `seedSampleAccountsIfEmpty()` hanya menambahkan dua rekening contoh jika table `accounts` masih kosong. Tanpa pengecekan ini, kedua rekening contoh ditulis ulang dengan saldo awalnya setiap kali aplikasi dijalankan. Perubahan saldo dari sesi sebelumnya akan tertimpa, padahal persistence bertujuan mempertahankannya.
 
-Satu hal penting yang mudah terlewat: penyimpanan in-memory "menyimpan" perubahan secara otomatis, sebab objek `Account` yang diubah adalah objek YANG SAMA dengan yang tersimpan di map. Penyimpanan JDBC tidak bekerja seperti itu, mengubah objek `Account` di memori tidak otomatis menulis ulang barisnya di database. `Bank` mendapat method baru untuk menutup celah ini:
+Pada storage in-memory, perubahan "tersimpan" secara otomatis karena object `Account` yang diubah adalah object yang sama dengan yang ada di map. Pada storage JDBC, mengubah object `Account` di memory tidak menulis ulang row-nya di database. Karena itu, `Bank` mendapat method baru:
 
 ![Bank.java, method saveAccount](../assets/code/pertemuan-15/p15-01-bank-saveaccount.png){width=68%}
 
@@ -82,25 +82,25 @@ Satu hal penting yang mudah terlewat: penyimpanan in-memory "menyimpan" perubaha
 
 ![BankMiniFrame.java, withdrawButtonActionPerformed memanggil withdraw lalu saveAccount](../assets/code/pertemuan-15/p15-01-bankminiframe-withdrawhandler-call.png){width=72%}
 
-> ✅ **Checkpoint:** jalankan **Run Project** (F6), pilih salah satu rekening di tabel, klik **Deposit...**, lalu isi dialog input jumlahnya. Setelah saldo bertambah, **tutup aplikasi sepenuhnya** dan jalankan ulang. Saldo yang baru saja diubah tetap tampil, tidak kembali ke nilai awal, bukti bahwa data benar-benar tersimpan di berkas `bankmini.db`, bukan hanya di memori selama aplikasi berjalan.
+> ✅ **Checkpoint:** jalankan **Run Project** (F6), pilih salah satu rekening di table, klik **Deposit...**, lalu isi dialog input jumlahnya. Setelah saldo bertambah, **tutup aplikasi sepenuhnya** dan jalankan ulang. Saldo yang baru diubah tetap tampil dan tidak kembali ke value awal. Ini membuktikan bahwa data tersimpan di file `bankmini.db`, bukan hanya di memory selama aplikasi berjalan.
 
-> ⚠️ **Jika gagal:** apabila saldo kembali ke nilai awal setiap kali aplikasi dijalankan ulang, periksa dua kemungkinan: (1) `bank.saveAccount(account)` benar-benar dipanggil setelah `account.deposit(amount)`/`account.withdraw(amount)`, bukan hanya `loadAccounts()`; (2) `seedSampleAccountsIfEmpty()` memeriksa `bank.getAllAccounts().isEmpty()` sebelum menambah rekening contoh, bukan menambahkannya tanpa syarat.
+> ⚠️ **Jika gagal:** apabila saldo kembali ke value awal setiap kali aplikasi dijalankan ulang, periksa dua kemungkinan: (1) `bank.saveAccount(account)` benar-benar dipanggil setelah `account.deposit(amount)`/`account.withdraw(amount)`, bukan hanya `loadAccounts()`; (2) `seedSampleAccountsIfEmpty()` memeriksa `bank.getAllAccounts().isEmpty()` sebelum menambah rekening contoh, bukan menambahkannya tanpa syarat.
 
 ### Langkah 2: Login Sederhana dengan Password Ter-hash
 
-> **Konsep Singkat: Hashing Password.** Menyimpan password apa adanya (plain text) di database sangat berisiko: siapa pun yang mengakses berkas database bisa membaca seluruh password pengguna. Hashing mengubah password menjadi deretan karakter acak (hash) lewat fungsi satu arah, tidak bisa dibalik untuk mendapatkan password asli. Saat login, password yang diketik pengguna di-hash ulang dengan fungsi yang sama, lalu hasilnya dibandingkan dengan hash tersimpan, password asli tidak pernah disimpan maupun dibandingkan langsung.
+> **Konsep Singkat: Hashing Password.** Menyimpan password apa adanya (plain text) di database sangat berisiko, sebab siapa pun yang mengakses file database bisa membaca seluruh password user. Hashing mengubah password menjadi string yang tampak acak (hash) lewat one-way function, sehingga password asli tidak bisa diperoleh kembali dari hash tersebut. Saat login, password yang diketik user di-hash dengan function yang sama, lalu hasilnya dibandingkan dengan hash tersimpan. Password asli tidak pernah disimpan maupun dibandingkan langsung.
 
 Bank Mini memakai SHA-256 (tersedia langsung lewat `java.security.MessageDigest`, tanpa dependency tambahan) untuk latihan ini:
 
 ![PasswordHasher.java](../assets/code/pertemuan-15/p15-02-passwordhasher.png){width=68%}
 
-> ⚠️ **Bukan untuk produksi.** SHA-256 polos (tanpa salt, satu kali hash) mudah diserang lewat rainbow table pada sistem produksi sungguhan. Aplikasi nyata memakai algoritma yang secara khusus dirancang untuk password, seperti bcrypt, Argon2, atau PBKDF2, yang menambahkan salt acak dan sengaja dibuat lambat dihitung. `PasswordHasher` di jobsheet ini murni penyederhanaan untuk latihan, bukan contoh siap pakai.
+> ⚠️ **Bukan untuk produksi.** SHA-256 polos (tanpa salt, satu kali hash) mudah diserang lewat rainbow table pada sistem produksi sungguhan. Aplikasi nyata memakai algoritma yang secara khusus dirancang untuk password, seperti bcrypt, Argon2, atau PBKDF2, yang menambahkan salt acak dan sengaja dibuat lambat dihitung. `PasswordHasher` di jobsheet ini disederhanakan untuk latihan dan belum layak dipakai di aplikasi nyata.
 
-Mengikuti pola `AccountRepository` dari topik SOLID Principle dan Collections (interface plus implementasi in-memory sebagai preview, baru kemudian versi JDBC), kredensial pengguna memakai struktur yang sama persis:
+Credential user memakai struktur yang sama dengan `AccountRepository` pada topik SOLID Principle dan Collections, yaitu interface dan implementasi in-memory sebagai preview, lalu versi JDBC:
 
 ![InMemoryUserRepository.java](../assets/code/pertemuan-15/p15-02-inmemoryuserrepository.png){width=68%}
 
-`InMemoryUserRepository` di atas menunjukkan bahwa `UserRepository` bisa saja diimplementasikan sesederhana `HashMap` untuk keperluan pengujian. Namun karena kredensial harus tetap ada meski aplikasi ditutup, checkpoint ini memakai versi JDBC:
+`InMemoryUserRepository` di atas menunjukkan bahwa untuk testing, `UserRepository` cukup diimplementasikan dengan `HashMap`. Namun karena credential harus tetap ada meski aplikasi ditutup, checkpoint ini memakai versi JDBC:
 
 ![JdbcUserRepository.java, field, constructor, dan createTableIfNotExists](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-setup.png){width=72%}
 
@@ -108,51 +108,51 @@ Mengikuti pola `AccountRepository` dari topik SOLID Principle dan Collections (i
 
 ![JdbcUserRepository.java, save dan findByUsername](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-find.png){width=72%}
 
-![JdbcUserRepository.java, ResultSetHandler untuk satu baris User](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-handler.png){width=72%}
+![JdbcUserRepository.java, ResultSetHandler untuk satu row User](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-handler.png){width=72%}
 
-Buat kelas `LoginFrame` (JFrame biasa, form login: `Username` sebagai `JTextField`, `Password` sebagai **`JPasswordField`**, bukan `JTextField` biasa, sehingga karakter yang diketik tersembunyi sebagai titik) dengan satu tombol **Login**. Isi handler tombolnya:
+Buat class `LoginFrame` (JFrame biasa, form login: `Username` sebagai `JTextField`, `Password` sebagai **`JPasswordField`**, bukan `JTextField` biasa, sehingga karakter yang diketik tersembunyi sebagai titik) dengan satu button **Login**. Isi handler button-nya:
 
 ![LoginFrame.java, loginButtonActionPerformed](../assets/code/pertemuan-15/p15-02-loginhandler.png){width=75%}
 
-> **Konsep Singkat: Berpindah ke Jendela Lain.** Perhatikan dua baris terakhir pada login yang berhasil: `dispose()` menutup dan melepas sumber daya jendela `LoginFrame` yang sedang aktif, lalu `new BankMiniFrame().setVisible(true)` membuat dan menampilkan jendela baru. Pola `dispose()` diikuti `new NamaFrame().setVisible(true)` inilah cara standar Swing berpindah dari satu jendela ke jendela lain, sudah diperkenalkan sebagai konsep pada topik GUI dengan NetBeans Matisse (Bagian 1); `LoginFrame` di sinilah praktik pertamanya benar-benar dipakai, sebab kedua bagian topik GUI itu hanya pernah membuka satu jendela (`BankMiniFrame`) langsung dari `Main.java`, belum pernah menutup satu jendela untuk membuka jendela lain.
+> **Konsep Singkat: Berpindah ke Window Lain.** Pada dua baris terakhir untuk login yang berhasil, `dispose()` menutup dan melepas resource window `LoginFrame` yang sedang aktif, lalu `new BankMiniFrame().setVisible(true)` membuat dan menampilkan window baru. `dispose()` yang diikuti `new NamaFrame().setVisible(true)` adalah cara standar Swing untuk berpindah window. Konsep ini sudah dikenalkan pada topik GUI dengan NetBeans Matisse (Bagian 1), dan baru dipraktikkan pada `LoginFrame` ini. Sebelumnya, kedua bagian topik GUI hanya membuka satu window (`BankMiniFrame`) langsung dari `Main.java`.
 
-![Jendela LoginFrame kosong sebelum diisi](../assets/screenshots/pertemuan-15/p15-login-screen.png){width=55%}
+![Window LoginFrame kosong sebelum diisi](../assets/screenshots/pertemuan-15/p15-login-screen.png){width=55%}
 
-![Dialog galat setelah mencoba login dengan password salah](../assets/screenshots/pertemuan-15/p15-login-failed.png){width=55%}
+![Dialog error setelah mencoba login dengan password salah](../assets/screenshots/pertemuan-15/p15-login-failed.png){width=55%}
 
 Terakhir, `Main.java` menjalankan `LoginFrame` lebih dulu, bukan langsung membuka `BankMiniFrame`:
 
 ![Main.java menjalankan LoginFrame](../assets/code/pertemuan-15/p15-02-main.png){width=68%}
 
 <!-- TODO(screenshot): mock-up SVG, bukan tangkapan layar asli. Ganti dengan screenshot BankMiniFrame sungguhan begitu ada akses ke display; lihat conventions/bank-mini.md bagian "Verifikasi visual GUI tanpa NetBeans/X server". -->
-![Mock-up jendela BankMiniFrame setelah login berhasil](../assets/uml/p15-window-selected.png){width=60%}
+![Mock-up window BankMiniFrame setelah login berhasil](../assets/uml/p15-window-selected.png){width=60%}
 
-Diagram berikut merangkum alur aplikasi Bank Mini secara utuh sampai titik ini, dari `Main.java` sampai transaksi di `BankMiniFrame`:
+Diagram berikut merangkum alur aplikasi Bank Mini sejauh ini, dari `Main.java` sampai transaksi di `BankMiniFrame`:
 
 ![Alur aplikasi Bank Mini: Main.java, LoginFrame, dan BankMiniFrame](../assets/uml/p15-application-flow.png){width=75%}
 
-> ✅ **Checkpoint:** jalankan **Run Project** (F6). Jendela `LoginFrame` muncul lebih dulu. Coba login dengan username `teller1` dan password yang salah, dialog galat "Invalid username or password." muncul dan jendela login tetap terbuka. Login ulang dengan password yang benar, `teller123`, jendela login tertutup dan `BankMiniFrame` terbuka menampilkan daftar rekening seperti biasa.
+> ✅ **Checkpoint:** jalankan **Run Project** (F6). Window `LoginFrame` muncul lebih dulu. Coba login dengan username `teller1` dan password yang salah, dialog error "Invalid username or password." muncul dan login window tetap terbuka. Login ulang dengan password yang benar, `teller123`, login window tertutup dan `BankMiniFrame` terbuka menampilkan daftar rekening seperti biasa.
 
-> ⚠️ **Jika gagal:** apabila login dengan kredensial yang benar tetap ditolak, periksa apakah password yang diketik di-hash dulu lewat `PasswordHasher.hash()` sebelum dibandingkan, bukan dibandingkan langsung dengan `user.getPasswordHash()` (hash tidak akan pernah sama dengan teks polos).
+> ⚠️ **Jika gagal:** apabila login dengan credential yang benar tetap ditolak, periksa apakah password yang diketik di-hash dulu lewat `PasswordHasher.hash()` sebelum dibandingkan, bukan dibandingkan langsung dengan `user.getPasswordHash()` (hash tidak akan pernah sama dengan plain text).
 
 ## D. Tugas dan Hasil Kerja
 
 Kumpulkan hal berikut sesuai format yang diminta Dosen:
 
-- Screenshot jendela `LoginFrame`, dialog galat percobaan login yang gagal, dan `BankMiniFrame` setelah login berhasil.
+- Screenshot window `LoginFrame`, dialog error percobaan login yang gagal, dan `BankMiniFrame` setelah login berhasil.
 - **Tugas mandiri:**
-  1. Ubah constructor `BankMiniFrame` supaya menerima parameter `username`, lalu tampilkan `"Bank Mini - Logged in as: <username>"` sebagai judul jendela. Sesuaikan `LoginFrame` supaya meneruskan username yang berhasil login ke constructor tersebut (bagian `new BankMiniFrame()` di handler tombol Login). Diagram berikut hanya sketsa constructor yang perlu diubah, BUKAN kode jadi, isinya diserahkan sepenuhnya padamu:
+  1. Ubah constructor `BankMiniFrame` supaya menerima parameter `username`, lalu tampilkan `"Bank Mini - Logged in as: <username>"` sebagai judul window. Sesuaikan `LoginFrame` supaya meneruskan username yang berhasil login ke constructor tersebut (bagian `new BankMiniFrame()` di handler button Login). Diagram berikut hanya sketsa constructor yang perlu diubah, bukan kode jadi. Isinya kamu tentukan sendiri:
 
      ![Sketsa constructor BankMiniFrame yang menerima username](../assets/uml/p15-tugas-bankminiframe-constructor.png){width=45%}
 
-  2. Tambahkan satu pengguna kedua pada `seedDefaultUserIfEmpty()` (mis. `teller2` dengan password `teller456`), memakai pola `save(...)` yang sama seperti pengguna pertama pada Langkah 2. Hasil yang diharapkan setelah login sebagai pengguna kedua:
+  2. Tambahkan satu user kedua pada `seedDefaultUserIfEmpty()` (mis. `teller2` dengan password `teller456`), memakai pattern `save(...)` yang sama seperti user pertama pada Langkah 2. Hasil yang diharapkan setelah login sebagai user kedua:
 
      <!-- TODO(screenshot): mock-up SVG, bukan tangkapan layar asli. Ganti dengan screenshot BankMiniFrame sungguhan begitu ada akses ke display; lihat conventions/bank-mini.md bagian "Verifikasi visual GUI tanpa NetBeans/X server". -->
-     ![Mock-up jendela BankMiniFrame menampilkan username pada judul setelah login sebagai teller2](../assets/uml/p15-window-logged-in.png){width=60%}
+     ![Mock-up window BankMiniFrame menampilkan username pada judul setelah login sebagai teller2](../assets/uml/p15-window-logged-in.png){width=60%}
 
   3. Jawab secara singkat (2-3 kalimat untuk masing-masing pertanyaan):
      - (a) mengapa `seedSampleAccountsIfEmpty()` dan `seedDefaultUserIfEmpty()` sama-sama memeriksa kondisi kosong sebelum menambah data, apa yang terjadi bila pengecekan itu dihapus?
-     - (b) `UserRepository` dan `AccountRepository` adalah dua interface yang berbeda, tetapi keduanya mengikuti pola desain yang sama. Sebutkan pola tersebut, dan jelaskan satu keuntungan konkret dari mengikutinya di sini.
+     - (b) `UserRepository` dan `AccountRepository` adalah dua interface yang berbeda, tetapi keduanya mengikuti design pattern yang sama. Sebutkan pattern tersebut, dan jelaskan satu keuntungan konkret dari mengikutinya di sini.
 
 ## E. Kriteria Penilaian
 
@@ -160,4 +160,4 @@ Kumpulkan hal berikut sesuai format yang diminta Dosen:
 |---|---:|---|---|
 | Langkah kerja tuntas | 40% | Seluruh langkah dijalankan dan berfungsi | Sebagian besar langkah selesai, hasil akhir berjalan |
 | Checkpoint terverifikasi | 35% | Semua checkpoint tercapai dan dibuktikan (screenshot) | Sebagian checkpoint terbukti |
-| Tugas mandiri | 25% | Judul jendela dan pengguna kedua benar, jawaban konsep tepat | Sebagian tugas selesai meski jawaban belum lengkap |
+| Tugas mandiri | 25% | Judul window dan user kedua benar, jawaban konsep tepat | Sebagian tugas selesai meski jawaban belum lengkap |

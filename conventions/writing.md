@@ -32,6 +32,20 @@
   diterjemahkan jadi "tanda tangan" (arti harfiahnya beda total, hanya
   berarti tanda tangan tulisan tangan dalam bahasa Indonesia sehari-hari,
   membingungkan di konteks method).
+- Aturan di atas berlaku untuk **semua** istilah teknis, bukan hanya daftar
+  contoh itu ("don't translate technical terms, keep it on english to avoid
+  misintepretation"). Pakai: command, file, library, connection, table, row,
+  column, List, placeholder, concatenate, resource, database engine, default
+  port, object, class, value, return value, throw/handle (di-handle),
+  reload, input, user, window, button, field, memory, storage, persistence,
+  authentication, authorization, credential, error message, project,
+  pattern. Bukan: perintah, berkas, pustaka, koneksi, tabel, baris (data),
+  kolom, daftar (List), objek, kelas, nilai (value), jendela, tombol,
+  penyimpanan, autentikasi, kredensial. Kata kerja biasa (menyimpan,
+  membaca, mengubah, menghapus) dan kata dalam analogi (formulir, papan
+  tulis, lemari arsip) tetap bahasa Indonesia. Nama resmi mata kuliah tidak
+  diubah. Baru diterapkan pada materi Pertemuan 15; materi lain masih memakai
+  istilah lama sampai ada permintaan untuk menyeragamkannya.
 - Pakai istilah yang lazim di kalangan programmer Indonesia: **"error"** (bukan
   "galat") dan **"output"** (bukan "keluaran"). Dek Pertemuan 6 sudah memakai
   "error"/"output"; dek dan jobsheet lain masih memakai "galat" sampai ada

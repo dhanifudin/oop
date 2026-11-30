@@ -117,7 +117,7 @@ style: |
 # Pemrograman Berbasis Objek
 ## RTI253007 &nbsp;|&nbsp; D-IV Teknik Informatika
 
-Pertemuan 15: **Persistensi dengan JDBC dan Mekanisme Autentikasi**
+Pertemuan 15: **Persistence dengan JDBC dan Mekanisme Authentication**
 
 Menyimpan data form pendaftaran ke database, lalu melindunginya dengan login
 
@@ -126,7 +126,7 @@ Menyimpan data form pendaftaran ke database, lalu melindunginya dengan login
 ## Yang Akan Kamu Pelajari
 
 - Mengapa data form hilang saat aplikasi ditutup, dan bagaimana database menyimpannya
-- Perintah SQL dasar dan cara menjalankannya dari Java lewat JDBC
+- SQL command dasar dan cara menjalankannya dari Java lewat JDBC
 - Menyimpan, membaca, mengubah, dan menghapus data dengan `PreparedStatement` dan `ResultSet`
 - Menampilkan data database pada `JTable`, serta menyederhanakan kode dengan Apache Commons DbUtils
 - Menghubungkan kode yang sama ke database server: MySQL dan PostgreSQL
@@ -140,7 +140,7 @@ Latihan pemrograman untuk materi hari ini tersedia di jobsheet Praktikum Pemrogr
 
 ## Peta Sesi Hari Ini
 
-- **Sesi 1 (50')**: Persistensi, SQL, dan koneksi
+- **Sesi 1 (50')**: Persistence, SQL, dan connection
 - **Sesi 2 (50')**: Menyimpan dan membaca data
 - **Sesi 3 (50')**: Mengubah, menghapus, dan menampilkan data
 - **Sesi 4 (50')**: Login dengan password ter-hash
@@ -150,35 +150,35 @@ Latihan pemrograman untuk materi hari ini tersedia di jobsheet Praktikum Pemrogr
 <!-- _class: divider -->
 
 # Bagian 1
-## Persistensi, SQL, dan Koneksi
+## Persistence, SQL, dan Connection
 
 Sesi 1 dari 4
 
 ---
 
-## Form yang Lupa Segalanya
+## Data Form Hilang Saat Aplikasi Ditutup
 
-Form pendaftaran dari Pertemuan 14 menyimpan baris di model tabel, yaitu di memori (RAM). Seperti papan tulis, isinya hilang begitu ruangan dirapikan.
+Form pendaftaran dari Pertemuan 14 menyimpan row di table model, yang berada di memory (RAM). Memory seperti papan tulis di ruang kuliah: tulisannya dihapus begitu kuliah usai.
 
 <div class="warn-box">
-Menutup aplikasi lalu membukanya lagi membuat seluruh mahasiswa yang sudah didaftarkan hilang tanpa jejak.
+Setelah aplikasi ditutup dan dibuka lagi, semua mahasiswa yang sudah didaftarkan tidak ada lagi.
 </div>
 
 ---
 
 ## Mengapa Ini Penting?
 
-![h:360 Penyimpanan di memori hilang saat aplikasi dimulai ulang, sedangkan database tetap utuh](../assets/illustrations/persistence-restart.svg)
+![h:360 Storage di memory hilang saat aplikasi di-restart, sedangkan database tetap utuh](../assets/illustrations/persistence-restart.svg)
 
 <div class="term-box">
-Hampir semua aplikasi nyata harus mengingat datanya lintas sesi. Persistensi berarti data bertahan melewati umur program, biasanya dengan menyimpannya di sebuah database pada disk.
+Hampir semua aplikasi harus tetap memiliki datanya setelah ditutup. Persistence berarti data bertahan lebih lama daripada program, biasanya karena disimpan di database pada disk.
 </div>
 
 ---
 
-## Database, Tabel, Baris, dan Kolom
+## Database, Table, Row, dan Column
 
-Database seperti lemari arsip. Tabel adalah satu laci, baris adalah satu formulir, dan kolom adalah satu isian pada formulir.
+Database seperti lemari arsip. Table adalah satu laci, row adalah satu formulir, dan column adalah satu isian pada formulir.
 
 | nim | name | year | program | gender |
 |---|---|---|---|---|
@@ -186,12 +186,12 @@ Database seperti lemari arsip. Tabel adalah satu laci, baris adalah satu formuli
 | 254107020002 | Budi | 2025 | Digital Business | Male |
 
 <div class="term-box">
-Kolom <code>nim</code> adalah <i>primary key</i>: nilainya harus unik, sehingga tiap mahasiswa dapat dikenali.
+Column <code>nim</code> adalah <i>primary key</i>: value-nya harus unik, sehingga tiap mahasiswa dapat dikenali.
 </div>
 
 ---
 
-## Membuat Tabel students
+## Membuat Table students
 
 ```sql
 CREATE TABLE IF NOT EXISTS students (
@@ -203,21 +203,21 @@ CREATE TABLE IF NOT EXISTS students (
 )
 ```
 
-`IF NOT EXISTS` membuat perintah ini aman dijalankan berulang kali. Tipe `VARCHAR` membuat perintah yang sama juga diterima MySQL dan PostgreSQL.
+Berkat `IF NOT EXISTS`, command ini aman dijalankan berulang kali. Karena memakai tipe `VARCHAR`, command yang sama juga diterima MySQL dan PostgreSQL.
 
 ---
 
-## Empat Perintah SQL Dasar
+## Empat SQL Command Dasar
 
-| Perintah | Kegunaan | Contoh |
+| Command | Kegunaan | Contoh |
 |---|---|---|
-| `INSERT` | menambah baris | `INSERT INTO students VALUES (...)` |
-| `SELECT` | membaca baris | `SELECT * FROM students` |
-| `UPDATE` | mengubah baris | `UPDATE students SET name = ... WHERE nim = ...` |
-| `DELETE` | menghapus baris | `DELETE FROM students WHERE nim = ...` |
+| `INSERT` | menambah row | `INSERT INTO students VALUES (...)` |
+| `SELECT` | membaca row | `SELECT * FROM students` |
+| `UPDATE` | mengubah row | `UPDATE students SET name = ... WHERE nim = ...` |
+| `DELETE` | menghapus row | `DELETE FROM students WHERE nim = ...` |
 
 <div class="tip-box">
-Perintah <code>WHERE</code> memilih baris yang dikenai perintah.
+Clause <code>WHERE</code> menentukan row mana yang dikenai command.
 </div>
 
 ---
@@ -232,19 +232,19 @@ Perintah <code>WHERE</code> memilih baris yang dikenai perintah.
 </dependency>
 ```
 
-SQLite menyimpan database dalam satu berkas, tanpa server. Pustaka JDBC-nya bukan bagian dari Java, sehingga ditambahkan lewat Maven (di NetBeans: **Properties > Libraries > Add Dependency**).
+SQLite menyimpan database dalam satu file dan tidak memerlukan server. Library JDBC untuk SQLite tidak disertakan dalam Java, jadi tambahkan lewat Maven (di NetBeans: **Properties > Libraries > Add Dependency**).
 
 ---
 
-## Rantai JDBC
+## JDBC Chain
 
-![h:380 Aplikasi Java membuka Connection, menyiapkan PreparedStatement, mengirimnya ke database, lalu menerima ResultSet atau jumlah baris](../assets/illustrations/jdbc-chain.svg)
+![h:380 Aplikasi Java membuka Connection, menyiapkan PreparedStatement, mengirimnya ke database, lalu menerima ResultSet atau jumlah row](../assets/illustrations/jdbc-chain.svg)
 
-JDBC adalah API bawaan Java untuk berbicara dengan database lewat perintah SQL.
+JDBC adalah built-in API Java untuk berkomunikasi dengan database menggunakan SQL command.
 
 ---
 
-## Contoh Kode: Membuka Koneksi
+## Contoh Kode: Membuka Connection
 
 ```java
 String url = "jdbc:sqlite:students.db";
@@ -253,17 +253,17 @@ try (Connection conn = DriverManager.getConnection(url)) {
 }
 ```
 
-Telusuri: alamat `url` menunjuk berkas `students.db` (dibuat bila belum ada), koneksi dibuka, tercetak **Connected: true**, lalu koneksi ditutup otomatis di akhir blok.
+Telusuri: `url` menunjuk file `students.db`, yang dibuat jika belum ada. Setelah connection terbuka, program mencetak `Connected: true`, lalu connection ditutup otomatis di akhir blok.
 
 ---
 
-## Kesalahan Umum: Lupa Menutup Koneksi
+## Kesalahan Umum: Lupa Menutup Connection
 
 <div class="warn-box">
 <b>Salah:</b> membuka <code>Connection</code> tanpa <code>try</code>-with-resources dan tanpa <code>close()</code>.
 </div>
 
-**Benar:** koneksi, statement, dan result set memegang sumber daya sistem. Tuliskan ketiganya di dalam kurung `try (...)`, sehingga ditutup otomatis, termasuk saat terjadi error.
+**Benar:** connection, statement, dan result set memakai system resource. Deklarasikan ketiganya di dalam kurung `try (...)` agar ditutup otomatis, juga saat terjadi error.
 
 ---
 
@@ -277,15 +277,15 @@ Apa risikonya, dan bagaimana memperbaikinya?
 
 ## Jawaban Latihan
 
-**Kebocoran sumber daya (resource leak).** Koneksi yang tidak ditutup terus menumpuk sampai aplikasi melambat atau tidak bisa membuka koneksi baru. Perbaikannya: buka `Connection` di dalam `try (...)` supaya selalu ditutup otomatis.
+**Resource leak.** Connection yang tidak ditutup terus menumpuk sampai aplikasi melambat atau tidak bisa membuka connection baru. Untuk memperbaikinya, buka `Connection` di dalam `try (...)` supaya selalu ditutup otomatis.
 
 ---
 
 ## Rangkuman Bagian 1
 
-- Data di memori hilang saat aplikasi ditutup; database menyimpannya di disk.
-- Tabel berisi baris dan kolom; `nim` menjadi primary key; empat perintah dasarnya `INSERT`, `SELECT`, `UPDATE`, `DELETE`.
-- JDBC membuka `Connection` ke database, dan koneksi ditutup dengan `try`-with-resources.
+- Data di memory hilang saat aplikasi ditutup; database menyimpannya di disk.
+- Table berisi row dan column; `nim` menjadi primary key; empat command dasarnya `INSERT`, `SELECT`, `UPDATE`, `DELETE`.
+- JDBC membuka `Connection` ke database, dan connection ditutup dengan `try`-with-resources.
 
 Selanjutnya: Bagian 2 menyimpan data mahasiswa dari form dan membacanya kembali.
 
@@ -300,12 +300,12 @@ Sesi 2 dari 4
 
 ---
 
-## PreparedStatement: Perintah dengan Tempat Kosong
+## PreparedStatement: Command dengan Placeholder
 
-Seperti formulir dengan isian kosong: perintahnya ditulis dulu, nilainya diisi belakangan.
+Bayangkan formulir yang isiannya masih kosong. Command-nya ditulis lebih dulu, lalu value-nya diisi kemudian.
 
 <div class="term-box">
-Setiap tanda <code>?</code> adalah tempat kosong, bernomor mulai dari 1. Nilai diisi lewat <code>setString</code> atau <code>setInt</code>, bukan disambung ke teks perintah.
+Setiap tanda <code>?</code> adalah satu placeholder, dinomori mulai dari 1. Isi value-nya dengan <code>setString</code> atau <code>setInt</code>, jangan di-concatenate ke string command.
 </div>
 
 ---
@@ -335,19 +335,19 @@ stmt.setString(5, s.getGender());
 stmt.executeUpdate();
 ```
 
-`s` adalah objek `Student` yang dibuat dari isian form.
+`s` adalah object `Student` yang dibuat dari input form.
 
 ---
 
 ## Telusuri: Menyimpan Nadia
 
 1. Nomor 1 sampai 5 diisi: `254107020001`, `Nadia`, `2025`, `Informatics Engineering`, `Female`.
-2. `executeUpdate()` menambah satu baris dan mengembalikan `1`.
-3. Menyimpan NIM yang sama lagi gagal: **A PRIMARY KEY constraint failed**, dilempar sebagai `SQLException`.
+2. `executeUpdate()` menambah satu row dengan return value `1`.
+3. Jika NIM yang sama disimpan lagi, terjadi `SQLException` dengan message `A PRIMARY KEY constraint failed`.
 
 ---
 
-## Kesalahan Umum: Menyambung String SQL
+## Kesalahan Umum: SQL String Concatenation
 
 ```java
 String sql = "SELECT * FROM students WHERE name = '"
@@ -355,20 +355,20 @@ String sql = "SELECT * FROM students WHERE name = '"
 ```
 
 <div class="warn-box">
-<b>Salah:</b> input pengguna menjadi bagian dari perintah, sehingga pengguna dapat mengubah arti perintahnya.
+<b>Salah:</b> input user di-concatenate langsung ke SQL command. Jika input itu berisi potongan SQL, database ikut menjalankannya.
 </div>
 
 ---
 
 ## Mengapa Ini Penting? SQL Injection
 
-Bila `name` diisi `' OR '1'='1`, perintahnya menjadi:
+Bila `name` diisi `' OR '1'='1`, command-nya menjadi:
 
 ```sql
 SELECT * FROM students WHERE name = '' OR '1'='1'
 ```
 
-Pada percobaan dengan dua baris data, perintah ini mengembalikan **dua baris**: seluruh data terbuka. Dengan `PreparedStatement`, input yang sama hanya diperlakukan sebagai nilai biasa.
+Pada percobaan dengan dua row data, command ini menghasilkan keduanya, artinya seluruh data bisa dibaca. Jika memakai `PreparedStatement`, input yang sama diperlakukan sebagai value biasa.
 
 ---
 
@@ -382,11 +382,11 @@ try (ResultSet rs = stmt.executeQuery()) {
 }
 ```
 
-`ResultSet` seperti penunjuk yang bergerak baris demi baris: `rs.next()` pindah ke baris berikutnya dan bernilai `false` bila habis.
+`ResultSet` bekerja seperti pointer yang bergerak row demi row. `rs.next()` pindah ke row berikutnya, dan bernilai `false` jika row sudah habis.
 
 ---
 
-## Contoh Kode: Satu Baris Menjadi Satu Student
+## Contoh Kode: Satu Row Menjadi Satu Student
 
 ```java
 return new Student(rs.getString("nim"), rs.getString("name"),
@@ -394,11 +394,11 @@ return new Student(rs.getString("nim"), rs.getString("name"),
         rs.getString("gender"));
 ```
 
-Setiap kolom dibaca dengan nama kolomnya. Hasil setelah dua kali simpan: `254107020001 - Nadia` lalu `254107020002 - Budi`.
+Setiap column dibaca berdasarkan namanya. Setelah dua kali simpan, hasilnya `254107020001 - Nadia` lalu `254107020002 - Budi`.
 
 ---
 
-## Satu Interface untuk Penyimpanan
+## Satu Interface untuk Storage
 
 <div class="cols wide">
 <div>
@@ -411,7 +411,7 @@ Setiap kolom dibaca dengan nama kolomnya. Hasil setelah dua kali simpan: `254107
 Form hanya mengenal `StudentRepository` (Dependency Inversion, Pertemuan 11).
 
 <div class="term-box">
-Cara penyimpanan dapat diganti, misalnya ke DbUtils, tanpa mengubah form.
+Implementasi storage bisa diganti, misalnya dengan DbUtils, tanpa mengubah kode form.
 </div>
 
 </div>
@@ -421,23 +421,23 @@ Cara penyimpanan dapat diganti, misalnya ke DbUtils, tanpa mengubah form.
 
 ## Latihan
 
-Tabel `students` berisi tiga baris, lalu `findAll()` dijalankan.
+Table `students` berisi tiga row, lalu `findAll()` dijalankan.
 
-Berapa kali isi looping `while (rs.next())` dijalankan? Apa yang dikembalikan `findAll()` bila tabel kosong?
+Berapa kali isi looping `while (rs.next())` dijalankan? Apa return value `findAll()` bila table kosong?
 
 ---
 
 ## Jawaban Latihan
 
-Isi looping dijalankan **tiga kali**, satu kali per baris, dan `findAll()` mengembalikan daftar berisi tiga `Student`. Bila tabel kosong, `rs.next()` langsung bernilai `false`, looping tidak pernah dijalankan, dan hasilnya daftar kosong (bukan `null`).
+Isi looping dijalankan **tiga kali**, sekali untuk tiap row, dan return value `findAll()` adalah `List` berisi tiga `Student`. Jika table kosong, `rs.next()` langsung bernilai `false`, sehingga looping tidak dijalankan dan hasilnya `List` kosong (bukan `null`).
 
 ---
 
 ## Rangkuman Bagian 2
 
-- `PreparedStatement` mengisi tanda `?` dengan nilai, sehingga input pengguna tidak dapat mengubah perintah.
+- `PreparedStatement` mengisi tanda `?` dengan value, sehingga input user tidak dapat mengubah command.
 - `executeUpdate()` dipakai untuk menambah data; `executeQuery()` menghasilkan `ResultSet` yang dibaca dengan `while (rs.next())`.
-- `StudentRepository` memisahkan form dari cara penyimpanan.
+- `StudentRepository` memisahkan form dari implementasi storage.
 
 Selanjutnya: Bagian 3 mengubah dan menghapus data, lalu menampilkannya di `JTable`.
 
@@ -454,10 +454,10 @@ Sesi 3 dari 4
 
 ## Mengapa Ini Penting?
 
-Data pendaftaran tidak berhenti pada penyimpanan pertama: nama yang salah ketik perlu diperbaiki, dan mahasiswa yang batal perlu dihapus. Layar juga harus menampilkan keadaan database yang sebenarnya.
+Data pendaftaran masih bisa berubah setelah disimpan. Nama yang salah ketik perlu diperbaiki, mahasiswa yang batal mendaftar perlu dihapus, dan layar harus mengikuti perubahan itu.
 
 <div class="term-box">
-Tabel di layar yang berbeda dari isi database membuat pengguna mengambil keputusan dari data yang sudah usang.
+Jika table di layar berbeda dari isi database, user mengambil keputusan berdasarkan data lama.
 </div>
 
 ---
@@ -477,16 +477,16 @@ return stmt.executeUpdate();
 
 ---
 
-## executeUpdate Mengembalikan Jumlah Baris
+## Return Value executeUpdate: Jumlah Row
 
-| Perintah | NIM | Hasil |
+| Command | NIM | Hasil |
 |---|---|---|
 | `UPDATE` | `254107020001` (ada) | `1` |
 | `UPDATE` | `999` (tidak ada) | `0` |
 | `DELETE` | `254107020002` (ada) | `1` |
 
 <div class="term-box">
-Nilai <code>0</code> bukan error: tidak ada baris yang cocok. Periksa nilainya bila pengguna perlu diberi tahu.
+Value <code>0</code> berarti tidak ada row yang cocok, dan Java tidak menganggapnya error. Periksa value ini jika user perlu diberi tahu.
 </div>
 
 ---
@@ -497,7 +497,7 @@ Nilai <code>0</code> bukan error: tidak ada baris yang cocok. Periksa nilainya b
 <b>Salah:</b> menulis <code>DELETE FROM students</code> atau <code>UPDATE students SET year = 2025</code> tanpa <code>WHERE</code>.
 </div>
 
-**Akibatnya:** perintah mengenai **semua** baris: seluruh data terhapus atau berubah sekaligus. Tuliskan `WHERE nim = ?` sebelum menjalankan `UPDATE` atau `DELETE`.
+Tanpa `WHERE`, command mengenai semua row, sehingga seluruh data terhapus atau berubah sekaligus. Pastikan `WHERE nim = ?` sudah ditulis sebelum menjalankan `UPDATE` atau `DELETE`.
 
 ---
 
@@ -512,13 +512,13 @@ for (Student s : repository.findAll()) {
 }
 ```
 
-![w:880 Tabel pendaftaran menampilkan dua mahasiswa dari database](../assets/screenshots/pertemuan-15/p15-reg-table.png)
+![w:880 Table pendaftaran menampilkan dua mahasiswa dari database](../assets/screenshots/pertemuan-15/p15-reg-table.png)
 
-`loadStudents()` mengosongkan tabel, lalu mengisinya dari database (Pertemuan 14).
+`loadStudents()` mengosongkan table, lalu mengisinya dari database (Pertemuan 14).
 
 ---
 
-## Contoh Kode: Tombol Save
+## Contoh Kode: Button Save
 
 ```java
 try {
@@ -529,16 +529,16 @@ try {
 }
 ```
 
-Simpan dulu, lalu muat ulang tabel dari database, sehingga yang tampil selalu isi database yang sebenarnya.
+Setelah data disimpan, table di-reload dari database. Dengan begitu, isi table selalu sama dengan isi database.
 
 ---
 
 ## Telusuri: Save, Tutup, Buka Lagi
 
-1. Pengguna mengisi form dan menekan **Save**.
-2. `insert` menambah baris ke `students.db`.
-3. `loadStudents()` menampilkan baris baru di tabel.
-4. Aplikasi ditutup, lalu dibuka lagi: constructor memanggil `loadStudents()`, dan baris itu **masih ada**.
+1. User mengisi form dan menekan **Save**.
+2. `insert` menambah row ke `students.db`.
+3. `loadStudents()` menampilkan row baru di table.
+4. Aplikasi ditutup lalu dibuka lagi. Constructor memanggil `loadStudents()`, dan row tadi masih ada.
 
 ---
 
@@ -553,7 +553,7 @@ private void showError(SQLException e) {
 
 ![w:1000 Dialog Database error saat NIM yang sama disimpan dua kali](../assets/screenshots/pertemuan-15/p15-reg-db-error.png)
 
-`SQLException` wajib ditangani; tampilkan pesannya agar program tidak berhenti paksa.
+`SQLException` wajib di-handle. Tampilkan message-nya agar user tahu apa yang gagal dan program tetap berjalan.
 
 ---
 
@@ -565,7 +565,7 @@ run.update("INSERT INTO students VALUES (?, ?, ?, ?, ?)",
         s.getProgram(), s.getGender());
 ```
 
-Apache Commons DbUtils (dependency `commons-dbutils` 1.8.1) membuka koneksi, mengisi `?`, menjalankan, dan menutupnya dalam satu pemanggilan `QueryRunner`.
+Dengan Apache Commons DbUtils (dependency `commons-dbutils` 1.8.1), satu pemanggilan `QueryRunner` sudah membuka connection, mengisi `?`, menjalankan command, dan menutup connection.
 
 ---
 
@@ -581,46 +581,46 @@ ResultSetHandler<List<Student>> studentList = rs -> {
 };
 ```
 
-Pemanggilan `run.query(sql, studentList)` menjalankan `SELECT`; handler mengubah baris menjadi daftar `Student`.
+`run.query(sql, studentList)` menjalankan `SELECT`, lalu handler mengubah row hasilnya menjadi `List<Student>`.
 
 ---
 
-## Mesin Database Lain: MySQL dan PostgreSQL
+## Database Engine Lain: MySQL dan PostgreSQL
 
 | Hal | SQLite | MySQL (dan MariaDB) | PostgreSQL |
 |---|---|---|---|
-| Bentuk | satu berkas | server | server |
-| Port bawaan | tidak ada | `3306` | `5432` |
+| Bentuk | satu file | server | server |
+| Default port | tidak ada | `3306` | `5432` |
 | Login | tidak ada | user dan password | user dan password |
-| Umum dipakai | latihan, aplikasi satu komputer | aplikasi web banyak pengguna | aplikasi web banyak pengguna |
+| Umum dipakai | latihan, aplikasi satu komputer | aplikasi web banyak user | aplikasi web banyak user |
 
 <div class="term-box">
-Cara kerja JDBC tetap sama: yang berganti adalah driver, URL, login, dan sebagian kecil SQL.
+Ketiganya dipakai dengan cara JDBC yang sama. Perbedaannya ada pada driver, URL, login, dan sebagian kecil SQL.
 </div>
 
 ---
 
 ## Dependency untuk MySQL dan PostgreSQL
 
-| Mesin | groupId | artifactId | version |
+| Engine | groupId | artifactId | version |
 |---|---|---|---|
 | SQLite | `org.xerial` | `sqlite-jdbc` | `3.45.1.0` |
 | MySQL, MariaDB | `com.mysql` | `mysql-connector-j` | `26.10.0` |
 | PostgreSQL | `org.postgresql` | `postgresql` | `42.7.15` |
 
-Isikan ketiga nilai ke dalam `<dependency>` seperti pada SQLite. Tambahkan satu driver sesuai server yang dipakai. Driver MySQL pada percobaan ini juga tersambung ke MariaDB, mesin yang dibawa XAMPP.
+Isikan ketiga value ke dalam `<dependency>` seperti pada SQLite, cukup untuk driver server yang dipakai. Pada percobaan, driver MySQL juga bisa terhubung ke MariaDB, database yang disertakan di XAMPP.
 
 ---
 
 ## URL JDBC dan Login
 
-| Mesin | URL |
+| Engine | URL |
 |---|---|
 | SQLite | `jdbc:sqlite:students.db` |
 | MySQL, MariaDB | `jdbc:mysql://localhost:3306/campus` |
 | PostgreSQL | `jdbc:postgresql://localhost:5432/campus` |
 
-Bagian URL: jenis mesin, alamat server, port, lalu nama database. Untuk server, database dibuat lebih dulu (`CREATE DATABASE campus;`), dan koneksi dibuka dengan `DriverManager.getConnection(url, user, password)`.
+URL server berisi jenis database engine, alamat server, port, dan nama database. Buat database-nya lebih dulu (`CREATE DATABASE campus;`), lalu buka connection dengan `DriverManager.getConnection(url, user, password)`.
 
 ---
 
@@ -633,7 +633,7 @@ StudentRepository repository =
         new JdbcStudentRepository(url, "app", password);
 ```
 
-`JdbcStudentRepository` punya constructor kedua untuk URL, user, dan password. Method `insert`, `findAll`, `update`, dan `delete` tidak berubah: sudah dicoba pada MySQL 8.4 dan PostgreSQL 17.
+`JdbcStudentRepository` memiliki constructor kedua untuk URL, user, dan password. Method `insert`, `findAll`, `update`, dan `delete` tetap sama, dan sudah dicoba pada MySQL 8.4 serta PostgreSQL 17.
 
 ---
 
@@ -645,21 +645,21 @@ StudentRepository repository =
 | Simpan atau timpa | `INSERT OR REPLACE` | `ON DUPLICATE KEY UPDATE` atau `REPLACE INTO` | `ON CONFLICT (...) DO UPDATE` |
 
 <div class="warn-box">
-<code>INSERT OR REPLACE</code> pada penyimpanan pengguna di Bagian 4 hanya berlaku di SQLite. Di server, gunakan bentuk milik mesin tersebut.
+Di Bagian 4, user disimpan dengan <code>INSERT OR REPLACE</code>, yang hanya berlaku di SQLite. Di server, gunakan command milik database engine tersebut.
 </div>
 
 ---
 
 ## Jika Gagal Terhubung
 
-| Penyebab | Pesan MySQL | Pesan PostgreSQL |
+| Penyebab | Message MySQL | Message PostgreSQL |
 |---|---|---|
 | server mati atau port salah | `Communications link failure` | `Connection ... refused` |
 | nama database salah | `Access denied ... to database` | `database "..." does not exist` |
 | password salah | `Access denied for user` | `password authentication failed` |
 
 <div class="tip-box">
-Pesan <code>No suitable driver found</code> berarti dependency driver belum ditambahkan atau awalan URL salah.
+Message <code>No suitable driver found</code> berarti dependency driver belum ditambahkan atau prefix URL salah.
 </div>
 
 ---
@@ -667,10 +667,10 @@ Pesan <code>No suitable driver found</code> berarti dependency driver belum dita
 ## Kesalahan Umum: Menulis Password di Kode
 
 <div class="warn-box">
-<b>Salah:</b> <code>new JdbcStudentRepository(url, "app", "secret")</code>. Password ikut tersebar bersama kode dan berkas zip yang dikumpulkan.
+<b>Salah:</b> <code>new JdbcStudentRepository(url, "app", "secret")</code>. Password ikut tersebar bersama kode dan file zip yang dikumpulkan.
 </div>
 
-**Benar:** baca password dari environment variable, misalnya `System.getenv("DB_PASSWORD")`, atau dari berkas konfigurasi yang tidak ikut dibagikan. Beri aplikasi user database sendiri, bukan `root` atau `postgres`.
+**Benar:** baca password dari environment variable, misalnya `System.getenv("DB_PASSWORD")`, atau dari configuration file yang tidak ikut dibagikan. Buatkan aplikasi user database sendiri, jangan memakai `root` atau `postgres`.
 
 ---
 
@@ -682,24 +682,24 @@ String nim = (String) studentTable.getValueAt(row, 0);
 repository.delete(nim);
 ```
 
-Kode tombol **Remove** ini tidak memanggil `loadStudents()`. Apa yang terlihat di tabel, dan apa isi database?
+Kode button **Remove** ini tidak memanggil `loadStudents()`. Apa yang terlihat di table, dan apa isi database?
 
 ---
 
 ## Jawaban Latihan
 
-Baris **sudah terhapus dari database**, tetapi tabel masih menampilkannya, sebab tabel tidak membaca ulang database. Tambahkan `loadStudents();` setelah `repository.delete(nim);`. Pastikan juga tombol hanya aktif saat sebuah baris dipilih (Pertemuan 14).
+Row itu **sudah terhapus dari database**, tetapi masih tampil karena table belum membaca database lagi. Tambahkan `loadStudents();` setelah `repository.delete(nim);`. Pastikan juga button hanya aktif saat ada row yang dipilih (Pertemuan 14).
 
 ---
 
 ## Rangkuman Bagian 3
 
-- `UPDATE` dan `DELETE` memakai `WHERE`; `executeUpdate()` mengembalikan jumlah baris yang berubah.
-- Setelah data berubah, tabel dimuat ulang dengan `loadStudents()`; `SQLException` ditampilkan lewat `JOptionPane`.
+- `UPDATE` dan `DELETE` memakai `WHERE`; return value `executeUpdate()` adalah jumlah row yang berubah.
+- Setelah data berubah, table di-reload dengan `loadStudents()`; `SQLException` ditampilkan lewat `JOptionPane`.
 - DbUtils menyederhanakan kode JDBC lewat `QueryRunner` dan `ResultSetHandler`.
 - Untuk MySQL atau PostgreSQL, ganti driver, URL, dan login; sebagian kecil SQL berbeda.
 
-Selanjutnya: Bagian 4 memastikan hanya pengguna yang sah yang dapat membuka form.
+Selanjutnya: Bagian 4 membatasi form hanya untuk user yang sah.
 
 ---
 
@@ -714,20 +714,20 @@ Sesi 4 dari 4
 
 ## Mengapa Ini Penting?
 
-![h:360 Tanpa login siapa pun mendapat akses penuh, sedangkan gerbang login memeriksa username dan password lebih dulu](../assets/illustrations/login-gate.svg)
+![h:360 Tanpa login siapa pun mendapat akses penuh, sedangkan login gate memeriksa username dan password lebih dulu](../assets/illustrations/login-gate.svg)
 
 <div class="term-box">
-<b>Autentikasi</b> memastikan siapa penggunanya. <b>Otorisasi</b> menentukan apa yang boleh dilakukannya. Hari ini kita membangun autentikasi.
+<b>Authentication</b> memastikan siapa user-nya. <b>Authorization</b> menentukan apa yang boleh dilakukannya. Hari ini kita membangun authentication.
 </div>
 
 ---
 
-## Hashing: Fungsi Satu Arah
+## Hashing: One-Way Function
 
-Seperti membuat jus: buah dapat diubah menjadi jus, tetapi jus tidak dapat diubah kembali menjadi buah.
+Buah bisa diolah menjadi jus, tetapi jus tidak bisa dikembalikan menjadi buah. Hashing bekerja satu arah seperti itu.
 
 <div class="term-box">
-Password tidak disimpan apa adanya. Yang disimpan adalah <i>hash</i>-nya: deretan karakter hasil fungsi satu arah. Saat login, password yang diketik di-hash lagi lalu dibandingkan.
+Database menyimpan <i>hash</i> password, yaitu string hasil one-way function. Saat login, password yang diketik di-hash dengan cara yang sama, lalu kedua hash dibandingkan.
 </div>
 
 ---
@@ -750,16 +750,16 @@ SHA-256 hanya untuk latihan. Aplikasi sungguhan memakai bcrypt, Argon2, atau PBK
 
 ---
 
-## Telusuri: Menyimpan Pengguna admin
+## Telusuri: Menyimpan User admin
 
 1. `users.save("admin", "secret123")` dipanggil.
-2. `PasswordHasher.hash("secret123")` menghasilkan teks yang diawali `fcf730b6d95236ec`.
-3. Tabel `users` menyimpan `admin` dan hash itu, **bukan** `secret123`.
+2. `PasswordHasher.hash("secret123")` menghasilkan string yang diawali `fcf730b6d95236ec`.
+3. Table `users` menyimpan `admin` beserta hash tersebut. String `secret123` tidak ikut tersimpan.
 4. Password yang sama selalu menghasilkan hash yang sama.
 
 ---
 
-## Contoh Kode: Mencari Pengguna
+## Contoh Kode: Mencari User
 
 ```java
 stmt.setString(1, username);
@@ -772,7 +772,7 @@ try (ResultSet rs = stmt.executeQuery()) {
 }
 ```
 
-Perintahnya `SELECT * FROM users WHERE username = ?`. Bila username tidak ada, hasilnya `null`.
+Command yang dijalankan adalah `SELECT * FROM users WHERE username = ?`. Jika username tidak ditemukan, return value method adalah `null`.
 
 ---
 
@@ -781,12 +781,12 @@ Perintahnya `SELECT * FROM users WHERE username = ?`. Bila username tidak ada, h
 <div class="cols">
 <div>
 
-![Form login dengan username dan password yang tersamarkan](../assets/screenshots/pertemuan-15/p15-reg-login.png)
+![Form login dengan username dan password yang disembunyikan](../assets/screenshots/pertemuan-15/p15-reg-login.png)
 
 </div>
 <div>
 
-Password memakai `JPasswordField` (Pertemuan 13), sehingga ketikan tersamar.
+Password field memakai `JPasswordField` (Pertemuan 13), sehingga karakter yang diketik disembunyikan.
 
 ```java
 String password = new String(
@@ -811,7 +811,7 @@ if (user == null
 }
 ```
 
-Pengguna tidak ditemukan dan password salah ditangani sama.
+Username yang tidak terdaftar dan password yang salah di-handle dengan cara yang sama.
 
 ---
 
@@ -822,21 +822,21 @@ dispose();
 new RegistrationFrame().setVisible(true);
 ```
 
-Baris ini hanya tercapai bila pemeriksaan sebelumnya lolos: jendela login ditutup, lalu form pendaftaran dibuka.
+Dua baris ini hanya dijalankan jika pemeriksaan sebelumnya lolos. Login window ditutup, lalu form pendaftaran dibuka.
 
 <div class="term-box">
-<code>dispose()</code> menutup jendela yang sedang aktif dan melepas sumber dayanya.
+<code>dispose()</code> menutup window yang sedang aktif dan melepas resource-nya.
 </div>
 
 ---
 
-## Kesalahan Umum: Membandingkan Password Polos
+## Kesalahan Umum: Membandingkan Hash dengan Password Asli
 
 <div class="warn-box">
 <b>Salah:</b> <code>user.getPasswordHash().equals(password)</code> membandingkan hash dengan password yang diketik.
 </div>
 
-**Benar:** hash dulu password yang diketik, baru bandingkan: `user.getPasswordHash().equals(PasswordHasher.hash(password))`. Perbandingan yang salah hampir selalu bernilai `false`, bahkan untuk password yang benar.
+**Benar:** hash dulu password yang diketik, baru bandingkan dengan `user.getPasswordHash().equals(PasswordHasher.hash(password))`. Perbandingan yang salah tadi hampir selalu bernilai `false`, sekalipun passwordnya benar.
 
 ---
 
@@ -844,37 +844,37 @@ Baris ini hanya tercapai bila pemeriksaan sebelumnya lolos: jendela login ditutu
 
 ![h:370 main membuka LoginFrame; bila cocok RegistrationFrame terbuka, bila tidak muncul dialog dan kembali ke login](../assets/illustrations/registration-login-flow.svg)
 
-Pesan error dibuat sama untuk username salah dan password salah, agar tidak membocorkan username mana yang terdaftar.
+Username salah dan password salah menampilkan error message yang sama, agar orang lain tidak bisa menebak username mana yang terdaftar.
 
 ---
 
 ## Latihan
 
-Pengguna `admin` terdaftar dengan password `secret123`. Seseorang mengetik username `admin` dan password `Secret123` (huruf S kapital).
+User `admin` terdaftar dengan password `secret123`. Seseorang mengetik username `admin` dan password `Secret123` (huruf S kapital).
 
-Apa yang dikembalikan pemeriksaan login, dan pesan apa yang tampil?
+Apa return value pemeriksaan login, dan message apa yang tampil?
 
 ---
 
 ## Jawaban Latihan
 
-Login **ditolak**. `Secret123` berbeda dari `secret123`, sehingga hash-nya pun berbeda. Dialog **Invalid username or password.** tampil, kolom password dikosongkan, dan jendela login tetap terbuka.
+Login **ditolak**. `Secret123` berbeda dari `secret123`, sehingga hash-nya pun berbeda. Dialog **Invalid username or password.** tampil, password field dikosongkan, dan login window tetap terbuka.
 
 ---
 
 ## Rangkuman Bagian 4
 
 - Login memeriksa identitas sebelum data dapat diakses.
-- Yang disimpan hanya hash; login membandingkan hash dengan hash.
-- Pesan error dibuat umum, dan SHA-256 di sini hanya untuk latihan.
+- Database hanya menyimpan hash, dan login membandingkan hash dengan hash.
+- Error message dibuat umum, dan SHA-256 di sini hanya untuk latihan.
 
 ---
 
 ## Rangkuman Pertemuan 15
 
-- Data disimpan di database lewat JDBC: `Connection`, `PreparedStatement`, `ResultSet`, ditutup dengan `try`-with-resources.
-- Form memanggil repository untuk simpan, ubah, hapus, dan muat ulang tabel; DbUtils menyingkat kodenya.
-- Login membandingkan hash password, tidak pernah menyimpan password asli.
+- JDBC menyimpan data ke database lewat `Connection`, `PreparedStatement`, dan `ResultSet`, yang ditutup dengan `try`-with-resources.
+- Form memanggil repository untuk simpan, ubah, hapus, dan reload table; DbUtils menyingkat kodenya.
+- Login membandingkan hash password, sehingga password asli tidak perlu disimpan.
 
 ---
 
@@ -896,17 +896,17 @@ Latihan pemrograman untuk materi ini tersedia di jobsheet Praktikum Pemrograman 
 
 Lanjutkan prototipe Swing kelompok PBL dari Pertemuan 13 dan 14.
 
-1. Setiap anggota menghubungkan layar miliknya ke satu tabel SQLite (boleh MySQL atau PostgreSQL bila produk PBL memakainya).
-2. Layar itu dapat menambah data, menampilkannya di `JTable`, dan mengubah atau menghapus satu baris.
-3. Semua nilai dari pengguna dikirim lewat `PreparedStatement` (tanpa menyambung string SQL).
+1. Setiap anggota menghubungkan layar miliknya ke satu table SQLite (boleh MySQL atau PostgreSQL bila produk PBL memakainya).
+2. Layar itu dapat menambah data, menampilkannya di `JTable`, dan mengubah atau menghapus satu row.
+3. Semua value dari user dikirim lewat `PreparedStatement` (tanpa SQL string concatenation).
 4. `SQLException` ditampilkan lewat `JOptionPane`.
 
 ---
 
 ## Tugas Tahap 3: Login, Pengumpulan, dan Penilaian
 
-Kelompok menambahkan **satu layar login** dengan password yang di-hash sebelum layar utama terbuka.
+Kelompok juga menambahkan satu layar login yang tampil sebelum layar utama. Password disimpan dalam bentuk hash.
 
-Kumpulkan proyek NetBeans yang bisa dijalankan (zip), berkas database atau perintah pembuat tabel, screenshot tiap layar, dan daftar pemilik layar. Demonstrasikan: tambah data, tutup aplikasi, buka lagi.
+Kumpulkan project NetBeans yang bisa dijalankan (zip), file database atau command pembuat table, screenshot tiap layar, dan daftar pemilik layar. Demonstrasikan: tambah data, tutup aplikasi, buka lagi.
 
-Kriteria: data bertahan setelah dibuka ulang, `PreparedStatement` dipakai, koneksi ditutup, error ditampilkan, password database tidak ditulis di kode, login benar, dan pembagian layar yang adil.
+Kriteria: data bertahan setelah dibuka ulang, `PreparedStatement` dipakai, connection ditutup, error ditampilkan, password database tidak ditulis di kode, login benar, dan pembagian layar yang adil.

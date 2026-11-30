@@ -156,12 +156,12 @@ Session 1 of 4
 
 ---
 
-## A Form That Forgets Everything
+## Form Data Is Lost When the Application Closes
 
-The registration form from Meeting 14 keeps its rows in the table model, which lives in memory (RAM). Like a whiteboard, its content is gone once the room is cleared.
+The registration form from Meeting 14 keeps its rows in the table model, which is held in memory (RAM). Memory is like a classroom whiteboard: the writing is wiped off once class ends.
 
 <div class="warn-box">
-Closing the application and opening it again makes every registered student disappear without a trace.
+After the application is closed and opened again, none of the registered students are there.
 </div>
 
 ---
@@ -171,7 +171,7 @@ Closing the application and opening it again makes every registered student disa
 ![h:360 Storage in memory is lost when the application restarts, while a database stays intact](../assets/illustrations/persistence-restart.svg)
 
 <div class="term-box">
-Almost every real application must remember its data across sessions. Persistence means data survives longer than the program, usually by storing it in a database on disk.
+Almost every application must still have its data after it is closed. Persistence means data lasts longer than the program, usually because it is stored in a database on disk.
 </div>
 
 ---
@@ -203,7 +203,7 @@ CREATE TABLE IF NOT EXISTS students (
 )
 ```
 
-`IF NOT EXISTS` makes this command safe to run again and again. The `VARCHAR` types let the same command work on MySQL and PostgreSQL too.
+Thanks to `IF NOT EXISTS`, this command is safe to run repeatedly. Because it uses `VARCHAR` types, MySQL and PostgreSQL accept the same command.
 
 ---
 
@@ -232,7 +232,7 @@ The <code>WHERE</code> clause chooses which rows a command affects.
 </dependency>
 ```
 
-SQLite keeps a database in one file, with no server. Its JDBC library is not part of Java, so it is added through Maven (in NetBeans: **Properties > Libraries > Add Dependency**).
+SQLite keeps a database in one file and needs no server. Java does not include the JDBC library for SQLite, so add it through Maven (in NetBeans: **Properties > Libraries > Add Dependency**).
 
 ---
 
@@ -240,7 +240,7 @@ SQLite keeps a database in one file, with no server. Its JDBC library is not par
 
 ![h:380 A Java application opens a Connection, prepares a PreparedStatement, sends it to the database, then receives a ResultSet or a row count](../assets/illustrations/jdbc-chain.svg)
 
-JDBC is Java's built-in API for talking to a database through SQL commands.
+JDBC is Java's built-in API for communicating with a database using SQL commands.
 
 ---
 
@@ -253,7 +253,7 @@ try (Connection conn = DriverManager.getConnection(url)) {
 }
 ```
 
-Trace it: the `url` points to the file `students.db` (created if missing), the connection opens, **Connected: true** is printed, then the connection closes automatically at the end of the block.
+Trace it: the `url` points to the file `students.db`, which is created if it is missing. Once the connection is open, the program prints `Connected: true`, and the connection closes automatically at the end of the block.
 
 ---
 
@@ -263,7 +263,7 @@ Trace it: the `url` points to the file `students.db` (created if missing), the c
 <b>Wrong:</b> opening a <code>Connection</code> without <code>try</code>-with-resources and without <code>close()</code>.
 </div>
 
-**Right:** connections, statements, and result sets hold system resources. Declare all three inside the `try (...)` parentheses so they close automatically, even when an error occurs.
+**Right:** connections, statements, and result sets use system resources. Declare all three inside the `try (...)` parentheses so they close automatically, also when an error occurs.
 
 ---
 
@@ -277,7 +277,7 @@ What is the risk, and how is it fixed?
 
 ## Exercise Answer
 
-**A resource leak.** Connections that are never closed pile up until the application slows down or cannot open new connections. The fix: open the `Connection` inside `try (...)` so it is always closed automatically.
+**A resource leak.** Connections that are never closed pile up until the application slows down or cannot open new connections. To fix it, open the `Connection` inside `try (...)` so it is always closed automatically.
 
 ---
 
@@ -302,10 +302,10 @@ Session 2 of 4
 
 ## PreparedStatement: A Command with Blanks
 
-Like a form with blank fields: the command is written first and the values are filled in later.
+Picture a form whose fields are still blank. The command is written first, and the values are filled in afterwards.
 
 <div class="term-box">
-Each <code>?</code> is a blank, numbered from 1. Values are filled in through <code>setString</code> or <code>setInt</code>, never joined into the command text.
+Each <code>?</code> is one blank, numbered from 1. Fill in the values with <code>setString</code> or <code>setInt</code>, and do not join them into the command text.
 </div>
 
 ---
@@ -343,7 +343,7 @@ stmt.executeUpdate();
 
 1. Numbers 1 to 5 are filled with: `254107020001`, `Nadia`, `2025`, `Informatics Engineering`, `Female`.
 2. `executeUpdate()` adds one row and returns `1`.
-3. Saving the same NIM again fails: **A PRIMARY KEY constraint failed**, thrown as an `SQLException`.
+3. If the same NIM is saved again, Java throws an `SQLException` with the message `A PRIMARY KEY constraint failed`.
 
 ---
 
@@ -355,7 +355,7 @@ String sql = "SELECT * FROM students WHERE name = '"
 ```
 
 <div class="warn-box">
-<b>Wrong:</b> the user's input becomes part of the command, so the user can change what the command means.
+<b>Wrong:</b> what the user types is joined straight into the SQL command. If that text contains a piece of SQL, the database runs it too.
 </div>
 
 ---
@@ -368,7 +368,7 @@ If `name` is filled with `' OR '1'='1`, the command becomes:
 SELECT * FROM students WHERE name = '' OR '1'='1'
 ```
 
-In a test with two rows, this command returns **two rows**: all the data is exposed. With a `PreparedStatement`, the same input is treated as an ordinary value.
+In a test with two rows, this command returns both of them, which means all the data can be read. With a `PreparedStatement`, the same input is treated as an ordinary value.
 
 ---
 
@@ -382,7 +382,7 @@ try (ResultSet rs = stmt.executeQuery()) {
 }
 ```
 
-A `ResultSet` is like a pointer that moves row by row: `rs.next()` moves to the next row and is `false` when there are no more.
+A `ResultSet` works like a pointer that moves row by row. `rs.next()` moves to the next row, and returns `false` when no rows are left.
 
 ---
 
@@ -394,7 +394,7 @@ return new Student(rs.getString("nim"), rs.getString("name"),
         rs.getString("gender"));
 ```
 
-Each column is read by its name. The result after two saves: `254107020001 - Nadia`, then `254107020002 - Budi`.
+Each column is read by its name. After two saves, the result is `254107020001 - Nadia`, then `254107020002 - Budi`.
 
 ---
 
@@ -411,7 +411,7 @@ Each column is read by its name. The result after two saves: `254107020001 - Nad
 The form only knows `StudentRepository` (Dependency Inversion, Meeting 11).
 
 <div class="term-box">
-The way data is stored can be replaced, for example with DbUtils, without changing the form.
+The way data is stored can be replaced, for example with DbUtils, without changing the form's code.
 </div>
 
 </div>
@@ -429,7 +429,7 @@ How many times does the body of the `while (rs.next())` loop run? What does `fin
 
 ## Exercise Answer
 
-The loop body runs **three times**, once per row, and `findAll()` returns a list of three `Student` objects. If the table is empty, `rs.next()` is `false` at once, the loop never runs, and the result is an empty list (not `null`).
+The loop body runs **three times**, once for each row, and `findAll()` returns a list of three `Student` objects. If the table is empty, `rs.next()` is `false` immediately, so the loop does not run and the result is an empty list (not `null`).
 
 ---
 
@@ -454,10 +454,10 @@ Session 3 of 4
 
 ## Why Does This Matter?
 
-Registration data does not stop at the first save: a mistyped name must be corrected, and a student who withdraws must be removed. The screen must also show the real state of the database.
+Registration data can still change after it is saved. A mistyped name must be corrected, a student who withdraws must be removed, and the screen has to follow those changes.
 
 <div class="term-box">
-A table on screen that differs from the database makes users decide on data that is already out of date.
+If the table on screen differs from the database, users make decisions based on old data.
 </div>
 
 ---
@@ -486,7 +486,7 @@ return stmt.executeUpdate();
 | `DELETE` | `254107020002` (exists) | `1` |
 
 <div class="term-box">
-A <code>0</code> is not an error: no row matched. Check the value if the user needs to be told.
+A <code>0</code> means that no row matched, and Java does not treat it as an error. Check this value if the user needs to be told.
 </div>
 
 ---
@@ -497,7 +497,7 @@ A <code>0</code> is not an error: no row matched. Check the value if the user ne
 <b>Wrong:</b> writing <code>DELETE FROM students</code> or <code>UPDATE students SET year = 2025</code> without <code>WHERE</code>.
 </div>
 
-**Result:** the command affects **every** row: all data is deleted or changed at once. Write `WHERE nim = ?` before running an `UPDATE` or a `DELETE`.
+Without `WHERE`, the command affects every row, so all the data is deleted or changed at once. Make sure `WHERE nim = ?` is written before running an `UPDATE` or a `DELETE`.
 
 ---
 
@@ -529,7 +529,7 @@ try {
 }
 ```
 
-Save first, then reload the table from the database, so the screen always shows what the database really holds.
+After the data is saved, the table is reloaded from the database. This way the table always matches the database.
 
 ---
 
@@ -538,7 +538,7 @@ Save first, then reload the table from the database, so the screen always shows 
 1. The user fills in the form and presses **Save**.
 2. `insert` adds a row to `students.db`.
 3. `loadStudents()` shows the new row in the table.
-4. The application is closed and opened again: the constructor calls `loadStudents()`, and the row is **still there**.
+4. The application is closed and opened again. The constructor calls `loadStudents()`, and the row is still there.
 
 ---
 
@@ -553,7 +553,7 @@ private void showError(SQLException e) {
 
 ![w:1000 A Database error dialog when the same NIM is saved twice](../assets/screenshots/pertemuan-15/p15-reg-db-error.png)
 
-An `SQLException` must be handled; show its message so the program does not crash.
+An `SQLException` must be handled. Show its message so the user knows what failed and the program keeps running.
 
 ---
 
@@ -565,7 +565,7 @@ run.update("INSERT INTO students VALUES (?, ?, ?, ?, ?)",
         s.getProgram(), s.getGender());
 ```
 
-Apache Commons DbUtils (dependency `commons-dbutils` 1.8.1) opens a connection, fills the `?` marks, executes, and closes it all in a single `QueryRunner` call.
+With Apache Commons DbUtils (dependency `commons-dbutils` 1.8.1), a single `QueryRunner` call opens a connection, fills the `?` marks, runs the command, and closes the connection.
 
 ---
 
@@ -581,7 +581,7 @@ ResultSetHandler<List<Student>> studentList = rs -> {
 };
 ```
 
-Calling `run.query(sql, studentList)` runs the `SELECT`; the handler turns the rows into a list of `Student` objects.
+`run.query(sql, studentList)` runs the `SELECT`, then the handler turns the resulting rows into a list of `Student` objects.
 
 ---
 
@@ -595,7 +595,7 @@ Calling `run.query(sql, studentList)` runs the `SELECT`; the handler turns the r
 | Commonly used for | practice, single-computer apps | multi-user web applications | multi-user web applications |
 
 <div class="term-box">
-JDBC works the same way: what changes is the driver, the URL, the login, and a small part of the SQL.
+All three are used through JDBC in the same way. They differ in the driver, the URL, the login, and a small part of the SQL.
 </div>
 
 ---
@@ -608,7 +608,7 @@ JDBC works the same way: what changes is the driver, the URL, the login, and a s
 | MySQL, MariaDB | `com.mysql` | `mysql-connector-j` | `26.10.0` |
 | PostgreSQL | `org.postgresql` | `postgresql` | `42.7.15` |
 
-Put the three values into a `<dependency>` as for SQLite. Add the one driver that matches your server. In this test the MySQL driver also connected to MariaDB, the engine shipped with XAMPP.
+Put the three values into a `<dependency>` as for SQLite, only for the driver of the server you use. In testing, the MySQL driver could also connect to MariaDB, the database that comes with XAMPP.
 
 ---
 
@@ -620,7 +620,7 @@ Put the three values into a `<dependency>` as for SQLite. Add the one driver tha
 | MySQL, MariaDB | `jdbc:mysql://localhost:3306/campus` |
 | PostgreSQL | `jdbc:postgresql://localhost:5432/campus` |
 
-Parts of the URL: engine type, server address, port, then database name. For a server, create the database first (`CREATE DATABASE campus;`), and open the connection with `DriverManager.getConnection(url, user, password)`.
+A server URL contains the engine type, server address, port, and database name. Create the database first (`CREATE DATABASE campus;`), then open the connection with `DriverManager.getConnection(url, user, password)`.
 
 ---
 
@@ -633,7 +633,7 @@ StudentRepository repository =
         new JdbcStudentRepository(url, "app", password);
 ```
 
-`JdbcStudentRepository` has a second constructor for a URL, user, and password. The `insert`, `findAll`, `update`, and `delete` methods do not change: they were tried on MySQL 8.4 and PostgreSQL 17.
+`JdbcStudentRepository` has a second constructor for a URL, user, and password. The `insert`, `findAll`, `update`, and `delete` methods stay the same, and were tried on MySQL 8.4 and PostgreSQL 17.
 
 ---
 
@@ -645,7 +645,7 @@ StudentRepository repository =
 | Save or overwrite | `INSERT OR REPLACE` | `ON DUPLICATE KEY UPDATE` or `REPLACE INTO` | `ON CONFLICT (...) DO UPDATE` |
 
 <div class="warn-box">
-The <code>INSERT OR REPLACE</code> used to save users in Part 4 works only in SQLite. On a server, use that engine's own form.
+Saving users in Part 4 uses <code>INSERT OR REPLACE</code>, which works only in SQLite. On a server, use that engine's own command.
 </div>
 
 ---
@@ -670,7 +670,7 @@ The message <code>No suitable driver found</code> means the driver dependency wa
 <b>Wrong:</b> <code>new JdbcStudentRepository(url, "app", "secret")</code>. The password spreads with the code and with the zip file you submit.
 </div>
 
-**Right:** read the password from an environment variable, for example `System.getenv("DB_PASSWORD")`, or from a configuration file that is not shared. Give the application its own database user, not `root` or `postgres`.
+**Right:** read the password from an environment variable, for example `System.getenv("DB_PASSWORD")`, or from a configuration file that is not shared. Create a separate database user for the application, and do not use `root` or `postgres`.
 
 ---
 
@@ -688,7 +688,7 @@ This **Remove** button code does not call `loadStudents()`. What does the table 
 
 ## Exercise Answer
 
-The row is **already deleted from the database**, but the table still shows it, because the table does not read the database again. Add `loadStudents();` after `repository.delete(nim);`. Also make sure the button is enabled only when a row is selected (Meeting 14).
+The row is **already deleted from the database**, but it still appears because the table has not read the database again. Add `loadStudents();` after `repository.delete(nim);`. Also make sure the button is enabled only when a row is selected (Meeting 14).
 
 ---
 
@@ -699,7 +699,7 @@ The row is **already deleted from the database**, but the table still shows it, 
 - DbUtils shortens JDBC code through `QueryRunner` and `ResultSetHandler`.
 - For MySQL or PostgreSQL, change the driver, URL, and login; a small part of the SQL differs.
 
-Next: Part 4 makes sure only legitimate users can open the form.
+Next: Part 4 limits the form to legitimate users.
 
 ---
 
@@ -724,10 +724,10 @@ Session 4 of 4
 
 ## Hashing: A One-Way Function
 
-Like making juice: fruit can be turned into juice, but juice cannot be turned back into fruit.
+Fruit can be made into juice, but juice cannot be turned back into fruit. Hashing works in one direction like that.
 
 <div class="term-box">
-A password is not stored as it is. What is stored is its <i>hash</i>: a string produced by a one-way function. At login, the typed password is hashed again and compared.
+The database stores the <i>hash</i> of a password, a string produced by a one-way function. At login, the typed password is hashed the same way, then the two hashes are compared.
 </div>
 
 ---
@@ -754,7 +754,7 @@ SHA-256 is for practice only. Real applications use bcrypt, Argon2, or PBKDF2, w
 
 1. `users.save("admin", "secret123")` is called.
 2. `PasswordHasher.hash("secret123")` produces text that starts with `fcf730b6d95236ec`.
-3. The `users` table stores `admin` and that hash, **not** `secret123`.
+3. The `users` table stores `admin` together with that hash. The text `secret123` is not stored.
 4. The same password always produces the same hash.
 
 ---
@@ -772,7 +772,7 @@ try (ResultSet rs = stmt.executeQuery()) {
 }
 ```
 
-The command is `SELECT * FROM users WHERE username = ?`. If the username does not exist, the result is `null`.
+The command being run is `SELECT * FROM users WHERE username = ?`. If the username is not found, the method returns `null`.
 
 ---
 
@@ -781,12 +781,12 @@ The command is `SELECT * FROM users WHERE username = ?`. If the username does no
 <div class="cols">
 <div>
 
-![A login form with a username and a masked password](../assets/screenshots/pertemuan-15/p15-reg-login.png)
+![A login form with a username and a hidden password](../assets/screenshots/pertemuan-15/p15-reg-login.png)
 
 </div>
 <div>
 
-The password uses a `JPasswordField` (Meeting 13), so typing is masked.
+The password field is a `JPasswordField` (Meeting 13), so the typed characters are hidden.
 
 ```java
 String password = new String(
@@ -811,7 +811,7 @@ if (user == null
 }
 ```
 
-A user that is not found and a wrong password are handled the same way.
+An unregistered username and a wrong password are handled the same way.
 
 ---
 
@@ -822,7 +822,7 @@ dispose();
 new RegistrationFrame().setVisible(true);
 ```
 
-These lines are reached only when the check before them passes: the login window closes, then the registration form opens.
+These two lines run only if the check before them passes. The login window closes, then the registration form opens.
 
 <div class="term-box">
 <code>dispose()</code> closes the active window and releases its resources.
@@ -830,13 +830,13 @@ These lines are reached only when the check before them passes: the login window
 
 ---
 
-## Common Mistake: Comparing the Plain Password
+## Common Mistake: Comparing a Hash with the Real Password
 
 <div class="warn-box">
 <b>Wrong:</b> <code>user.getPasswordHash().equals(password)</code> compares a hash with the typed password.
 </div>
 
-**Right:** hash the typed password first, then compare: `user.getPasswordHash().equals(PasswordHasher.hash(password))`. The wrong comparison is almost always `false`, even for the correct password.
+**Right:** hash the typed password first, then compare with `user.getPasswordHash().equals(PasswordHasher.hash(password))`. The wrong comparison above is almost always `false`, even when the password is correct.
 
 ---
 
@@ -844,7 +844,7 @@ These lines are reached only when the check before them passes: the login window
 
 ![h:370 main opens LoginFrame; a match opens RegistrationFrame, otherwise a dialog appears and returns to the login](../assets/illustrations/registration-login-flow.svg)
 
-The error message is the same for a wrong username and a wrong password, so it does not reveal which usernames are registered.
+A wrong username and a wrong password show the same error message, so other people cannot guess which usernames are registered.
 
 ---
 
@@ -865,16 +865,16 @@ The login is **rejected**. `Secret123` differs from `secret123`, so the hashes d
 ## Part 4 Summary
 
 - A login checks identity before data can be accessed.
-- Only hashes are stored; the login compares a hash with a hash.
+- The database stores only hashes, and the login compares a hash with a hash.
 - The error message is generic, and SHA-256 here is for practice only.
 
 ---
 
 ## Meeting 15 Summary
 
-- Data is stored in a database through JDBC: `Connection`, `PreparedStatement`, `ResultSet`, closed with `try`-with-resources.
+- JDBC saves data to a database through `Connection`, `PreparedStatement`, and `ResultSet`, which are closed with `try`-with-resources.
 - The form calls a repository to save, update, delete, and reload the table; DbUtils shortens the code.
-- The login compares password hashes and never stores the real password.
+- The login compares password hashes, so the real password does not need to be stored.
 
 ---
 
@@ -905,7 +905,7 @@ Continue your PBL group's Swing prototype from Meetings 13 and 14.
 
 ## Stage 3: Login, Submission, and Assessment
 
-The group adds **one login screen** with a hashed password that opens before the main screen.
+The group also adds one login screen that appears before the main screen. The password is stored as a hash.
 
 Submit a runnable NetBeans project (zip), the database file or the table creation commands, a screenshot of every screen, and a list of screen owners. Demonstrate: add data, close the application, open it again.
 
