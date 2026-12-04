@@ -24,6 +24,7 @@ from pathlib import Path
 from pygments import highlight
 from pygments.lexers import JavaLexer, BashLexer, XmlLexer
 from pygments.formatters import ImageFormatter
+from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -63,6 +64,19 @@ def apply_keep_ranges(full_lines, hl_lines, keep_ranges):
     return trimmed, new_hl
 
 
+def shrink_png(path: Path):
+    """Reduce the PNG to a 64-colour palette.
+
+    Syntax-highlighted code uses few colours, so this keeps the text sharp
+    while cutting the file to about a third. It keeps the jobsheet PDFs
+    under the 2 MB size limit.
+    """
+    with Image.open(path) as im:
+        quantized = im.convert("RGB").quantize(
+            colors=64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    quantized.save(path, optimize=True)
+
+
 def render_one(src_path: Path, hl_lines, out_path: Path, keep_ranges=None):
     full_lines = src_path.read_text().splitlines()
     if keep_ranges:
@@ -87,6 +101,7 @@ def render_one(src_path: Path, hl_lines, out_path: Path, keep_ranges=None):
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "wb") as f:
         highlight(code, lexer, formatter, outfile=f)
+    shrink_png(out_path)
     try:
         shown = out_path.relative_to(REPO_ROOT)
     except ValueError:
