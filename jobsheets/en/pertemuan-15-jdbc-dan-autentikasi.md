@@ -11,7 +11,7 @@
 
 After completing this jobsheet, students will be able to:
 
-1. Replace the `AccountRepository` implementation from in-memory storage to JDBC/SQLite storage, with no change to the `Bank` or `BankMiniFrame` code that uses it.
+1. Replace the `AccountRepository` implementation from in-memory storage to JDBC/SQLite storage, with only small changes to the `Bank` and `BankMiniFrame` that use it (one constructor and one saving method).
 2. Explain why a method that changes data (`deposit()`, `withdraw()`, `processMonthEnd()`) must explicitly call storage again on a database-backed store, unlike in-memory storage.
 3. Build a simple login mechanism (username and hashed password) that restricts access to `BankMiniFrame` to only the user whose credentials are stored in the database.
 
@@ -34,7 +34,7 @@ After completing this jobsheet, students will be able to:
 >   <version>1.8.1</version>
 > </dependency>
 > ```
-> Every work step in this jobsheet needs no NetBeans (there is no new form design), so it can be followed entirely with `mvn -q compile exec:java`.
+> Every work step in this jobsheet can be followed without NetBeans using `mvn -q compile exec:java`. In NetBeans, `LoginFrame` is created as a new **JFrame Form**. Without NetBeans, type `LoginFrame` as an ordinary class from the code in the images.
 
 ## C. Work Steps
 
@@ -44,7 +44,7 @@ After completing this jobsheet, students will be able to:
 
 > **Concept Brief: Apache Commons DbUtils.** When `Connection`, `PreparedStatement`, and `ResultSet` code is written by hand in every method, the code repeats and it is easy to forget to close these objects. `QueryRunner` from Apache Commons DbUtils wraps this pattern: `run.update(sql, params...)` for `INSERT`/`UPDATE`/`CREATE TABLE`, `run.query(sql, handler, params...)` for `SELECT`. `QueryRunner` is built once from a `SQLiteDataSource` (not directly from a `Connection`), so every call to `run.update(...)`/`run.query(...)` gets and closes its own connection. This removes the risk of forgetting to call `close()`.
 
-Since the SOLID Principle and Collections topic, `Bank` has depended on the `AccountRepository` interface, not directly on its concrete implementation (Dependency Inversion Principle). Because of this, in-memory storage can be replaced with JDBC storage by writing a new implementation, with no change to `Bank` at all:
+Since the SOLID Principle and Collections topic, `Bank` has depended on the `AccountRepository` interface, not directly on its concrete implementation (Dependency Inversion Principle). Because of this, in-memory storage can be replaced with JDBC storage by writing a new implementation. The way `Bank` finds and reads accounts does not change; only one extra method is added, explained below. `InMemoryAccountRepository` stays in the project for testing:
 
 ![JdbcAccountRepository.java, fields and constructor](../assets/code/pertemuan-15/p15-01-jdbcaccountrepository-construct.png){width=72%}
 
@@ -82,7 +82,9 @@ With in-memory storage, a change is "saved" automatically because the changed `A
 
 ![BankMiniFrame.java, withdrawButtonActionPerformed calling withdraw then saveAccount](../assets/code/pertemuan-15/p15-01-bankminiframe-withdrawhandler-call.png){width=72%}
 
-> ✅ **Checkpoint:** run **Run Project** (F6), select one of the accounts in the table, click **Deposit...**, then fill in the amount input dialog. After the balance increases, **close the application completely** and run it again. The new balance still shows and does not revert to its original value. This proves that the data is stored in the `bankmini.db` file, not only in memory while the application runs.
+> **Note:** only the `accounts` row is stored. Every `findAccount()` builds a new `Account` object from the row, so `getHistory()` is always empty. Storing the transaction history needs a separate `transactions` table and is not covered in this jobsheet.
+
+> ✅ **Checkpoint:** run **Run Project** (F6), select one of the accounts in the table, click **Deposit...**, then fill in the amount input dialog. After the balance increases, **close the application completely** and run it again. The new balance still shows and does not revert to its original value. This proves that the data is stored in the `bankmini.db` file, not only in memory while the application runs. The `bankmini.db` file is created in the project folder (the working directory of **Run Project**). Deleting it while the application is closed restores the sample accounts and users to their initial state.
 
 > ⚠️ **If it fails:** if the balance reverts to its original value every time the application is run again, check two possibilities: (1) `bank.saveAccount(account)` is actually called after `account.deposit(amount)`/`account.withdraw(amount)`, not just `loadAccounts()`; (2) `seedSampleAccountsIfEmpty()` checks `bank.getAllAccounts().isEmpty()` before adding the sample accounts, instead of adding them unconditionally.
 
@@ -104,7 +106,9 @@ User credentials use the same structure as `AccountRepository` in the SOLID Prin
 
 ![JdbcUserRepository.java, fields, constructor, and createTableIfNotExists](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-setup.png){width=72%}
 
-![JdbcUserRepository.java, seedDefaultUserIfEmpty](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-seed.png){width=72%}
+![JdbcUserRepository.java, seedDefaultUsers and addUserIfMissing](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-seed.png){width=72%}
+
+`addUserIfMissing()` checks a single username, not the whole table. This way a new user can still be added to a database that already contains older users.
 
 ![JdbcUserRepository.java, save and findByUsername](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-find.png){width=72%}
 
@@ -145,13 +149,13 @@ Submit the following according to the format requested by the instructor:
 
      ![Sketch of the BankMiniFrame constructor accepting a username](../assets/uml/p15-tugas-bankminiframe-constructor.png){width=45%}
 
-  2. Add a second user in `seedDefaultUserIfEmpty()` (e.g. `teller2` with password `teller456`), using the same `save(...)` pattern as the first user in Step 2. The expected result after logging in as the second user:
+  2. Add a second user in `seedDefaultUsers()` (e.g. `teller2` with password `teller456`) with one `addUserIfMissing(...)` line like the first user. Because the check is made per username, the new user is added even when `bankmini.db` already contains `teller1`. The expected result after logging in as the second user:
 
      <!-- TODO(screenshot): mock-up SVG, not a genuine screenshot. Replace with a genuine BankMiniFrame screenshot once display access is available; see conventions/bank-mini.md, section "Verifikasi visual GUI tanpa NetBeans/X server". -->
      ![Mock-up of the BankMiniFrame window displaying the username in its title after logging in as teller2](../assets/uml/p15-window-logged-in.png){width=60%}
 
   3. Answer briefly (2 to 3 sentences for each question):
-     - (a) why do `seedSampleAccountsIfEmpty()` and `seedDefaultUserIfEmpty()` both check for an empty condition before adding data, and what happens if that check is removed?
+     - (a) why does `seedSampleAccountsIfEmpty()` check whether the table is empty, while `addUserIfMissing()` checks one username at a time? What happens to each if its check is removed?
      - (b) `UserRepository` and `AccountRepository` are two different interfaces, but both follow the same design pattern. Name that pattern, and explain one concrete benefit of following it here.
 
 ## E. Grading Criteria

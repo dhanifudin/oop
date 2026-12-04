@@ -11,7 +11,7 @@
 
 Setelah menyelesaikan jobsheet ini, mahasiswa mampu:
 
-1. Mengganti implementasi `AccountRepository` dari storage in-memory menjadi storage JDBC/SQLite, tanpa mengubah kode `Bank` atau `BankMiniFrame` yang memakainya.
+1. Mengganti implementasi `AccountRepository` dari storage in-memory menjadi storage JDBC/SQLite, dengan perubahan kecil pada `Bank` dan `BankMiniFrame` yang memakainya (satu constructor dan satu method penyimpan).
 2. Menjelaskan mengapa method yang mengubah data (`deposit()`, `withdraw()`, `processMonthEnd()`) harus memanggil ulang storage secara eksplisit pada storage berbasis database, berbeda dengan storage in-memory.
 3. Membangun mekanisme login sederhana (username dan password ter-hash) yang membatasi akses ke `BankMiniFrame` hanya untuk user yang credential-nya tersimpan di database.
 
@@ -34,7 +34,7 @@ Setelah menyelesaikan jobsheet ini, mahasiswa mampu:
 >   <version>1.8.1</version>
 > </dependency>
 > ```
-> Seluruh langkah kerja jobsheet ini tidak membutuhkan NetBeans (tidak ada desain form baru), sehingga bisa diikuti penuh dengan `mvn -q compile exec:java`.
+> Seluruh langkah kerja jobsheet ini bisa diikuti tanpa NetBeans dengan `mvn -q compile exec:java`. Di NetBeans, `LoginFrame` dibuat sebagai **JFrame Form** baru. Tanpa NetBeans, ketik `LoginFrame` sebagai class biasa dari kode pada gambar.
 
 ## C. Langkah Kerja
 
@@ -44,7 +44,7 @@ Setelah menyelesaikan jobsheet ini, mahasiswa mampu:
 
 > **Konsep Singkat: Apache Commons DbUtils.** Jika kode `Connection`, `PreparedStatement`, dan `ResultSet` ditulis manual di setiap method, kodenya berulang dan mudah lupa ditutup. `QueryRunner` dari Apache Commons DbUtils membungkus pattern ini: `run.update(sql, params...)` untuk `INSERT`/`UPDATE`/`CREATE TABLE`, `run.query(sql, handler, params...)` untuk `SELECT`. `QueryRunner` dibuat sekali dari `SQLiteDataSource` (bukan langsung dari `Connection`), sehingga setiap pemanggilan `run.update(...)`/`run.query(...)` mengambil dan menutup connection-nya sendiri. Risiko lupa memanggil `close()` pun hilang.
 
-Sejak topik SOLID Principle dan Collections, `Bank` sudah bergantung pada interface `AccountRepository`, bukan pada implementasi konkretnya secara langsung (Dependency Inversion Principle). Karena itu, storage in-memory bisa diganti dengan storage JDBC cukup dengan menulis implementasi baru, tanpa menyentuh `Bank` sama sekali:
+Sejak topik SOLID Principle dan Collections, `Bank` sudah bergantung pada interface `AccountRepository`, bukan pada implementasi konkretnya secara langsung (Dependency Inversion Principle). Karena itu, storage in-memory bisa diganti dengan storage JDBC cukup dengan menulis implementasi baru. Cara `Bank` mencari dan membaca rekening tidak berubah, hanya ada satu method tambahan yang dijelaskan di bawah. `InMemoryAccountRepository` tetap dipertahankan di project untuk keperluan testing:
 
 ![JdbcAccountRepository.java, field dan constructor](../assets/code/pertemuan-15/p15-01-jdbcaccountrepository-construct.png){width=72%}
 
@@ -82,7 +82,9 @@ Pada storage in-memory, perubahan "tersimpan" secara otomatis karena object `Acc
 
 ![BankMiniFrame.java, withdrawButtonActionPerformed memanggil withdraw lalu saveAccount](../assets/code/pertemuan-15/p15-01-bankminiframe-withdrawhandler-call.png){width=72%}
 
-> ✅ **Checkpoint:** jalankan **Run Project** (F6), pilih salah satu rekening di table, klik **Deposit...**, lalu isi dialog input jumlahnya. Setelah saldo bertambah, **tutup aplikasi sepenuhnya** dan jalankan ulang. Saldo yang baru diubah tetap tampil dan tidak kembali ke value awal. Ini membuktikan bahwa data tersimpan di file `bankmini.db`, bukan hanya di memory selama aplikasi berjalan.
+> **Catatan:** hanya row `accounts` yang disimpan. Setiap `findAccount()` membangun object `Account` baru dari row, sehingga `getHistory()` selalu kosong. Menyimpan riwayat transaksi membutuhkan table `transactions` tersendiri dan tidak dibahas pada jobsheet ini.
+
+> ✅ **Checkpoint:** jalankan **Run Project** (F6), pilih salah satu rekening di table, klik **Deposit...**, lalu isi dialog input jumlahnya. Setelah saldo bertambah, **tutup aplikasi sepenuhnya** dan jalankan ulang. Saldo yang baru diubah tetap tampil dan tidak kembali ke value awal. Ini membuktikan bahwa data tersimpan di file `bankmini.db`, bukan hanya di memory selama aplikasi berjalan. File `bankmini.db` dibuat di folder project (working directory saat **Run Project**). Menghapus file itu saat aplikasi tertutup mengembalikan rekening contoh dan user ke kondisi awal.
 
 > ⚠️ **Jika gagal:** apabila saldo kembali ke value awal setiap kali aplikasi dijalankan ulang, periksa dua kemungkinan: (1) `bank.saveAccount(account)` benar-benar dipanggil setelah `account.deposit(amount)`/`account.withdraw(amount)`, bukan hanya `loadAccounts()`; (2) `seedSampleAccountsIfEmpty()` memeriksa `bank.getAllAccounts().isEmpty()` sebelum menambah rekening contoh, bukan menambahkannya tanpa syarat.
 
@@ -104,7 +106,9 @@ Credential user memakai struktur yang sama dengan `AccountRepository` pada topik
 
 ![JdbcUserRepository.java, field, constructor, dan createTableIfNotExists](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-setup.png){width=72%}
 
-![JdbcUserRepository.java, seedDefaultUserIfEmpty](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-seed.png){width=72%}
+![JdbcUserRepository.java, seedDefaultUsers dan addUserIfMissing](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-seed.png){width=72%}
+
+`addUserIfMissing()` memeriksa satu username, bukan seluruh table. Dengan begitu user baru tetap bisa ditambahkan pada database yang sudah berisi user lama.
 
 ![JdbcUserRepository.java, save dan findByUsername](../assets/code/pertemuan-15/p15-02-jdbcuserrepository-find.png){width=72%}
 
@@ -145,13 +149,13 @@ Kumpulkan hal berikut sesuai format yang diminta Dosen:
 
      ![Sketsa constructor BankMiniFrame yang menerima username](../assets/uml/p15-tugas-bankminiframe-constructor.png){width=45%}
 
-  2. Tambahkan satu user kedua pada `seedDefaultUserIfEmpty()` (mis. `teller2` dengan password `teller456`), memakai pattern `save(...)` yang sama seperti user pertama pada Langkah 2. Hasil yang diharapkan setelah login sebagai user kedua:
+  2. Tambahkan satu user kedua pada `seedDefaultUsers()` (mis. `teller2` dengan password `teller456`) dengan satu baris `addUserIfMissing(...)` seperti user pertama. Karena pengecekan dilakukan per username, user baru ini ikut ditambahkan meskipun `bankmini.db` sudah berisi `teller1`. Hasil yang diharapkan setelah login sebagai user kedua:
 
      <!-- TODO(screenshot): mock-up SVG, bukan tangkapan layar asli. Ganti dengan screenshot BankMiniFrame sungguhan begitu ada akses ke display; lihat conventions/bank-mini.md bagian "Verifikasi visual GUI tanpa NetBeans/X server". -->
      ![Mock-up window BankMiniFrame menampilkan username pada judul setelah login sebagai teller2](../assets/uml/p15-window-logged-in.png){width=60%}
 
   3. Jawab secara singkat (2-3 kalimat untuk masing-masing pertanyaan):
-     - (a) mengapa `seedSampleAccountsIfEmpty()` dan `seedDefaultUserIfEmpty()` sama-sama memeriksa kondisi kosong sebelum menambah data, apa yang terjadi bila pengecekan itu dihapus?
+     - (a) mengapa `seedSampleAccountsIfEmpty()` memeriksa apakah table kosong, sedangkan `addUserIfMissing()` memeriksa username satu per satu? Apa yang terjadi pada masing-masing bila pengecekan itu dihapus?
      - (b) `UserRepository` dan `AccountRepository` adalah dua interface yang berbeda, tetapi keduanya mengikuti design pattern yang sama. Sebutkan pattern tersebut, dan jelaskan satu keuntungan konkret dari mengikutinya di sini.
 
 ## E. Kriteria Penilaian

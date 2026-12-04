@@ -18,7 +18,7 @@ public class JdbcUserRepository implements UserRepository {
         dataSource.setUrl("jdbc:sqlite:" + databasePath);
         this.run = new QueryRunner(dataSource);
         createTableIfNotExists();
-        seedDefaultUserIfEmpty();
+        seedDefaultUsers();
     }
 
     private void createTableIfNotExists() {
@@ -32,11 +32,14 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
-    private void seedDefaultUserIfEmpty() {
-        if (findByUsername("teller1") != null) {
-            return;
+    private void seedDefaultUsers() {
+        addUserIfMissing("teller1", "teller123");
+    }
+
+    private void addUserIfMissing(String username, String password) {
+        if (findByUsername(username) == null) {
+            save(new User(username, PasswordHasher.hash(password)));
         }
-        save(new User("teller1", PasswordHasher.hash("teller123")));
     }
 
     private void save(User user) {
