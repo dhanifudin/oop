@@ -290,16 +290,16 @@ public class ComponentShots {
     }
 
     private static JPanel selectionPanel(boolean selected) {
-        DefaultTableModel tm = new DefaultTableModel(new Object[]{"NIM", "Name"}, 0);
-        tm.addRow(new Object[]{"254107020001", "Nadia"});
-        tm.addRow(new Object[]{"254107020002", "Sari"});
+        DefaultTableModel tm = new DefaultTableModel(new Object[]{"NIM", "Name", "Status"}, 0);
+        tm.addRow(new Object[]{"254107020001", "Nadia", "Active"});
+        tm.addRow(new Object[]{"254107020002", "Sari", "Active"});
         JTable table = new JTable(tm);
         if (selected) {
             table.setRowSelectionInterval(0, 0);
         }
         JScrollPane scroll = scrollTable(table);
         scroll.setPreferredSize(new Dimension(300, 90));
-        JButton remove = new JButton("Remove");
+        JButton remove = new JButton("Deactivate");
         remove.setEnabled(selected);
         JPanel p = new JPanel(new BorderLayout(0, 8));
         p.add(scroll, BorderLayout.CENTER);
@@ -345,14 +345,14 @@ public class ComponentShots {
 
         JPanel buttons = new JPanel();
         buttons.add(new JButton("Save"));
-        JButton remove = new JButton("Remove");
+        JButton remove = new JButton("Deactivate");
         remove.setEnabled(false);
         buttons.add(remove);
 
-        DefaultTableModel tm = new DefaultTableModel(new Object[]{"NIM", "Name", "Year", "Program", "Gender"}, 0);
+        DefaultTableModel tm = new DefaultTableModel(new Object[]{"NIM", "Name", "Year", "Program", "Gender", "Status"}, 0);
         if (withRows) {
-            tm.addRow(new Object[]{"254107020001", "Nadia", 2025, "Informatics Engineering", "Female"});
-            tm.addRow(new Object[]{"254107020002", "Sari", 2025, "Information Systems", "Female"});
+            tm.addRow(new Object[]{"254107020001", "Nadia", 2025, "Informatics Engineering", "Female", "Active"});
+            tm.addRow(new Object[]{"254107020002", "Sari", 2025, "Information Systems", "Female", "Active"});
         }
         JTable table = new JTable(tm);
         JScrollPane scroll = scrollTable(table);

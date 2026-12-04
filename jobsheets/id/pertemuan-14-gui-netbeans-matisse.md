@@ -171,7 +171,7 @@ Pada form latihan, seret **List** (NetBeans membungkusnya dengan Scroll Pane), b
 
 1. Tambahkan layar yang menampilkan data banyak sesuai kartumu dengan `JTable` (atau `JList` bila datanya satu kolom).
 2. Atur kolom lewat **Table Contents**, lalu isi baris lewat `DefaultTableModel` di kode.
-3. Tambahkan tombol yang bekerja pada data terpilih (misalnya Remove atau Detail), nonaktif di awal, dan hanya aktif saat sebuah baris dipilih:
+3. Tambahkan tombol yang bekerja pada data terpilih (misalnya Deactivate atau Detail), nonaktif di awal, dan hanya aktif saat sebuah baris dipilih:
 
 ![Contoh mengaktifkan tombol hanya saat sebuah baris dipilih](../assets/code/pertemuan-14/p14-contoh-selection.png){width=72%}
 

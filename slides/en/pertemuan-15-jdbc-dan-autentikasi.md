@@ -704,7 +704,7 @@ String nim = (String) studentTable.getValueAt(row, 0);
 repository.deactivate(nim);
 ```
 
-The **Remove** button from Meeting 14 is now named **Deactivate**. Its code does not call `loadStudents()`. What does the table show, and what does the database hold?
+The **Deactivate** button from Meeting 14 only changes the Status column in the table. It now calls `repository.deactivate(nim)`, but its code does not call `loadStudents()`. What does the table show, and what does the database hold?
 
 ---
 

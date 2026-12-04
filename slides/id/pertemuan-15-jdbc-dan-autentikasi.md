@@ -704,7 +704,7 @@ String nim = (String) studentTable.getValueAt(row, 0);
 repository.deactivate(nim);
 ```
 
-Button **Remove** dari Pertemuan 14 kini bernama **Deactivate**. Kodenya tidak memanggil `loadStudents()`. Apa yang terlihat di table, dan apa isi database?
+Button **Deactivate** dari Pertemuan 14 hanya mengubah kolom Status di table. Sekarang button itu memanggil `repository.deactivate(nim)`, tetapi kodenya tidak memanggil `loadStudents()`. Apa yang terlihat di table, dan apa isi database?
 
 ---
 

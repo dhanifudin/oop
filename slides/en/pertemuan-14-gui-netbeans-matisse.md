@@ -395,7 +395,7 @@ Object nim = studentTable.getValueAt(row, 0);
 </div>
 <div>
 
-![A table with one row selected and the Remove button enabled](../assets/screenshots/pertemuan-14/p14-selection-row.png)
+![A table with one row selected and the Deactivate button enabled](../assets/screenshots/pertemuan-14/p14-selection-row.png)
 
 </div>
 </div>
@@ -407,7 +407,7 @@ Object nim = studentTable.getValueAt(row, 0);
 <div class="cols">
 <div>
 
-![With no row selected, the Remove button is disabled](../assets/screenshots/pertemuan-14/p14-selection-none.png)
+![With no row selected, the Deactivate button is disabled](../assets/screenshots/pertemuan-14/p14-selection-none.png)
 
 </div>
 <div>
@@ -415,12 +415,12 @@ Object nim = studentTable.getValueAt(row, 0);
 ```java
 studentTable.getSelectionModel()
     .addListSelectionListener(evt -> {
-        removeButton.setEnabled(
+        deactivateButton.setEnabled(
             studentTable.getSelectedRow() >= 0);
     });
 ```
 
-The Remove button stays disabled until a row is selected, so the "no row selected" error is prevented by design.
+The Deactivate button stays disabled until a row is selected, so the "no row selected" error is prevented by design.
 
 </div>
 </div>
@@ -760,7 +760,7 @@ After every input passes validation and the user answers **Yes**, the data is re
 <div class="cols wide">
 <div>
 
-![The complete registration form: three input fields, a program combo box, gender radio buttons, three hobby check boxes, Save and Remove buttons, and a table](../assets/screenshots/pertemuan-14/p14-registration-v2-rows.png)
+![The complete registration form: three input fields, a program combo box, gender radio buttons, three hobby check boxes, Save and Deactivate buttons, and a table](../assets/screenshots/pertemuan-14/p14-registration-v2-rows.png)
 
 </div>
 <div>

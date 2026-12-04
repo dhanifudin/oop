@@ -395,7 +395,7 @@ Object nim = studentTable.getValueAt(row, 0);
 </div>
 <div>
 
-![Tabel dengan satu baris dipilih dan tombol Remove aktif](../assets/screenshots/pertemuan-14/p14-selection-row.png)
+![Tabel dengan satu baris dipilih dan tombol Deactivate aktif](../assets/screenshots/pertemuan-14/p14-selection-row.png)
 
 </div>
 </div>
@@ -407,7 +407,7 @@ Object nim = studentTable.getValueAt(row, 0);
 <div class="cols">
 <div>
 
-![Tanpa baris terpilih, tombol Remove nonaktif](../assets/screenshots/pertemuan-14/p14-selection-none.png)
+![Tanpa baris terpilih, tombol Deactivate nonaktif](../assets/screenshots/pertemuan-14/p14-selection-none.png)
 
 </div>
 <div>
@@ -415,12 +415,12 @@ Object nim = studentTable.getValueAt(row, 0);
 ```java
 studentTable.getSelectionModel()
     .addListSelectionListener(evt -> {
-        removeButton.setEnabled(
+        deactivateButton.setEnabled(
             studentTable.getSelectedRow() >= 0);
     });
 ```
 
-Tombol Remove nonaktif sampai ada baris dipilih, sehingga error "belum memilih baris" dicegah lewat desain.
+Tombol Deactivate nonaktif sampai ada baris dipilih, sehingga error "belum memilih baris" dicegah lewat desain.
 
 </div>
 </div>
@@ -760,7 +760,7 @@ Setelah semua isian lolos validasi dan pengguna menjawab **Yes**, data dibaca da
 <div class="cols wide">
 <div>
 
-![Form pendaftaran lengkap: tiga kolom isian, kotak pilihan program, tombol pilihan gender, tiga kotak centang hobi, tombol Save dan Remove, dan tabel](../assets/screenshots/pertemuan-14/p14-registration-v2-rows.png)
+![Form pendaftaran lengkap: tiga kolom isian, kotak pilihan program, tombol pilihan gender, tiga kotak centang hobi, tombol Save dan Deactivate, dan tabel](../assets/screenshots/pertemuan-14/p14-registration-v2-rows.png)
 
 </div>
 <div>

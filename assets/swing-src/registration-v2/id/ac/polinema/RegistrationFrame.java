@@ -28,13 +28,13 @@ public class RegistrationFrame extends JFrame {
     public RegistrationFrame() {
         initComponents();
         setLocationRelativeTo(null);
-        removeButton.setEnabled(false);
+        deactivateButton.setEnabled(false);
         configureSelectionListener();
     }
 
     private void configureSelectionListener() {
         studentTable.getSelectionModel().addListSelectionListener(evt -> {
-            removeButton.setEnabled(studentTable.getSelectedRow() >= 0);
+            deactivateButton.setEnabled(studentTable.getSelectedRow() >= 0);
         });
     }
 
@@ -61,12 +61,13 @@ public class RegistrationFrame extends JFrame {
             return;
         }
         DefaultTableModel model = (DefaultTableModel) studentTable.getModel();
-        model.addRow(new Object[]{nimField.getText().trim(), name, year, program, gender});
+        model.addRow(new Object[]{nimField.getText().trim(), name, year, program, gender, "Active"});
     }
 
-    private void removeButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void deactivateButtonActionPerformed(java.awt.event.ActionEvent evt) {
         int row = studentTable.getSelectedRow();
-        ((DefaultTableModel) studentTable.getModel()).removeRow(row);
+        // student data is never deleted: only the status changes
+        ((DefaultTableModel) studentTable.getModel()).setValueAt("Inactive", row, 5);
     }
 
     private String hobbies() {
@@ -106,11 +107,11 @@ public class RegistrationFrame extends JFrame {
         codingCheck = new JCheckBox("Coding");
         musicCheck = new JCheckBox("Music");
         saveButton = new JButton("Save");
-        removeButton = new JButton("Remove");
+        deactivateButton = new JButton("Deactivate");
         studentTable = new JTable(new DefaultTableModel(
-                new Object[]{"NIM", "Name", "Year", "Program", "Gender"}, 0));
+                new Object[]{"NIM", "Name", "Year", "Program", "Gender", "Status"}, 0));
         saveButton.addActionListener(this::saveButtonActionPerformed);
-        removeButton.addActionListener(this::removeButtonActionPerformed);
+        deactivateButton.addActionListener(this::deactivateButtonActionPerformed);
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setBorder(BorderFactory.createTitledBorder("Student data"));
@@ -133,7 +134,7 @@ public class RegistrationFrame extends JFrame {
 
         JPanel buttons = new JPanel();
         buttons.add(saveButton);
-        buttons.add(removeButton);
+        buttons.add(deactivateButton);
 
         JPanel content = new JPanel(new BorderLayout(8, 8));
         content.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
@@ -163,7 +164,7 @@ public class RegistrationFrame extends JFrame {
     private JCheckBox codingCheck;
     private JCheckBox musicCheck;
     private JButton saveButton;
-    private JButton removeButton;
+    private JButton deactivateButton;
     private JTable studentTable;
     // </editor-fold>
 }

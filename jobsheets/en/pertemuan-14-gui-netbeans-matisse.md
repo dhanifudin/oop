@@ -171,7 +171,7 @@ On the practice form, drag a **List** (NetBeans wraps it in a Scroll Pane), name
 
 1. Add a screen that displays the many records from your card with a `JTable` (or a `JList` if the data has one column).
 2. Set the columns through **Table Contents**, then fill the rows through `DefaultTableModel` in code.
-3. Add a button that works on the selected record (for example Remove or Detail), disabled at first and enabled only when a row is selected:
+3. Add a button that works on the selected record (for example Deactivate or Detail), disabled at first and enabled only when a row is selected:
 
 ![Example of enabling a button only when a row is selected](../assets/code/pertemuan-14/p14-contoh-selection.png){width=72%}
 
